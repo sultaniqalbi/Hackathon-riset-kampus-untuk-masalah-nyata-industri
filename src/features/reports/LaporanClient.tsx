@@ -1,0 +1,257 @@
+"use client";
+
+import { useState } from "react";
+import { ReportStatus } from "@prisma/client";
+import { Download, FileSpreadsheet, FileText, CheckCircle2 } from "lucide-react";
+import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
+import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
+
+interface RankedTps {
+  id: string;
+  code: string;
+  name: string;
+  kecamatan: string;
+  kabupatenKode: string;
+  currentVolumeKg: number;
+  maxCapacityKg: number;
+  recycledTotalKg: number;
+  trustScore: number;
+  score: number;
+}
+
+interface DumpReportItem {
+  id: string;
+  title: string;
+  description: string;
+  locationName: string;
+  riverOrArea: string;
+  photoUrl: string | null;
+  status: ReportStatus;
+  dataSource: "REAL_OPEN_DATA" | "SIMULATED_DUMMY";
+  createdAt: string;
+  reporterName: string;
+}
+
+export function LaporanClient({
+  rankedTps,
+  initialReports,
+}: {
+  rankedTps: RankedTps[];
+  initialReports: DumpReportItem[];
+}) {
+  const [tab, setTab] = useState<"ranking" | "incoming">("ranking");
+  const [reports, setReports] = useState(initialReports);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  function exportCsv() {
+    const header = "Peringkat,Kode,Nama TPS,Kecamatan,Wilayah,Volume (kg),Kapasitas (kg),Daur Ulang (kg),Skor Kepercayaan,Skor Kinerja";
+    const rows = rankedTps.map((t, idx) =>
+      [
+        idx + 1,
+        t.code,
+        `"${t.name}"`,
+        `"${t.kecamatan}"`,
+        t.kabupatenKode === "32.73" ? "Kota Bandung" : "Kab. Bandung",
+        Math.round(t.currentVolumeKg),
+        Math.round(t.maxCapacityKg),
+        Math.round(t.recycledTotalKg),
+        t.trustScore,
+        t.score,
+      ].join(",")
+    );
+    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `laporan-kinerja-tps-bandung-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function exportPdf() {
+    const { jsPDF } = await import("jspdf");
+    const autoTable = (await import("jspdf-autotable")).default;
+    const doc = new jsPDF();
+    doc.setFontSize(14);
+    doc.text("Laporan Ringkasan & Peringkat Kinerja TPS Bandung Raya", 14, 18);
+    doc.setFontSize(9);
+    doc.text(`Dicetak: ${new Date().toLocaleString("id-ID")} | Sumber lokasi: Open Data Bandung & SIPSN KLHK`, 14, 24);
+
+    autoTable(doc, {
+      startY: 30,
+      head: [["#", "Kode", "Nama TPS", "Volume", "Daur Ulang", "Kepercayaan", "Skor"]],
+      body: rankedTps.map((t, idx) => [
+        String(idx + 1),
+        t.code,
+        t.name,
+        `${Math.round(t.currentVolumeKg)} / ${Math.round(t.maxCapacityKg)} kg`,
+        `${Math.round(t.recycledTotalKg)} kg`,
+        `${t.trustScore}`,
+        `${t.score}`,
+      ]),
+      headStyles: { fillColor: [29, 92, 83] },
+    });
+
+    doc.save(`laporan-kinerja-tps-bandung-${new Date().toISOString().slice(0, 10)}.pdf`);
+  }
+
+  async function updateReportStatus(id: string, status: ReportStatus) {
+    setNotice(null);
+    const res = await fetch("/api/illegal-dumps", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    if (res.ok) {
+      setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+      setNotice(`Status laporan berhasil diperbarui menjadi ${status}.`);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" className="flex gap-2">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "ranking"}
+            onClick={() => setTab("ranking")}
+            className={
+              tab === "ranking"
+                ? "min-h-[44px] rounded-lg bg-[#1D5C53] px-4 py-2 text-sm font-bold text-[#FFFFFF]"
+                : "min-h-[44px] rounded-lg bg-[#E6F2EF] px-4 py-2 text-sm font-semibold text-[#1D5C53]"
+            }
+          >
+            Peringkat Kinerja TPS ({rankedTps.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "incoming"}
+            onClick={() => setTab("incoming")}
+            className={
+              tab === "incoming"
+                ? "min-h-[44px] rounded-lg bg-[#1D5C53] px-4 py-2 text-sm font-bold text-[#FFFFFF]"
+                : "min-h-[44px] rounded-lg bg-[#E6F2EF] px-4 py-2 text-sm font-semibold text-[#1D5C53]"
+            }
+          >
+            Terima Laporan Masuk ({reports.filter((r) => r.status !== ReportStatus.SELESAI).length} aktif)
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1D5C53] bg-[#FFFFFF] px-4 py-2 text-xs font-bold text-[#1D5C53] hover:bg-[#E6F2EF]"
+          >
+            <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+            <span>Ekspor CSV</span>
+          </button>
+          <button
+            type="button"
+            onClick={exportPdf}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#D97706] px-4 py-2 text-xs font-bold text-[#FFFFFF] hover:bg-[#B45309]"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            <span>Ekspor PDF</span>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {notice && (
+        <div role="status" className="flex items-center gap-2 rounded-xl border border-[#1D5C53] bg-[#E6F2EF] p-3.5 text-sm font-medium text-[#1D5C53]">
+          <CheckCircle2 className="h-5 w-5" />
+          <span>{notice}</span>
+        </div>
+      )}
+
+      {tab === "ranking" ? (
+        <div tabIndex={0} role="region" aria-label="Peringkat kinerja TPS" className="table-wrapper">
+          <table className="responsive-table">
+            <thead>
+              <tr>
+                <th scope="col">Peringkat</th>
+                <th scope="col">Nama TPS</th>
+                <th scope="col">Status Kapasitas</th>
+                <th scope="col">Total Daur Ulang</th>
+                <th scope="col">Skor Kepercayaan</th>
+                <th scope="col">Skor Kinerja</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rankedTps.map((t, idx) => {
+                const cap = getCapacityInfo(t.currentVolumeKg, t.maxCapacityKg);
+                return (
+                  <tr key={t.id}>
+                    <th scope="row" className="font-extrabold tabular-nums text-[#1D5C53]">#{idx + 1}</th>
+                    <td data-label="Nama TPS" className="font-bold text-[#1B2A28]">
+                      {t.name}
+                      <div className="text-xs font-normal text-[#4B5E5B]">{t.code} · Kec. {t.kecamatan}</div>
+                    </td>
+                    <td data-label="Kapasitas">
+                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${cap.badgeClass}`}>
+                        {cap.label} ({cap.percent}%)
+                      </span>
+                    </td>
+                    <td data-label="Total Daur Ulang" className="tabular-nums font-semibold text-[#1D5C53]">
+                      {formatKg(t.recycledTotalKg)}
+                    </td>
+                    <td data-label="Kepercayaan" className="tabular-nums">{t.trustScore} / 100</td>
+                    <td data-label="Skor Kinerja" className="text-base font-extrabold tabular-nums text-[#1B2A28]">
+                      {t.score}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {reports.map((r) => (
+            <article key={r.id} className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <DataSourceBadge source={r.dataSource} />
+                <span className="rounded-full bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]">
+                  {r.status}
+                </span>
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#1B2A28]">{r.title}</h2>
+                <p className="text-xs text-[#4B5E5B]">{r.riverOrArea} · {r.locationName} · Pelapor: {r.reporterName}</p>
+              </div>
+              <p className="text-sm text-[#1B2A28]">{r.description}</p>
+              {r.photoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={r.photoUrl}
+                  alt={`Foto laporan ${r.title}`}
+                  className="h-44 w-full rounded-lg border border-[#D1DDD9] object-cover"
+                />
+              )}
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-[#D1DDD9]">
+                {([ReportStatus.BARU, ReportStatus.DIPROSES, ReportStatus.SELESAI] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => updateReportStatus(r.id, st)}
+                    className={
+                      r.status === st
+                        ? "min-h-[38px] rounded-lg bg-[#D97706] px-3 py-1.5 text-xs font-bold text-[#FFFFFF]"
+                        : "min-h-[38px] rounded-lg border border-[#D1DDD9] px-3 py-1.5 text-xs font-semibold text-[#1B2A28] hover:bg-[#E6F2EF]"
+                    }
+                  >
+                    Tandai {st}
+                  </button>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

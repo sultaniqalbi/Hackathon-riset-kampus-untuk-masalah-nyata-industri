@@ -1,0 +1,4312 @@
+[
+  {
+    "kode": "32.73.01.1001",
+    "name": "Sukarasa",
+    "lat": -6.874227470295148,
+    "lng": 107.58539617161965,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.01",
+    "kecamatanName": "Sukasari"
+  },
+  {
+    "kode": "32.73.01.1002",
+    "name": "Gegerkalong",
+    "lat": -6.869350446627759,
+    "lng": 107.58886500774767,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.01",
+    "kecamatanName": "Sukasari"
+  },
+  {
+    "kode": "32.73.01.1003",
+    "name": "Isola",
+    "lat": -6.853536137587728,
+    "lng": 107.59309734839391,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.01",
+    "kecamatanName": "Sukasari"
+  },
+  {
+    "kode": "32.73.01.1004",
+    "name": "Sarijadi",
+    "lat": -6.875800677825584,
+    "lng": 107.5771603393323,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.01",
+    "kecamatanName": "Sukasari"
+  },
+  {
+    "kode": "32.73.02.1001",
+    "name": "Cipaganti",
+    "lat": -6.890431958132179,
+    "lng": 107.60400972188724,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.02",
+    "kecamatanName": "Coblong"
+  },
+  {
+    "kode": "32.73.02.1002",
+    "name": "Lebak Gede",
+    "lat": -6.892644795144669,
+    "lng": 107.61616400502072,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.02",
+    "kecamatanName": "Coblong"
+  },
+  {
+    "kode": "32.73.02.1003",
+    "name": "Sadang Serang",
+    "lat": -6.89443295188893,
+    "lng": 107.62391440792862,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.02",
+    "kecamatanName": "Coblong"
+  },
+  {
+    "kode": "32.73.02.1004",
+    "name": "Dago",
+    "lat": -6.874645060700471,
+    "lng": 107.61575552889984,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.02",
+    "kecamatanName": "Coblong"
+  },
+  {
+    "kode": "32.73.02.1005",
+    "name": "Sekeloa",
+    "lat": -6.886552189899328,
+    "lng": 107.62088048541706,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.02",
+    "kecamatanName": "Coblong"
+  },
+  {
+    "kode": "32.73.02.1006",
+    "name": "Lebak Siliwangi",
+    "lat": -6.891035932517515,
+    "lng": 107.60983186921976,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.02",
+    "kecamatanName": "Coblong"
+  },
+  {
+    "kode": "32.73.03.1001",
+    "name": "Babakan Ciparay",
+    "lat": -6.941646792893732,
+    "lng": 107.5798399233712,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.03",
+    "kecamatanName": "Babakan Ciparay"
+  },
+  {
+    "kode": "32.73.03.1002",
+    "name": "Babakan",
+    "lat": -6.934363338227117,
+    "lng": 107.57541373244769,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.03",
+    "kecamatanName": "Babakan Ciparay"
+  },
+  {
+    "kode": "32.73.03.1003",
+    "name": "Sukahaji",
+    "lat": -6.9267999330298125,
+    "lng": 107.58310769886906,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.03",
+    "kecamatanName": "Babakan Ciparay"
+  },
+  {
+    "kode": "32.73.03.1004",
+    "name": "Margahayu Utara",
+    "lat": -6.948285026901725,
+    "lng": 107.57538381726346,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.03",
+    "kecamatanName": "Babakan Ciparay"
+  },
+  {
+    "kode": "32.73.03.1005",
+    "name": "Margasuka",
+    "lat": -6.954232107540739,
+    "lng": 107.57548895021671,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.03",
+    "kecamatanName": "Babakan Ciparay"
+  },
+  {
+    "kode": "32.73.03.1006",
+    "name": "Cirangrang",
+    "lat": -6.957365610313378,
+    "lng": 107.58562441330682,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.03",
+    "kecamatanName": "Babakan Ciparay"
+  },
+  {
+    "kode": "32.73.04.1001",
+    "name": "Kopo",
+    "lat": -6.941315229255705,
+    "lng": 107.58742168596638,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.04",
+    "kecamatanName": "Bojongloa Kaler"
+  },
+  {
+    "kode": "32.73.04.1002",
+    "name": "Babakan Tarogong",
+    "lat": -6.927291366669161,
+    "lng": 107.59053277609453,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.04",
+    "kecamatanName": "Bojongloa Kaler"
+  },
+  {
+    "kode": "32.73.04.1003",
+    "name": "Jamika",
+    "lat": -6.922430170195212,
+    "lng": 107.58907911184812,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.04",
+    "kecamatanName": "Bojongloa Kaler"
+  },
+  {
+    "kode": "32.73.04.1004",
+    "name": "Babakan Asih",
+    "lat": -6.931533618501082,
+    "lng": 107.59453713645594,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.04",
+    "kecamatanName": "Bojongloa Kaler"
+  },
+  {
+    "kode": "32.73.04.1005",
+    "name": "Suka Asih",
+    "lat": -6.933753595263754,
+    "lng": 107.58899698503858,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.04",
+    "kecamatanName": "Bojongloa Kaler"
+  },
+  {
+    "kode": "32.73.05.1001",
+    "name": "Maleber",
+    "lat": -6.90933522498868,
+    "lng": 107.5724251959026,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.05",
+    "kecamatanName": "Andir"
+  },
+  {
+    "kode": "32.73.05.1002",
+    "name": "Dungus Cariang",
+    "lat": -6.914235739111752,
+    "lng": 107.58070978133296,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.05",
+    "kecamatanName": "Andir"
+  },
+  {
+    "kode": "32.73.05.1003",
+    "name": "Ciroyom",
+    "lat": -6.915879834368726,
+    "lng": 107.58822691796574,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.05",
+    "kecamatanName": "Andir"
+  },
+  {
+    "kode": "32.73.05.1004",
+    "name": "Kebon Jeruk",
+    "lat": -6.917215883119876,
+    "lng": 107.59883447243158,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.05",
+    "kecamatanName": "Andir"
+  },
+  {
+    "kode": "32.73.05.1005",
+    "name": "Garuda",
+    "lat": -6.91187353100914,
+    "lng": 107.57600872927058,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.05",
+    "kecamatanName": "Andir"
+  },
+  {
+    "kode": "32.73.05.1006",
+    "name": "Campaka",
+    "lat": -6.899801660509174,
+    "lng": 107.56614170385902,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.05",
+    "kecamatanName": "Andir"
+  },
+  {
+    "kode": "32.73.06.1001",
+    "name": "Husein Sastranegara",
+    "lat": -6.901998205228551,
+    "lng": 107.57940476926319,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.06",
+    "kecamatanName": "Cicendo"
+  },
+  {
+    "kode": "32.73.06.1002",
+    "name": "Arjuna",
+    "lat": -6.910417494884596,
+    "lng": 107.59344533481436,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.06",
+    "kecamatanName": "Cicendo"
+  },
+  {
+    "kode": "32.73.06.1003",
+    "name": "Pajajaran",
+    "lat": -6.899185978103258,
+    "lng": 107.5872768023477,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.06",
+    "kecamatanName": "Cicendo"
+  },
+  {
+    "kode": "32.73.06.1004",
+    "name": "Pasirkaliki",
+    "lat": -6.907637894728804,
+    "lng": 107.60083508870605,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.06",
+    "kecamatanName": "Cicendo"
+  },
+  {
+    "kode": "32.73.06.1005",
+    "name": "Pamoyanan",
+    "lat": -6.903058043583474,
+    "lng": 107.59389563235177,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.06",
+    "kecamatanName": "Cicendo"
+  },
+  {
+    "kode": "32.73.06.1006",
+    "name": "Sukaraja",
+    "lat": -6.89248403771275,
+    "lng": 107.56695344709047,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.06",
+    "kecamatanName": "Cicendo"
+  },
+  {
+    "kode": "32.73.07.1001",
+    "name": "Pasteur",
+    "lat": -6.890892601715626,
+    "lng": 107.59947873493164,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.07",
+    "kecamatanName": "Sukajadi"
+  },
+  {
+    "kode": "32.73.07.1002",
+    "name": "Cipedes",
+    "lat": -6.885931095054659,
+    "lng": 107.59359004083612,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.07",
+    "kecamatanName": "Sukajadi"
+  },
+  {
+    "kode": "32.73.07.1003",
+    "name": "Sukawarna",
+    "lat": -6.886251909348368,
+    "lng": 107.57763581916306,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.07",
+    "kecamatanName": "Sukajadi"
+  },
+  {
+    "kode": "32.73.07.1004",
+    "name": "Sukagalih",
+    "lat": -6.886698118798349,
+    "lng": 107.58642031665858,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.07",
+    "kecamatanName": "Sukajadi"
+  },
+  {
+    "kode": "32.73.07.1005",
+    "name": "Sukabungah",
+    "lat": -6.8957445301335465,
+    "lng": 107.59421177643405,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.07",
+    "kecamatanName": "Sukajadi"
+  },
+  {
+    "kode": "32.73.08.1001",
+    "name": "Hegarmanah",
+    "lat": -6.8747249922768345,
+    "lng": 107.60086898521244,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.08",
+    "kecamatanName": "Cidadap"
+  },
+  {
+    "kode": "32.73.08.1002",
+    "name": "Ciumbuleuit",
+    "lat": -6.861742240937044,
+    "lng": 107.61121453863461,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.08",
+    "kecamatanName": "Cidadap"
+  },
+  {
+    "kode": "32.73.08.1003",
+    "name": "Ledeng",
+    "lat": -6.8554239726982455,
+    "lng": 107.59920477465734,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.08",
+    "kecamatanName": "Cidadap"
+  },
+  {
+    "kode": "32.73.09.1001",
+    "name": "Cihapit",
+    "lat": -6.908269961941797,
+    "lng": 107.62697078384183,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.09",
+    "kecamatanName": "Bandung Wetan"
+  },
+  {
+    "kode": "32.73.09.1002",
+    "name": "Taman Sari",
+    "lat": -6.901521399017276,
+    "lng": 107.60725931491424,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.09",
+    "kecamatanName": "Bandung Wetan"
+  },
+  {
+    "kode": "32.73.09.1003",
+    "name": "Citarum",
+    "lat": -6.904439556890065,
+    "lng": 107.61636446104345,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.09",
+    "kecamatanName": "Bandung Wetan"
+  },
+  {
+    "kode": "32.73.10.1001",
+    "name": "Karasak",
+    "lat": -6.94889213810352,
+    "lng": 107.60772231860393,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.10",
+    "kecamatanName": "Astanaanyar"
+  },
+  {
+    "kode": "32.73.10.1002",
+    "name": "Nyengseret",
+    "lat": -6.930803989755326,
+    "lng": 107.60160240820167,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.10",
+    "kecamatanName": "Astanaanyar"
+  },
+  {
+    "kode": "32.73.10.1003",
+    "name": "Karang Anyar",
+    "lat": -6.923528197730868,
+    "lng": 107.60135029244678,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.10",
+    "kecamatanName": "Astanaanyar"
+  },
+  {
+    "kode": "32.73.10.1004",
+    "name": "Panjunan",
+    "lat": -6.929709257438907,
+    "lng": 107.59803276987103,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.10",
+    "kecamatanName": "Astanaanyar"
+  },
+  {
+    "kode": "32.73.10.1005",
+    "name": "Cibadak",
+    "lat": -6.923161180734612,
+    "lng": 107.5958906939987,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.10",
+    "kecamatanName": "Astanaanyar"
+  },
+  {
+    "kode": "32.73.10.1006",
+    "name": "Pelindung Hewan",
+    "lat": -6.939951579416822,
+    "lng": 107.60314935787622,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.10",
+    "kecamatanName": "Astanaanyar"
+  },
+  {
+    "kode": "32.73.11.1001",
+    "name": "Cigereleng",
+    "lat": -6.940803902503179,
+    "lng": 107.61070102982968,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.11",
+    "kecamatanName": "Regol"
+  },
+  {
+    "kode": "32.73.11.1002",
+    "name": "Ancol",
+    "lat": -6.940647736247518,
+    "lng": 107.6162940638788,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.11",
+    "kecamatanName": "Regol"
+  },
+  {
+    "kode": "32.73.11.1003",
+    "name": "Pungkur",
+    "lat": -6.9299451787738775,
+    "lng": 107.60733593777543,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.11",
+    "kecamatanName": "Regol"
+  },
+  {
+    "kode": "32.73.11.1004",
+    "name": "Balong Gede",
+    "lat": -6.925692528499491,
+    "lng": 107.60781927643632,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.11",
+    "kecamatanName": "Regol"
+  },
+  {
+    "kode": "32.73.11.1005",
+    "name": "Ciseureuh",
+    "lat": -6.950736069152535,
+    "lng": 107.61288053849452,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.11",
+    "kecamatanName": "Regol"
+  },
+  {
+    "kode": "32.73.11.1006",
+    "name": "Ciateul",
+    "lat": -6.9344616430472765,
+    "lng": 107.60791626296661,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.11",
+    "kecamatanName": "Regol"
+  },
+  {
+    "kode": "32.73.11.1007",
+    "name": "Pasirluyu",
+    "lat": -6.948676207065872,
+    "lng": 107.61904224653235,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.11",
+    "kecamatanName": "Regol"
+  },
+  {
+    "kode": "32.73.12.1001",
+    "name": "Gumuruh",
+    "lat": -6.938084659201537,
+    "lng": 107.63714251332512,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.12",
+    "kecamatanName": "Batununggal"
+  },
+  {
+    "kode": "32.73.12.1002",
+    "name": "Maleer",
+    "lat": -6.926668779104176,
+    "lng": 107.63958824614397,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.12",
+    "kecamatanName": "Batununggal"
+  },
+  {
+    "kode": "32.73.12.1003",
+    "name": "Cibangkong",
+    "lat": -6.923723881981366,
+    "lng": 107.63356888378702,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.12",
+    "kecamatanName": "Batununggal"
+  },
+  {
+    "kode": "32.73.12.1004",
+    "name": "Kacapiring",
+    "lat": -6.917702302598225,
+    "lng": 107.6340132279441,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.12",
+    "kecamatanName": "Batununggal"
+  },
+  {
+    "kode": "32.73.12.1005",
+    "name": "Kebon Waru",
+    "lat": -6.916335456024022,
+    "lng": 107.64120827662641,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.12",
+    "kecamatanName": "Batununggal"
+  },
+  {
+    "kode": "32.73.12.1006",
+    "name": "Kebon Gedang",
+    "lat": -6.926497516168288,
+    "lng": 107.64283503144898,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.12",
+    "kecamatanName": "Batununggal"
+  },
+  {
+    "kode": "32.73.12.1007",
+    "name": "Samoja",
+    "lat": -6.921556109798169,
+    "lng": 107.62727740362783,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.12",
+    "kecamatanName": "Batununggal"
+  },
+  {
+    "kode": "32.73.12.1008",
+    "name": "Binong",
+    "lat": -6.938088514563818,
+    "lng": 107.6406534150215,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.12",
+    "kecamatanName": "Batununggal"
+  },
+  {
+    "kode": "32.73.13.1001",
+    "name": "Cijagra",
+    "lat": -6.944189322022718,
+    "lng": 107.62534769346907,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.13",
+    "kecamatanName": "Lengkong"
+  },
+  {
+    "kode": "32.73.13.1002",
+    "name": "Lingkar Selatan",
+    "lat": -6.929317971740347,
+    "lng": 107.62952439177197,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.13",
+    "kecamatanName": "Lengkong"
+  },
+  {
+    "kode": "32.73.13.1003",
+    "name": "Burangrang",
+    "lat": -6.929631884995124,
+    "lng": 107.61819485203844,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.13",
+    "kecamatanName": "Lengkong"
+  },
+  {
+    "kode": "32.73.13.1004",
+    "name": "Paledang",
+    "lat": -6.924800034088021,
+    "lng": 107.61469549015835,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.13",
+    "kecamatanName": "Lengkong"
+  },
+  {
+    "kode": "32.73.13.1005",
+    "name": "Turangga",
+    "lat": -6.938575190977635,
+    "lng": 107.62927757209943,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.13",
+    "kecamatanName": "Lengkong"
+  },
+  {
+    "kode": "32.73.13.1006",
+    "name": "Malabar",
+    "lat": -6.926116164990423,
+    "lng": 107.6215267053136,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.13",
+    "kecamatanName": "Lengkong"
+  },
+  {
+    "kode": "32.73.13.1007",
+    "name": "Cikawao",
+    "lat": -6.926528947890159,
+    "lng": 107.6121569915376,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.13",
+    "kecamatanName": "Lengkong"
+  },
+  {
+    "kode": "32.73.14.1001",
+    "name": "Padasuka",
+    "lat": -6.903749266167938,
+    "lng": 107.6476115276015,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.14",
+    "kecamatanName": "Cibeunying Kidul"
+  },
+  {
+    "kode": "32.73.14.1002",
+    "name": "Cikutra",
+    "lat": -6.902802185465047,
+    "lng": 107.63995104897724,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.14",
+    "kecamatanName": "Cibeunying Kidul"
+  },
+  {
+    "kode": "32.73.14.1003",
+    "name": "Cicadas",
+    "lat": -6.906276724956366,
+    "lng": 107.63728003619846,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.14",
+    "kecamatanName": "Cibeunying Kidul"
+  },
+  {
+    "kode": "32.73.14.1004",
+    "name": "Sukamaju",
+    "lat": -6.9085881892604375,
+    "lng": 107.63404484665627,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.14",
+    "kecamatanName": "Cibeunying Kidul"
+  },
+  {
+    "kode": "32.73.14.1005",
+    "name": "Sukapada",
+    "lat": -6.895961439014836,
+    "lng": 107.64678790108302,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.14",
+    "kecamatanName": "Cibeunying Kidul"
+  },
+  {
+    "kode": "32.73.14.1006",
+    "name": "Pasirlayung",
+    "lat": -6.895070281010523,
+    "lng": 107.65643035980236,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.14",
+    "kecamatanName": "Cibeunying Kidul"
+  },
+  {
+    "kode": "32.73.15.1001",
+    "name": "Cijerah",
+    "lat": -6.918885647393899,
+    "lng": 107.56719949245597,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.15",
+    "kecamatanName": "Bandung Kulon"
+  },
+  {
+    "kode": "32.73.15.1002",
+    "name": "Cibuntu",
+    "lat": -6.9216418239266915,
+    "lng": 107.57174633823708,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.15",
+    "kecamatanName": "Bandung Kulon"
+  },
+  {
+    "kode": "32.73.15.1003",
+    "name": "Warung Muncang",
+    "lat": -6.923983578039451,
+    "lng": 107.57703285650345,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.15",
+    "kecamatanName": "Bandung Kulon"
+  },
+  {
+    "kode": "32.73.15.1004",
+    "name": "Caringin",
+    "lat": -6.931128221900389,
+    "lng": 107.57046999064386,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.15",
+    "kecamatanName": "Bandung Kulon"
+  },
+  {
+    "kode": "32.73.15.1005",
+    "name": "Cigondewah Kaler",
+    "lat": -6.935099501818359,
+    "lng": 107.56279972104748,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.15",
+    "kecamatanName": "Bandung Kulon"
+  },
+  {
+    "kode": "32.73.15.1006",
+    "name": "Gempol Sari",
+    "lat": -6.9319019892638245,
+    "lng": 107.55341328577218,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.15",
+    "kecamatanName": "Bandung Kulon"
+  },
+  {
+    "kode": "32.73.15.1007",
+    "name": "Cigondewah Rahayu",
+    "lat": -6.947699959139707,
+    "lng": 107.56351157330255,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.15",
+    "kecamatanName": "Bandung Kulon"
+  },
+  {
+    "kode": "32.73.15.1008",
+    "name": "Cigondewah Kidul",
+    "lat": -6.941334669826369,
+    "lng": 107.56292093081035,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.15",
+    "kecamatanName": "Bandung Kulon"
+  },
+  {
+    "kode": "32.73.16.1001",
+    "name": "Sukapura",
+    "lat": -6.934829166910938,
+    "lng": 107.65140312952693,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.16",
+    "kecamatanName": "Kiaracondong"
+  },
+  {
+    "kode": "32.73.16.1002",
+    "name": "Kebon Jayanti",
+    "lat": -6.927438316177077,
+    "lng": 107.64679603782818,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.16",
+    "kecamatanName": "Kiaracondong"
+  },
+  {
+    "kode": "32.73.16.1003",
+    "name": "Babakan Surabaya",
+    "lat": -6.914137711369923,
+    "lng": 107.64775883346901,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.16",
+    "kecamatanName": "Kiaracondong"
+  },
+  {
+    "kode": "32.73.16.1004",
+    "name": "Cicaheum",
+    "lat": -6.907001552147798,
+    "lng": 107.6530357363205,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.16",
+    "kecamatanName": "Kiaracondong"
+  },
+  {
+    "kode": "32.73.16.1005",
+    "name": "Babakan Sari",
+    "lat": -6.923140403066965,
+    "lng": 107.65063921777724,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.16",
+    "kecamatanName": "Kiaracondong"
+  },
+  {
+    "kode": "32.73.16.1006",
+    "name": "Kebon Kangkung",
+    "lat": -6.937704835231718,
+    "lng": 107.64400852048439,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.16",
+    "kecamatanName": "Kiaracondong"
+  },
+  {
+    "kode": "32.73.17.1001",
+    "name": "Situsaeur",
+    "lat": -6.940193669373229,
+    "lng": 107.59536206553872,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.17",
+    "kecamatanName": "Bojongloa Kidul"
+  },
+  {
+    "kode": "32.73.17.1002",
+    "name": "Kebon Lega",
+    "lat": -6.947083600278459,
+    "lng": 107.59783335659466,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.17",
+    "kecamatanName": "Bojongloa Kidul"
+  },
+  {
+    "kode": "32.73.17.1003",
+    "name": "Cibaduyut",
+    "lat": -6.953266840757126,
+    "lng": 107.59315684277817,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.17",
+    "kecamatanName": "Bojongloa Kidul"
+  },
+  {
+    "kode": "32.73.17.1004",
+    "name": "Mekar Wangi",
+    "lat": -6.955221709651401,
+    "lng": 107.60450774984817,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.17",
+    "kecamatanName": "Bojongloa Kidul"
+  },
+  {
+    "kode": "32.73.17.1005",
+    "name": "Cibaduyut Kidul",
+    "lat": -6.959752589662585,
+    "lng": 107.5912103704207,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.17",
+    "kecamatanName": "Bojongloa Kidul"
+  },
+  {
+    "kode": "32.73.17.1006",
+    "name": "Cibaduyut Wetan",
+    "lat": -6.958883944980462,
+    "lng": 107.59867087277357,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.17",
+    "kecamatanName": "Bojongloa Kidul"
+  },
+  {
+    "kode": "32.73.18.1001",
+    "name": "Cihaur Geulis",
+    "lat": -6.901355556176428,
+    "lng": 107.6286330907097,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.18",
+    "kecamatanName": "Cibeunying Kaler"
+  },
+  {
+    "kode": "32.73.18.1002",
+    "name": "Sukaluyu",
+    "lat": -6.895960578817119,
+    "lng": 107.6300072038213,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.18",
+    "kecamatanName": "Cibeunying Kaler"
+  },
+  {
+    "kode": "32.73.18.1003",
+    "name": "Neglasari",
+    "lat": -6.895169706063458,
+    "lng": 107.63921820555211,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.18",
+    "kecamatanName": "Cibeunying Kaler"
+  },
+  {
+    "kode": "32.73.18.1004",
+    "name": "Cigadung",
+    "lat": -6.8802419784144115,
+    "lng": 107.62775066689994,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.18",
+    "kecamatanName": "Cibeunying Kaler"
+  },
+  {
+    "kode": "32.73.19.1001",
+    "name": "Braga",
+    "lat": -6.918120432486242,
+    "lng": 107.60853591464455,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.19",
+    "kecamatanName": "Sumur Bandung"
+  },
+  {
+    "kode": "32.73.19.1002",
+    "name": "Merdeka",
+    "lat": -6.913520496963824,
+    "lng": 107.62115346276562,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.19",
+    "kecamatanName": "Sumur Bandung"
+  },
+  {
+    "kode": "32.73.19.1003",
+    "name": "Kebon Pisang",
+    "lat": -6.919288756611406,
+    "lng": 107.6171012450318,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.19",
+    "kecamatanName": "Sumur Bandung"
+  },
+  {
+    "kode": "32.73.19.1004",
+    "name": "Babakan Ciamis",
+    "lat": -6.911460310638052,
+    "lng": 107.60855706917494,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.19",
+    "kecamatanName": "Sumur Bandung"
+  },
+  {
+    "kode": "32.73.20.1001",
+    "name": "Antapani Kulon",
+    "lat": -6.909981876613726,
+    "lng": 107.65627754702749,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.20",
+    "kecamatanName": "Antapani"
+  },
+  {
+    "kode": "32.73.20.1004",
+    "name": "Antapani Tengah",
+    "lat": -6.919037662013191,
+    "lng": 107.66246246194049,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.20",
+    "kecamatanName": "Antapani"
+  },
+  {
+    "kode": "32.73.20.1005",
+    "name": "Antapani Kidul",
+    "lat": -6.923232804996428,
+    "lng": 107.65984603405343,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.20",
+    "kecamatanName": "Antapani"
+  },
+  {
+    "kode": "32.73.20.1006",
+    "name": "Antapani Wetan",
+    "lat": -6.90933643395384,
+    "lng": 107.66401740571433,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.20",
+    "kecamatanName": "Antapani"
+  },
+  {
+    "kode": "32.73.21.1001",
+    "name": "Batununggal",
+    "lat": -6.952571786714044,
+    "lng": 107.63200556391718,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.21",
+    "kecamatanName": "Bandung Kidul"
+  },
+  {
+    "kode": "32.73.21.1002",
+    "name": "Wates",
+    "lat": -6.9590100105307595,
+    "lng": 107.6155524284365,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.21",
+    "kecamatanName": "Bandung Kidul"
+  },
+  {
+    "kode": "32.73.21.1003",
+    "name": "Mengger",
+    "lat": -6.960251539213171,
+    "lng": 107.62886464319695,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.21",
+    "kecamatanName": "Bandung Kidul"
+  },
+  {
+    "kode": "32.73.21.1004",
+    "name": "Kujangsari",
+    "lat": -6.961508541536702,
+    "lng": 107.64267132085202,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.21",
+    "kecamatanName": "Bandung Kidul"
+  },
+  {
+    "kode": "32.73.22.1001",
+    "name": "Sekejati",
+    "lat": -6.946022312995371,
+    "lng": 107.65508025068708,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.22",
+    "kecamatanName": "Buahbatu"
+  },
+  {
+    "kode": "32.73.22.1002",
+    "name": "Margasari",
+    "lat": -6.954791152920534,
+    "lng": 107.65718244603411,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.22",
+    "kecamatanName": "Buahbatu"
+  },
+  {
+    "kode": "32.73.22.1003",
+    "name": "Cijaura",
+    "lat": -6.958663583751889,
+    "lng": 107.65071981126519,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.22",
+    "kecamatanName": "Buahbatu"
+  },
+  {
+    "kode": "32.73.22.1004",
+    "name": "Jati Sari",
+    "lat": -6.9361105699317225,
+    "lng": 107.66169331742539,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.22",
+    "kecamatanName": "Buahbatu"
+  },
+  {
+    "kode": "32.73.23.1001",
+    "name": "Cipamokolan",
+    "lat": -6.94676881348615,
+    "lng": 107.67590387703535,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.23",
+    "kecamatanName": "Rancasari"
+  },
+  {
+    "kode": "32.73.23.1002",
+    "name": "Derwati",
+    "lat": -6.9611215726131865,
+    "lng": 107.68167238845047,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.23",
+    "kecamatanName": "Rancasari"
+  },
+  {
+    "kode": "32.73.23.1003",
+    "name": "Manjahlega",
+    "lat": -6.947301056392794,
+    "lng": 107.66693739576435,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.23",
+    "kecamatanName": "Rancasari"
+  },
+  {
+    "kode": "32.73.23.1004",
+    "name": "Mekar Jaya",
+    "lat": -6.962770497874162,
+    "lng": 107.66937096272486,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.23",
+    "kecamatanName": "Rancasari"
+  },
+  {
+    "kode": "32.73.24.1001",
+    "name": "Sukamiskin",
+    "lat": -6.913069864607753,
+    "lng": 107.67354178564433,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.24",
+    "kecamatanName": "Arcamanik"
+  },
+  {
+    "kode": "32.73.24.1002",
+    "name": "Cisaranten Bina Harapan",
+    "lat": -6.911231043669573,
+    "lng": 107.68521429496057,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.24",
+    "kecamatanName": "Arcamanik"
+  },
+  {
+    "kode": "32.73.24.1003",
+    "name": "Cisaranten Kulon",
+    "lat": -6.925256183239869,
+    "lng": 107.68065079334707,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.24",
+    "kecamatanName": "Arcamanik"
+  },
+  {
+    "kode": "32.73.24.1004",
+    "name": "Cisaranten Endah",
+    "lat": -6.930773929687139,
+    "lng": 107.67212376167087,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.24",
+    "kecamatanName": "Arcamanik"
+  },
+  {
+    "kode": "32.73.25.1001",
+    "name": "Palasari",
+    "lat": -6.913226217068756,
+    "lng": 107.7240130448498,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.25",
+    "kecamatanName": "Cibiru"
+  },
+  {
+    "kode": "32.73.25.1002",
+    "name": "Cipadung",
+    "lat": -6.924227549365411,
+    "lng": 107.7191387388859,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.25",
+    "kecamatanName": "Cibiru"
+  },
+  {
+    "kode": "32.73.25.1003",
+    "name": "Pasir Biru",
+    "lat": -6.92415821821153,
+    "lng": 107.72406648363896,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.25",
+    "kecamatanName": "Cibiru"
+  },
+  {
+    "kode": "32.73.25.1004",
+    "name": "Cisurupan",
+    "lat": -6.905659937601457,
+    "lng": 107.72313059577017,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.25",
+    "kecamatanName": "Cibiru"
+  },
+  {
+    "kode": "32.73.26.1003",
+    "name": "Pasir Endah",
+    "lat": -6.9043302456218605,
+    "lng": 107.69006986338985,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.26",
+    "kecamatanName": "Ujungberung"
+  },
+  {
+    "kode": "32.73.26.1004",
+    "name": "Cigending",
+    "lat": -6.910521004300486,
+    "lng": 107.6978570419766,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.26",
+    "kecamatanName": "Ujungberung"
+  },
+  {
+    "kode": "32.73.26.1005",
+    "name": "Pasirwangi",
+    "lat": -6.899441871300295,
+    "lng": 107.70632681556873,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.26",
+    "kecamatanName": "Ujungberung"
+  },
+  {
+    "kode": "32.73.26.1006",
+    "name": "Pasirjati",
+    "lat": -6.902783128146553,
+    "lng": 107.71034358693501,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.26",
+    "kecamatanName": "Ujungberung"
+  },
+  {
+    "kode": "32.73.26.1007",
+    "name": "Pasanggrahan",
+    "lat": -6.910685494080095,
+    "lng": 107.71397596445877,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.26",
+    "kecamatanName": "Ujungberung"
+  },
+  {
+    "kode": "32.73.27.1001",
+    "name": "Cimincrang",
+    "lat": -6.945739325936207,
+    "lng": 107.7049159250833,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.27",
+    "kecamatanName": "Gedebage"
+  },
+  {
+    "kode": "32.73.27.1002",
+    "name": "Cisaranten Kidul",
+    "lat": -6.949445274199246,
+    "lng": 107.69306398705702,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.27",
+    "kecamatanName": "Gedebage"
+  },
+  {
+    "kode": "32.73.27.1003",
+    "name": "Rancabolang",
+    "lat": -6.961928567594128,
+    "lng": 107.6930531678901,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.27",
+    "kecamatanName": "Gedebage"
+  },
+  {
+    "kode": "32.73.27.1004",
+    "name": "Rancanumpang",
+    "lat": -6.960198010613351,
+    "lng": 107.70986289497682,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.27",
+    "kecamatanName": "Gedebage"
+  },
+  {
+    "kode": "32.73.28.1001",
+    "name": "Cipadung Kulon",
+    "lat": -6.921740778112637,
+    "lng": 107.70453127415934,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.28",
+    "kecamatanName": "Panyileukan"
+  },
+  {
+    "kode": "32.73.28.1002",
+    "name": "Cipadung Kidul",
+    "lat": -6.9414159013071055,
+    "lng": 107.71168829449473,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.28",
+    "kecamatanName": "Panyileukan"
+  },
+  {
+    "kode": "32.73.28.1003",
+    "name": "Cipadung Wetan",
+    "lat": -6.931668241653501,
+    "lng": 107.7099121520225,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.28",
+    "kecamatanName": "Panyileukan"
+  },
+  {
+    "kode": "32.73.28.1004",
+    "name": "Mekar Mulya",
+    "lat": -6.93110180748016,
+    "lng": 107.69993586250368,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.28",
+    "kecamatanName": "Panyileukan"
+  },
+  {
+    "kode": "32.73.29.1001",
+    "name": "Cisaranten Wetan",
+    "lat": -6.923971288120664,
+    "lng": 107.68755971156394,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.29",
+    "kecamatanName": "Cinambo"
+  },
+  {
+    "kode": "32.73.29.1002",
+    "name": "Pakemitan",
+    "lat": -6.92089482486153,
+    "lng": 107.6935024287211,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.29",
+    "kecamatanName": "Cinambo"
+  },
+  {
+    "kode": "32.73.29.1003",
+    "name": "Sukamulya",
+    "lat": -6.920252430469029,
+    "lng": 107.69895869551871,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.29",
+    "kecamatanName": "Cinambo"
+  },
+  {
+    "kode": "32.73.29.1004",
+    "name": "Babakan Penghulu",
+    "lat": -6.9360815826119095,
+    "lng": 107.69002671240706,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.29",
+    "kecamatanName": "Cinambo"
+  },
+  {
+    "kode": "32.73.30.1001",
+    "name": "Jatihandap",
+    "lat": -6.895576793720505,
+    "lng": 107.66342990656561,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.30",
+    "kecamatanName": "Mandalajati"
+  },
+  {
+    "kode": "32.73.30.1002",
+    "name": "Karang Pamulang",
+    "lat": -6.898483546488038,
+    "lng": 107.67193129160616,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.30",
+    "kecamatanName": "Mandalajati"
+  },
+  {
+    "kode": "32.73.30.1003",
+    "name": "Pasir Impun",
+    "lat": -6.897300804121518,
+    "lng": 107.679396247112,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.30",
+    "kecamatanName": "Mandalajati"
+  },
+  {
+    "kode": "32.73.30.1004",
+    "name": "Sindang Jaya",
+    "lat": -6.901059480728667,
+    "lng": 107.68383220328364,
+    "kabupatenKode": "32.73",
+    "kabupatenName": "Kota Bandung",
+    "kecamatanKode": "32.73.30",
+    "kecamatanName": "Mandalajati"
+  },
+  {
+    "kode": "32.04.05.2001",
+    "name": "Cileunyi Kulon",
+    "lat": -6.9442249590461715,
+    "lng": 107.73996053117077,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.05",
+    "kecamatanName": "Cileunyi"
+  },
+  {
+    "kode": "32.04.05.2002",
+    "name": "Cileunyi Wetan",
+    "lat": -6.932666098372712,
+    "lng": 107.74947436697644,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.05",
+    "kecamatanName": "Cileunyi"
+  },
+  {
+    "kode": "32.04.05.2003",
+    "name": "Cimekar",
+    "lat": -6.936150716333319,
+    "lng": 107.73807406464977,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.05",
+    "kecamatanName": "Cileunyi"
+  },
+  {
+    "kode": "32.04.05.2004",
+    "name": "Cinunuk",
+    "lat": -6.931951972523017,
+    "lng": 107.73288572402616,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.05",
+    "kecamatanName": "Cileunyi"
+  },
+  {
+    "kode": "32.04.05.2005",
+    "name": "Cibiru Hilir",
+    "lat": -6.955282059295622,
+    "lng": 107.71605576322712,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.05",
+    "kecamatanName": "Cileunyi"
+  },
+  {
+    "kode": "32.04.05.2006",
+    "name": "Cibiru Wetan",
+    "lat": -6.9083494708200375,
+    "lng": 107.73725613051032,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.05",
+    "kecamatanName": "Cileunyi"
+  },
+  {
+    "kode": "32.04.06.1001",
+    "name": "Padasuka",
+    "lat": -6.887172367281829,
+    "lng": 107.65557827391149,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.06.1002",
+    "name": "Cibeunying",
+    "lat": -6.880555395079603,
+    "lng": 107.64192346419037,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.06.2003",
+    "name": "Cimenyan",
+    "lat": -6.85869064372022,
+    "lng": 107.66931596027429,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.06.2004",
+    "name": "Mandalamekar",
+    "lat": -6.873811970338627,
+    "lng": 107.67352139528766,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.06.2005",
+    "name": "Cikadut",
+    "lat": -6.881617176810885,
+    "lng": 107.67960513217344,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.06.2006",
+    "name": "Ciburial",
+    "lat": -6.8495763473970515,
+    "lng": 107.64959345273768,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.06.2007",
+    "name": "Sindanglaya",
+    "lat": -6.884357722253104,
+    "lng": 107.68950596000066,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.06.2008",
+    "name": "Mekarsaluyu",
+    "lat": -6.861426316143255,
+    "lng": 107.65027548507665,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.06.2009",
+    "name": "Mekarmanik",
+    "lat": -6.8534678773461986,
+    "lng": 107.69465311398704,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.06",
+    "kecamatanName": "Cimenyan"
+  },
+  {
+    "kode": "32.04.07.2001",
+    "name": "Jatiendah",
+    "lat": -6.901154190148419,
+    "lng": 107.69828687452365,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.07",
+    "kecamatanName": "Cilengkrang"
+  },
+  {
+    "kode": "32.04.07.2002",
+    "name": "Cilengkrang",
+    "lat": -6.890709861158153,
+    "lng": 107.73384400767614,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.07",
+    "kecamatanName": "Cilengkrang"
+  },
+  {
+    "kode": "32.04.07.2003",
+    "name": "Cipanjalu",
+    "lat": -6.849806842985847,
+    "lng": 107.72836023157207,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.07",
+    "kecamatanName": "Cilengkrang"
+  },
+  {
+    "kode": "32.04.07.2004",
+    "name": "Melatiwangi",
+    "lat": -6.88199012526508,
+    "lng": 107.70636816082768,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.07",
+    "kecamatanName": "Cilengkrang"
+  },
+  {
+    "kode": "32.04.07.2005",
+    "name": "Ciporeat",
+    "lat": -6.878389128069967,
+    "lng": 107.72757342312838,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.07",
+    "kecamatanName": "Cilengkrang"
+  },
+  {
+    "kode": "32.04.07.2006",
+    "name": "Girimekar",
+    "lat": -6.8712552427349385,
+    "lng": 107.704530360776,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.07",
+    "kecamatanName": "Cilengkrang"
+  },
+  {
+    "kode": "32.04.08.2001",
+    "name": "Lengkong",
+    "lat": -6.980271097972238,
+    "lng": 107.65155224541097,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.08",
+    "kecamatanName": "Bojongsoang"
+  },
+  {
+    "kode": "32.04.08.2002",
+    "name": "Bojongsoang",
+    "lat": -6.988090259348409,
+    "lng": 107.64293453590507,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.08",
+    "kecamatanName": "Bojongsoang"
+  },
+  {
+    "kode": "32.04.08.2003",
+    "name": "Buahbatu",
+    "lat": -6.9808627146793665,
+    "lng": 107.67041277834481,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.08",
+    "kecamatanName": "Bojongsoang"
+  },
+  {
+    "kode": "32.04.08.2004",
+    "name": "Cipagalo",
+    "lat": -6.970395912966714,
+    "lng": 107.65279895827716,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.08",
+    "kecamatanName": "Bojongsoang"
+  },
+  {
+    "kode": "32.04.08.2005",
+    "name": "Bojongsari",
+    "lat": -6.999910031026761,
+    "lng": 107.65162114999151,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.08",
+    "kecamatanName": "Bojongsoang"
+  },
+  {
+    "kode": "32.04.08.2006",
+    "name": "Tegalluar",
+    "lat": -6.979652588579701,
+    "lng": 107.6899303281632,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.08",
+    "kecamatanName": "Bojongsoang"
+  },
+  {
+    "kode": "32.04.09.1004",
+    "name": "Sulaiman",
+    "lat": -6.9852130575081,
+    "lng": 107.57358909905032,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.09",
+    "kecamatanName": "Margahayu"
+  },
+  {
+    "kode": "32.04.09.2001",
+    "name": "Margahayu Tengah",
+    "lat": -6.960345674855955,
+    "lng": 107.57176216932983,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.09",
+    "kecamatanName": "Margahayu"
+  },
+  {
+    "kode": "32.04.09.2002",
+    "name": "Margahayu Selatan",
+    "lat": -6.970820253473226,
+    "lng": 107.56640761887763,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.09",
+    "kecamatanName": "Margahayu"
+  },
+  {
+    "kode": "32.04.09.2003",
+    "name": "Sukamenak",
+    "lat": -6.971383408669257,
+    "lng": 107.58421512814908,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.09",
+    "kecamatanName": "Margahayu"
+  },
+  {
+    "kode": "32.04.09.2005",
+    "name": "Sayati",
+    "lat": -6.971368867264581,
+    "lng": 107.57587817146293,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.09",
+    "kecamatanName": "Margahayu"
+  },
+  {
+    "kode": "32.04.10.2001",
+    "name": "Margaasih",
+    "lat": -6.939135065849528,
+    "lng": 107.54623849378963,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.10",
+    "kecamatanName": "Margaasih"
+  },
+  {
+    "kode": "32.04.10.2002",
+    "name": "Lagadar",
+    "lat": -6.927694706655512,
+    "lng": 107.53281648191553,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.10",
+    "kecamatanName": "Margaasih"
+  },
+  {
+    "kode": "32.04.10.2003",
+    "name": "Nanjung",
+    "lat": -6.953953026168226,
+    "lng": 107.53834328903152,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.10",
+    "kecamatanName": "Margaasih"
+  },
+  {
+    "kode": "32.04.10.2004",
+    "name": "Mekarrahayu",
+    "lat": -6.9711981032282875,
+    "lng": 107.55207090054351,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.10",
+    "kecamatanName": "Margaasih"
+  },
+  {
+    "kode": "32.04.10.2005",
+    "name": "Rahayu",
+    "lat": -6.958120103545046,
+    "lng": 107.55647438125905,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.10",
+    "kecamatanName": "Margaasih"
+  },
+  {
+    "kode": "32.04.10.2006",
+    "name": "Cigondewah Hilir",
+    "lat": -6.952033822787661,
+    "lng": 107.55117358869677,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.10",
+    "kecamatanName": "Margaasih"
+  },
+  {
+    "kode": "32.04.11.2001",
+    "name": "Sangkanhurip",
+    "lat": -6.998564871050342,
+    "lng": 107.56692697070588,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.11",
+    "kecamatanName": "Katapang"
+  },
+  {
+    "kode": "32.04.11.2002",
+    "name": "Katapang",
+    "lat": -7.005048635884387,
+    "lng": 107.54638020220445,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.11",
+    "kecamatanName": "Katapang"
+  },
+  {
+    "kode": "32.04.11.2004",
+    "name": "Gandasari",
+    "lat": -7.024761746950096,
+    "lng": 107.55076300728318,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.11",
+    "kecamatanName": "Katapang"
+  },
+  {
+    "kode": "32.04.11.2006",
+    "name": "Sukamukti",
+    "lat": -7.002560178420201,
+    "lng": 107.58028761600694,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.11",
+    "kecamatanName": "Katapang"
+  },
+  {
+    "kode": "32.04.11.2007",
+    "name": "Cilampeni",
+    "lat": -6.9893163524479585,
+    "lng": 107.5519841711639,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.11",
+    "kecamatanName": "Katapang"
+  },
+  {
+    "kode": "32.04.11.2008",
+    "name": "Pangauban",
+    "lat": -7.002510721553997,
+    "lng": 107.55559195815731,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.11",
+    "kecamatanName": "Katapang"
+  },
+  {
+    "kode": "32.04.11.2009",
+    "name": "Banyusari",
+    "lat": -7.017750451719249,
+    "lng": 107.55887375780335,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.11",
+    "kecamatanName": "Katapang"
+  },
+  {
+    "kode": "32.04.12.1001",
+    "name": "Pasawahan",
+    "lat": -6.968735920072607,
+    "lng": 107.61457101114766,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.12",
+    "kecamatanName": "Dayeuhkolot"
+  },
+  {
+    "kode": "32.04.12.2002",
+    "name": "Dayeuhkolot",
+    "lat": -6.984774181659146,
+    "lng": 107.62195351077375,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.12",
+    "kecamatanName": "Dayeuhkolot"
+  },
+  {
+    "kode": "32.04.12.2003",
+    "name": "Cangkuang Wetan",
+    "lat": -6.971019066017268,
+    "lng": 107.60461965780628,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.12",
+    "kecamatanName": "Dayeuhkolot"
+  },
+  {
+    "kode": "32.04.12.2004",
+    "name": "Cangkuang Kulon",
+    "lat": -6.970487016722489,
+    "lng": 107.59408080251448,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.12",
+    "kecamatanName": "Dayeuhkolot"
+  },
+  {
+    "kode": "32.04.12.2005",
+    "name": "Sukapura",
+    "lat": -6.968772079021825,
+    "lng": 107.62833012659107,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.12",
+    "kecamatanName": "Dayeuhkolot"
+  },
+  {
+    "kode": "32.04.12.2006",
+    "name": "Citeureup",
+    "lat": -6.979694284164376,
+    "lng": 107.62597938716321,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.12",
+    "kecamatanName": "Dayeuhkolot"
+  },
+  {
+    "kode": "32.04.13.2001",
+    "name": "Kamasan",
+    "lat": -7.047822711838398,
+    "lng": 107.57827046890304,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2002",
+    "name": "Banjaran Wetan",
+    "lat": -7.082090031961981,
+    "lng": 107.61115037989171,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2003",
+    "name": "Banjaran",
+    "lat": -7.04720310197884,
+    "lng": 107.58867203969605,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2005",
+    "name": "Ciapus",
+    "lat": -7.067177981009581,
+    "lng": 107.59184553104797,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2006",
+    "name": "Sindangpanon",
+    "lat": -7.063182803962661,
+    "lng": 107.58161535409398,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2007",
+    "name": "Kiangroke",
+    "lat": -7.05048432727205,
+    "lng": 107.56747446971377,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2008",
+    "name": "Tarajusari",
+    "lat": -7.036921106910706,
+    "lng": 107.5843979861309,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2012",
+    "name": "Mekarjaya",
+    "lat": -7.090387175634119,
+    "lng": 107.60149403216235,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2013",
+    "name": "Margahurip",
+    "lat": -7.061171411911677,
+    "lng": 107.5619225723669,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2016",
+    "name": "Neglasari",
+    "lat": -7.063533897188345,
+    "lng": 107.57231728024698,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.13.2018",
+    "name": "Pasirmulya",
+    "lat": -7.100435472734278,
+    "lng": 107.60076018457879,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.13",
+    "kecamatanName": "Banjaran"
+  },
+  {
+    "kode": "32.04.14.2001",
+    "name": "Sukasari",
+    "lat": -7.022941628729385,
+    "lng": 107.59155593253706,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.14",
+    "kecamatanName": "Pameungpeuk"
+  },
+  {
+    "kode": "32.04.14.2002",
+    "name": "Bojongmanggu",
+    "lat": -7.0282286248565855,
+    "lng": 107.60263997956085,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.14",
+    "kecamatanName": "Pameungpeuk"
+  },
+  {
+    "kode": "32.04.14.2003",
+    "name": "Rancatungku",
+    "lat": -7.022750701854803,
+    "lng": 107.57871643058417,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.14",
+    "kecamatanName": "Pameungpeuk"
+  },
+  {
+    "kode": "32.04.14.2004",
+    "name": "Bojongkunci",
+    "lat": -7.018999604604737,
+    "lng": 107.56805175505765,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.14",
+    "kecamatanName": "Pameungpeuk"
+  },
+  {
+    "kode": "32.04.14.2005",
+    "name": "Rancamulya",
+    "lat": -7.009217553710461,
+    "lng": 107.59240721232405,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.14",
+    "kecamatanName": "Pameungpeuk"
+  },
+  {
+    "kode": "32.04.14.2006",
+    "name": "Langonsari",
+    "lat": -7.020482413343352,
+    "lng": 107.60764121916364,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.14",
+    "kecamatanName": "Pameungpeuk"
+  },
+  {
+    "kode": "32.04.15.2001",
+    "name": "Pangalengan",
+    "lat": -7.176201055896048,
+    "lng": 107.58609272991083,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2002",
+    "name": "Margaluyu",
+    "lat": -7.228503705072884,
+    "lng": 107.55561474568714,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2003",
+    "name": "Warnasari",
+    "lat": -7.190784768732907,
+    "lng": 107.516107483985,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2004",
+    "name": "Sukamanah",
+    "lat": -7.203922881757681,
+    "lng": 107.60437096578116,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2005",
+    "name": "Lamajang",
+    "lat": -7.133386590626408,
+    "lng": 107.53957946098747,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2006",
+    "name": "Margamukti",
+    "lat": -7.181964147971575,
+    "lng": 107.62050714369016,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2007",
+    "name": "Margamulya",
+    "lat": -7.159560694289073,
+    "lng": 107.59032037534594,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2008",
+    "name": "Banjarsari",
+    "lat": -7.23059087073252,
+    "lng": 107.59275107178676,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2009",
+    "name": "Sukaluyu",
+    "lat": -7.23315564305005,
+    "lng": 107.52169707094244,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2010",
+    "name": "Tribaktimulya",
+    "lat": -7.143901105513031,
+    "lng": 107.56400986426394,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2011",
+    "name": "Pulosari",
+    "lat": -7.174443049816059,
+    "lng": 107.54446013416766,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2012",
+    "name": "Wanasuka",
+    "lat": -7.2650824210073255,
+    "lng": 107.60895594173027,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.15.2013",
+    "name": "Margamekar",
+    "lat": -7.2019007955438505,
+    "lng": 107.5715720756556,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.15",
+    "kecamatanName": "Pangalengan"
+  },
+  {
+    "kode": "32.04.16.2001",
+    "name": "Arjasari",
+    "lat": -7.060903427648245,
+    "lng": 107.64205123889026,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2002",
+    "name": "Lebakwangi",
+    "lat": -7.042343924163934,
+    "lng": 107.6085987883648,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2003",
+    "name": "Batukarut",
+    "lat": -7.046301540490343,
+    "lng": 107.60064000518413,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2004",
+    "name": "Ancolmekar",
+    "lat": -7.090721495382954,
+    "lng": 107.6679685572685,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2005",
+    "name": "Baros",
+    "lat": -7.065772264163892,
+    "lng": 107.63017400571461,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2006",
+    "name": "Mangunjaya",
+    "lat": -7.081721667134649,
+    "lng": 107.61951841045878,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2007",
+    "name": "Mekarjaya",
+    "lat": -7.08303590140048,
+    "lng": 107.63094962229106,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2008",
+    "name": "Pinggirsari",
+    "lat": -7.08162531661719,
+    "lng": 107.65182237045912,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2009",
+    "name": "Patrolsari",
+    "lat": -7.055980622261544,
+    "lng": 107.66980582932632,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2010",
+    "name": "Rancakole",
+    "lat": -7.071271490276966,
+    "lng": 107.67780678453657,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.16.2011",
+    "name": "Wargaluyu",
+    "lat": -7.035539341975667,
+    "lng": 107.62356189733536,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.16",
+    "kecamatanName": "Arjasari"
+  },
+  {
+    "kode": "32.04.17.2001",
+    "name": "Cimaung",
+    "lat": -7.091860612169988,
+    "lng": 107.56359037888055,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2002",
+    "name": "Jagabaya",
+    "lat": -7.0773351645761675,
+    "lng": 107.5634952151033,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2003",
+    "name": "Pasirhuni",
+    "lat": -7.091091837197884,
+    "lng": 107.57671875105724,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2004",
+    "name": "Campakamulya",
+    "lat": -7.117365201704183,
+    "lng": 107.60629999951585,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2005",
+    "name": "Cipinang",
+    "lat": -7.101936482681849,
+    "lng": 107.56038892733392,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2006",
+    "name": "Mekarsari",
+    "lat": -7.125059869005448,
+    "lng": 107.59289631970549,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2007",
+    "name": "Sukamaju",
+    "lat": -7.107672821374644,
+    "lng": 107.53292197929966,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2008",
+    "name": "Cikalong",
+    "lat": -7.119463374176099,
+    "lng": 107.5577630801268,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2009",
+    "name": "Malasari",
+    "lat": -7.087528661078129,
+    "lng": 107.53895712977237,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.17.2010",
+    "name": "Warjabakti",
+    "lat": -7.138463803057478,
+    "lng": 107.58961179374238,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.17",
+    "kecamatanName": "Cimaung"
+  },
+  {
+    "kode": "32.04.25.2001",
+    "name": "Cicalengka Kulon",
+    "lat": -6.986767130714915,
+    "lng": 107.83956611770418,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2002",
+    "name": "Cicalengka Wetan",
+    "lat": -6.991360163614704,
+    "lng": 107.84702401426851,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2003",
+    "name": "Babakan Peuteuy",
+    "lat": -6.986415508905984,
+    "lng": 107.85926816942533,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2004",
+    "name": "Cikuya",
+    "lat": -6.9828538265102,
+    "lng": 107.82338253897979,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2005",
+    "name": "Dampit",
+    "lat": -6.975040580911885,
+    "lng": 107.86278950185736,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2006",
+    "name": "Margaasih",
+    "lat": -7.010294828402723,
+    "lng": 107.84628424225541,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2007",
+    "name": "Narawita",
+    "lat": -7.022725784191144,
+    "lng": 107.85251872664706,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2008",
+    "name": "Panenjoan",
+    "lat": -6.973748643544667,
+    "lng": 107.82335700050679,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2009",
+    "name": "Tanjungwangi",
+    "lat": -6.967334155483114,
+    "lng": 107.8932933612234,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2010",
+    "name": "Tenjolaya",
+    "lat": -6.97754721268983,
+    "lng": 107.84047631612248,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2011",
+    "name": "Waluya",
+    "lat": -6.995100326239246,
+    "lng": 107.83900036172071,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.25.2012",
+    "name": "Nagrog",
+    "lat": -6.999062866932763,
+    "lng": 107.8683492272779,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.25",
+    "kecamatanName": "Cicalengka"
+  },
+  {
+    "kode": "32.04.26.2001",
+    "name": "Nagreg",
+    "lat": -7.025251216368786,
+    "lng": 107.88671508558939,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.26",
+    "kecamatanName": "Nagreg"
+  },
+  {
+    "kode": "32.04.26.2002",
+    "name": "Bojong",
+    "lat": -7.039705713102725,
+    "lng": 107.87521946956119,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.26",
+    "kecamatanName": "Nagreg"
+  },
+  {
+    "kode": "32.04.26.2003",
+    "name": "Ciaro",
+    "lat": -7.043446394808065,
+    "lng": 107.92248163946982,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.26",
+    "kecamatanName": "Nagreg"
+  },
+  {
+    "kode": "32.04.26.2004",
+    "name": "Ciherang",
+    "lat": -7.038454708276854,
+    "lng": 107.90077953599938,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.26",
+    "kecamatanName": "Nagreg"
+  },
+  {
+    "kode": "32.04.26.2005",
+    "name": "Citaman",
+    "lat": -7.004691036733451,
+    "lng": 107.88430679486422,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.26",
+    "kecamatanName": "Nagreg"
+  },
+  {
+    "kode": "32.04.26.2006",
+    "name": "Mandalawangi",
+    "lat": -7.0336732512706375,
+    "lng": 107.86069673895787,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.26",
+    "kecamatanName": "Nagreg"
+  },
+  {
+    "kode": "32.04.26.2007",
+    "name": "Nagreg Kendan",
+    "lat": -7.00349098930009,
+    "lng": 107.89787037271215,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.26",
+    "kecamatanName": "Nagreg"
+  },
+  {
+    "kode": "32.04.26.2008",
+    "name": "Ganjar Sabar",
+    "lat": -7.017231920333442,
+    "lng": 107.87488943762726,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.26",
+    "kecamatanName": "Nagreg"
+  },
+  {
+    "kode": "32.04.27.2001",
+    "name": "Mandalasari",
+    "lat": -7.034252915693371,
+    "lng": 107.84036461693735,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.27.2002",
+    "name": "Cikancung",
+    "lat": -7.0281035939876615,
+    "lng": 107.83101524475462,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.27.2003",
+    "name": "Cikasungka",
+    "lat": -7.004757502523402,
+    "lng": 107.81884075418407,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.27.2004",
+    "name": "Cihanyir",
+    "lat": -7.026631625009833,
+    "lng": 107.81919390990652,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.27.2005",
+    "name": "Ciluluk",
+    "lat": -7.034206653573878,
+    "lng": 107.8132044379745,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.27.2006",
+    "name": "Hegarmanah",
+    "lat": -7.0021431837981805,
+    "lng": 107.83181980720106,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.27.2007",
+    "name": "Mekarlaksana",
+    "lat": -7.053935114408489,
+    "lng": 107.8333947791295,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.27.2008",
+    "name": "Tanjunglaya",
+    "lat": -6.998531945064738,
+    "lng": 107.8104722307939,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.27.2009",
+    "name": "Srirahayu",
+    "lat": -7.045673008512668,
+    "lng": 107.8128992694446,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.27",
+    "kecamatanName": "Cikancung"
+  },
+  {
+    "kode": "32.04.28.1014",
+    "name": "Rancaekek Kencana",
+    "lat": -6.973506173736094,
+    "lng": 107.75728535945905,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2001",
+    "name": "Rancaekek Wetan",
+    "lat": -6.967862989768656,
+    "lng": 107.75497295100821,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2002",
+    "name": "Rancaekek Kulon",
+    "lat": -6.971019965936979,
+    "lng": 107.74299951972239,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2003",
+    "name": "Bojongsalam",
+    "lat": -6.988759332854799,
+    "lng": 107.80968003574246,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2004",
+    "name": "Bojongloa",
+    "lat": -6.976896168868762,
+    "lng": 107.76078164668154,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2005",
+    "name": "Jelegong",
+    "lat": -6.973481485935933,
+    "lng": 107.77210597797732,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2006",
+    "name": "Linggar",
+    "lat": -6.972988385771173,
+    "lng": 107.78286807224418,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2007",
+    "name": "Cangkuang",
+    "lat": -6.976061846734209,
+    "lng": 107.79771663470142,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2008",
+    "name": "Haurpugur",
+    "lat": -6.993067344216498,
+    "lng": 107.78820506151612,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2009",
+    "name": "Sukamanah",
+    "lat": -6.988413218000492,
+    "lng": 107.73167883258266,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2010",
+    "name": "Sukamulya",
+    "lat": -6.98470863759377,
+    "lng": 107.78077904907632,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2011",
+    "name": "Tegal Sumedang",
+    "lat": -6.977120748979715,
+    "lng": 107.72262419346912,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2012",
+    "name": "Sangiang",
+    "lat": -7.001449848459361,
+    "lng": 107.79280037085506,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.28.2013",
+    "name": "Nanjung Mekar",
+    "lat": -6.970504815513919,
+    "lng": 107.81370293809108,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.28",
+    "kecamatanName": "Rancaekek"
+  },
+  {
+    "kode": "32.04.29.2001",
+    "name": "Ciparay",
+    "lat": -7.025371403092197,
+    "lng": 107.72006893902558,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2002",
+    "name": "Gunungleutik",
+    "lat": -7.036839381730112,
+    "lng": 107.7040045584848,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2003",
+    "name": "Mekarsari",
+    "lat": -7.031927913610074,
+    "lng": 107.73571767476538,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2004",
+    "name": "Cikoneng",
+    "lat": -7.076812138600838,
+    "lng": 107.7082352267542,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2005",
+    "name": "Ciheulang",
+    "lat": -7.025976757813909,
+    "lng": 107.68418251091262,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2006",
+    "name": "Pakutandang",
+    "lat": -7.048139980743901,
+    "lng": 107.70921798562703,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2007",
+    "name": "Sumbersari",
+    "lat": -7.0024573028885895,
+    "lng": 107.70373637730776,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2008",
+    "name": "Manggungharja",
+    "lat": -7.04258253191038,
+    "lng": 107.71962695505938,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2009",
+    "name": "Sagaracipta",
+    "lat": -7.066859444046133,
+    "lng": 107.71384953997142,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2010",
+    "name": "Sarimahi",
+    "lat": -7.020733795526677,
+    "lng": 107.70669596205711,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2011",
+    "name": "Serangmekar",
+    "lat": -7.020527602656366,
+    "lng": 107.69816805516854,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2012",
+    "name": "Babakan",
+    "lat": -7.101238225659597,
+    "lng": 107.66800030117848,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2013",
+    "name": "Bumiwangi",
+    "lat": -7.039342898897464,
+    "lng": 107.69426990170619,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.29.2014",
+    "name": "Mekarlaksana",
+    "lat": -7.064679049513265,
+    "lng": 107.69547434288339,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.29",
+    "kecamatanName": "Ciparay"
+  },
+  {
+    "kode": "32.04.30.2001",
+    "name": "Cipeujeuh",
+    "lat": -7.092397892243908,
+    "lng": 107.71095825534292,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2002",
+    "name": "Cikitu",
+    "lat": -7.138318526466467,
+    "lng": 107.6924385231794,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2003",
+    "name": "Cinanggela",
+    "lat": -7.1329596133577,
+    "lng": 107.66115192502076,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2004",
+    "name": "Maruyung",
+    "lat": -7.108091108163181,
+    "lng": 107.70346139298782,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2005",
+    "name": "Sukarame",
+    "lat": -7.156858945426698,
+    "lng": 107.71994066161025,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2006",
+    "name": "Nagrak",
+    "lat": -7.115561684043367,
+    "lng": 107.72790544749955,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2007",
+    "name": "Cikawao",
+    "lat": -7.125780070277275,
+    "lng": 107.73858181151262,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2008",
+    "name": "Mekarjaya",
+    "lat": -7.116621237913447,
+    "lng": 107.67172091634941,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2009",
+    "name": "Pangauban",
+    "lat": -7.140431739019309,
+    "lng": 107.67040612049122,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2010",
+    "name": "Mandalahaji",
+    "lat": -7.113168404752214,
+    "lng": 107.71497554110778,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2011",
+    "name": "Girimulya",
+    "lat": -7.162243249639749,
+    "lng": 107.6676164063476,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2012",
+    "name": "Tanjungwangi",
+    "lat": -7.085413047124183,
+    "lng": 107.72116274751288,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.30.2013",
+    "name": "Mekarsari",
+    "lat": -7.097896592928386,
+    "lng": 107.69006456435146,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.30",
+    "kecamatanName": "Pacet"
+  },
+  {
+    "kode": "32.04.31.2001",
+    "name": "Sukapura",
+    "lat": -7.167843123094061,
+    "lng": 107.69092166999272,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.31",
+    "kecamatanName": "Kertasari"
+  },
+  {
+    "kode": "32.04.31.2002",
+    "name": "Cibeureum",
+    "lat": -7.187559019081379,
+    "lng": 107.66809576974661,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.31",
+    "kecamatanName": "Kertasari"
+  },
+  {
+    "kode": "32.04.31.2003",
+    "name": "Santosa",
+    "lat": -7.270728123788078,
+    "lng": 107.63833806995024,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.31",
+    "kecamatanName": "Kertasari"
+  },
+  {
+    "kode": "32.04.31.2004",
+    "name": "Tarumajaya",
+    "lat": -7.230611881915467,
+    "lng": 107.66496481212631,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.31",
+    "kecamatanName": "Kertasari"
+  },
+  {
+    "kode": "32.04.31.2005",
+    "name": "Neglawangi",
+    "lat": -7.273680281801995,
+    "lng": 107.69498957936234,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.31",
+    "kecamatanName": "Kertasari"
+  },
+  {
+    "kode": "32.04.31.2006",
+    "name": "Cihawuk",
+    "lat": -7.194929194107079,
+    "lng": 107.70794676393332,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.31",
+    "kecamatanName": "Kertasari"
+  },
+  {
+    "kode": "32.04.31.2007",
+    "name": "Cikembang",
+    "lat": -7.213192425229244,
+    "lng": 107.68908218477874,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.31",
+    "kecamatanName": "Kertasari"
+  },
+  {
+    "kode": "32.04.31.2008",
+    "name": "Resmi Tingal",
+    "lat": -7.15237461504717,
+    "lng": 107.69525208004649,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.31",
+    "kecamatanName": "Kertasari"
+  },
+  {
+    "kode": "32.04.32.1001",
+    "name": "Baleendah",
+    "lat": -7.010215326971073,
+    "lng": 107.62696275209537,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.32",
+    "kecamatanName": "Baleendah"
+  },
+  {
+    "kode": "32.04.32.1002",
+    "name": "Andir",
+    "lat": -6.996846380966771,
+    "lng": 107.61582744698298,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.32",
+    "kecamatanName": "Baleendah"
+  },
+  {
+    "kode": "32.04.32.1003",
+    "name": "Manggahang",
+    "lat": -7.0195673232489275,
+    "lng": 107.6456204422086,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.32",
+    "kecamatanName": "Baleendah"
+  },
+  {
+    "kode": "32.04.32.1004",
+    "name": "Jelekong",
+    "lat": -7.025472873559149,
+    "lng": 107.66078971998766,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.32",
+    "kecamatanName": "Baleendah"
+  },
+  {
+    "kode": "32.04.32.1008",
+    "name": "Wargamekar",
+    "lat": -7.022081948557556,
+    "lng": 107.67497220705495,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.32",
+    "kecamatanName": "Baleendah"
+  },
+  {
+    "kode": "32.04.32.2005",
+    "name": "Bojongmalaka",
+    "lat": -6.992980772343587,
+    "lng": 107.60820797352085,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.32",
+    "kecamatanName": "Baleendah"
+  },
+  {
+    "kode": "32.04.32.2006",
+    "name": "Rancamanyar",
+    "lat": -6.990418875363322,
+    "lng": 107.59487041572923,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.32",
+    "kecamatanName": "Baleendah"
+  },
+  {
+    "kode": "32.04.32.2007",
+    "name": "Malakasari",
+    "lat": -7.0098481223495765,
+    "lng": 107.60485984876874,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.32",
+    "kecamatanName": "Baleendah"
+  },
+  {
+    "kode": "32.04.33.2001",
+    "name": "Majalaya",
+    "lat": -7.044966084226382,
+    "lng": 107.75941252381934,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2002",
+    "name": "Wangisagara",
+    "lat": -7.075061565222487,
+    "lng": 107.74171741644399,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2003",
+    "name": "Biru",
+    "lat": -7.052862210649501,
+    "lng": 107.72566702319205,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2004",
+    "name": "Padamulya",
+    "lat": -7.056022844793737,
+    "lng": 107.74831061016405,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2005",
+    "name": "Bojong",
+    "lat": -7.039094286338559,
+    "lng": 107.77531894693935,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2006",
+    "name": "Majasetra",
+    "lat": -7.033917225177615,
+    "lng": 107.75575869409273,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2007",
+    "name": "Majakerta",
+    "lat": -7.041554312608444,
+    "lng": 107.76419921993218,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2008",
+    "name": "Sukamaju",
+    "lat": -7.049429575872331,
+    "lng": 107.7533117865969,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2009",
+    "name": "Padaulun",
+    "lat": -7.0542414407906415,
+    "lng": 107.73542880763219,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2010",
+    "name": "Neglasari",
+    "lat": -7.075776497072283,
+    "lng": 107.73079612958809,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.33.2011",
+    "name": "Sukamukti",
+    "lat": -7.059555634033192,
+    "lng": 107.74291846990538,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.33",
+    "kecamatanName": "Majalaya"
+  },
+  {
+    "kode": "32.04.34.2001",
+    "name": "Rancakasumba",
+    "lat": -7.018667069768827,
+    "lng": 107.73510896323776,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.34",
+    "kecamatanName": "Solokanjeruk"
+  },
+  {
+    "kode": "32.04.34.2002",
+    "name": "Solokanjeruk",
+    "lat": -7.0084711697404884,
+    "lng": 107.74434609654092,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.34",
+    "kecamatanName": "Solokanjeruk"
+  },
+  {
+    "kode": "32.04.34.2003",
+    "name": "Cibodas",
+    "lat": -7.011439458868537,
+    "lng": 107.7627163904606,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.34",
+    "kecamatanName": "Solokanjeruk"
+  },
+  {
+    "kode": "32.04.34.2004",
+    "name": "Panyadap",
+    "lat": -7.025940163643944,
+    "lng": 107.77271237750567,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.34",
+    "kecamatanName": "Solokanjeruk"
+  },
+  {
+    "kode": "32.04.34.2005",
+    "name": "Bojongemas",
+    "lat": -6.998163795228617,
+    "lng": 107.72224919470136,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.34",
+    "kecamatanName": "Solokanjeruk"
+  },
+  {
+    "kode": "32.04.34.2006",
+    "name": "Padamukti",
+    "lat": -7.011838538933584,
+    "lng": 107.77194747504275,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.34",
+    "kecamatanName": "Solokanjeruk"
+  },
+  {
+    "kode": "32.04.34.2007",
+    "name": "Langensari",
+    "lat": -7.008172758026241,
+    "lng": 107.75491043878093,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.34",
+    "kecamatanName": "Solokanjeruk"
+  },
+  {
+    "kode": "32.04.35.2001",
+    "name": "Cigentur",
+    "lat": -7.019106971318342,
+    "lng": 107.79470751092832,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2002",
+    "name": "Cipedes",
+    "lat": -7.031695222361841,
+    "lng": 107.79377032526115,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2003",
+    "name": "Loa",
+    "lat": -7.100858734647169,
+    "lng": 107.79734747006464,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2004",
+    "name": "Cijagra",
+    "lat": -7.04029501680025,
+    "lng": 107.7881256454144,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2005",
+    "name": "Cipaku",
+    "lat": -7.059355201106651,
+    "lng": 107.78294342069853,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2006",
+    "name": "Sindangsari",
+    "lat": -7.073559094444962,
+    "lng": 107.77675701953693,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2007",
+    "name": "Drawati",
+    "lat": -7.078928982957116,
+    "lng": 107.81100305443593,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2008",
+    "name": "Sukamanah",
+    "lat": -7.0446073246471,
+    "lng": 107.77019016001144,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2009",
+    "name": "Sukamantri",
+    "lat": -7.0558459775703435,
+    "lng": 107.76939062629994,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2010",
+    "name": "Karangtunggal",
+    "lat": -7.059951655576771,
+    "lng": 107.81229131218501,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2011",
+    "name": "Mekarpawitan",
+    "lat": -7.046736598703921,
+    "lng": 107.78391899943257,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.35.2012",
+    "name": "Tangsimekar",
+    "lat": -7.027862796860419,
+    "lng": 107.78775427280858,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.35",
+    "kecamatanName": "Paseh"
+  },
+  {
+    "kode": "32.04.36.2001",
+    "name": "Ibun",
+    "lat": -7.129959159016039,
+    "lng": 107.77165568956568,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2002",
+    "name": "Laksana",
+    "lat": -7.133026712059785,
+    "lng": 107.78469064141154,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2003",
+    "name": "Dukuh",
+    "lat": -7.130597915119519,
+    "lng": 107.75890205122512,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2004",
+    "name": "Talun",
+    "lat": -7.065725099024114,
+    "lng": 107.76567654710792,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2005",
+    "name": "Pangguh",
+    "lat": -7.09734315541263,
+    "lng": 107.7486031440701,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2006",
+    "name": "Lampegan",
+    "lat": -7.070221435343092,
+    "lng": 107.75870433881146,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2007",
+    "name": "Neglasari",
+    "lat": -7.131152307439119,
+    "lng": 107.74785837419942,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2008",
+    "name": "Mekarwangi",
+    "lat": -7.112412349786998,
+    "lng": 107.78765282157471,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2009",
+    "name": "Sudi",
+    "lat": -7.080184134109096,
+    "lng": 107.76878176863178,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2010",
+    "name": "Tanggulun",
+    "lat": -7.055412757001395,
+    "lng": 107.76210283536264,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2011",
+    "name": "Cibeet",
+    "lat": -7.085894458821951,
+    "lng": 107.76099307193446,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.36.2012",
+    "name": "Karyalaksana",
+    "lat": -7.077981994646532,
+    "lng": 107.75267597507059,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.36",
+    "kecamatanName": "Ibun"
+  },
+  {
+    "kode": "32.04.37.2001",
+    "name": "Soreang",
+    "lat": -7.033832440831349,
+    "lng": 107.52945137619176,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2002",
+    "name": "Sadu",
+    "lat": -7.034292490910941,
+    "lng": 107.50522157994847,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2004",
+    "name": "Panyirapan",
+    "lat": -7.041174954088669,
+    "lng": 107.52427432000172,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2010",
+    "name": "Sukajadi",
+    "lat": -7.06473872935814,
+    "lng": 107.50347528901693,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2011",
+    "name": "Pamekaran",
+    "lat": -7.023640088655124,
+    "lng": 107.52590120978678,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2017",
+    "name": "Karamatmulya",
+    "lat": -7.039544023829897,
+    "lng": 107.51085695525495,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2018",
+    "name": "Sukanagara",
+    "lat": -7.05804156588356,
+    "lng": 107.51478380017294,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2019",
+    "name": "Cingcin",
+    "lat": -7.026140761324844,
+    "lng": 107.54031223964117,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2020",
+    "name": "Parungserab",
+    "lat": -7.011709337621301,
+    "lng": 107.53179189475607,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.37.2021",
+    "name": "Sekarwangi",
+    "lat": -7.014930458191276,
+    "lng": 107.54009580818278,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.37",
+    "kecamatanName": "Soreang"
+  },
+  {
+    "kode": "32.04.38.2001",
+    "name": "Pasirjambu",
+    "lat": -7.0906214593010395,
+    "lng": 107.47740045976956,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2002",
+    "name": "Cibodas",
+    "lat": -7.100981995336832,
+    "lng": 107.50320836712172,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2003",
+    "name": "Cikoneng",
+    "lat": -7.0650864824638315,
+    "lng": 107.4844695486471,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2004",
+    "name": "Cukanggenteng",
+    "lat": -7.08109779475883,
+    "lng": 107.49634539094801,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2005",
+    "name": "Cisondari",
+    "lat": -7.1245210524205325,
+    "lng": 107.48723332461925,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2006",
+    "name": "Margamulya",
+    "lat": -7.121347179786923,
+    "lng": 107.4573362356266,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2007",
+    "name": "Mekarsari",
+    "lat": -7.149305904680743,
+    "lng": 107.5005105800519,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2008",
+    "name": "Mekarmaju",
+    "lat": -7.086864280495029,
+    "lng": 107.467006480777,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2009",
+    "name": "Sugihmukti",
+    "lat": -7.19959704369144,
+    "lng": 107.42556412446052,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.38.2010",
+    "name": "Tenjolaya",
+    "lat": -7.193676361241026,
+    "lng": 107.47523586851243,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.38",
+    "kecamatanName": "Pasirjambu"
+  },
+  {
+    "kode": "32.04.39.2001",
+    "name": "Lebakmuncang",
+    "lat": -7.102632211002608,
+    "lng": 107.4154058742868,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.39",
+    "kecamatanName": "Ciwidey"
+  },
+  {
+    "kode": "32.04.39.2002",
+    "name": "Ciwidey",
+    "lat": -7.102433183601544,
+    "lng": 107.45436519767567,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.39",
+    "kecamatanName": "Ciwidey"
+  },
+  {
+    "kode": "32.04.39.2003",
+    "name": "Nengkelan",
+    "lat": -7.067712652126768,
+    "lng": 107.45271868253312,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.39",
+    "kecamatanName": "Ciwidey"
+  },
+  {
+    "kode": "32.04.39.2004",
+    "name": "Panundaan",
+    "lat": -7.109883939951477,
+    "lng": 107.43890984870309,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.39",
+    "kecamatanName": "Ciwidey"
+  },
+  {
+    "kode": "32.04.39.2005",
+    "name": "Panyocokan",
+    "lat": -7.093049789201952,
+    "lng": 107.45651377594216,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.39",
+    "kecamatanName": "Ciwidey"
+  },
+  {
+    "kode": "32.04.39.2006",
+    "name": "Rawabogo",
+    "lat": -7.065972256793295,
+    "lng": 107.43488814813215,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.39",
+    "kecamatanName": "Ciwidey"
+  },
+  {
+    "kode": "32.04.39.2007",
+    "name": "Sukawening",
+    "lat": -7.065861363265409,
+    "lng": 107.4665387359779,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.39",
+    "kecamatanName": "Ciwidey"
+  },
+  {
+    "kode": "32.04.40.2001",
+    "name": "Patengan",
+    "lat": -7.1442716128906225,
+    "lng": 107.37410347801256,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.40",
+    "kecamatanName": "Rancabali"
+  },
+  {
+    "kode": "32.04.40.2002",
+    "name": "Sukaresmi",
+    "lat": -7.195346338806432,
+    "lng": 107.35517835271033,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.40",
+    "kecamatanName": "Rancabali"
+  },
+  {
+    "kode": "32.04.40.2003",
+    "name": "Indragiri",
+    "lat": -7.125218116766087,
+    "lng": 107.3390717302798,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.40",
+    "kecamatanName": "Rancabali"
+  },
+  {
+    "kode": "32.04.40.2004",
+    "name": "Cipelah",
+    "lat": -7.184169841976143,
+    "lng": 107.29121980659669,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.40",
+    "kecamatanName": "Rancabali"
+  },
+  {
+    "kode": "32.04.40.2005",
+    "name": "Alamendah",
+    "lat": -7.139652884404926,
+    "lng": 107.41481266011725,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.40",
+    "kecamatanName": "Rancabali"
+  },
+  {
+    "kode": "32.04.44.2001",
+    "name": "Cangkuang",
+    "lat": -7.039602178266317,
+    "lng": 107.55681717306808,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.44",
+    "kecamatanName": "Cangkuang"
+  },
+  {
+    "kode": "32.04.44.2002",
+    "name": "Ciluncat",
+    "lat": -7.044824617327196,
+    "lng": 107.54752667775459,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.44",
+    "kecamatanName": "Cangkuang"
+  },
+  {
+    "kode": "32.04.44.2003",
+    "name": "Nagrak",
+    "lat": -7.059224120561544,
+    "lng": 107.54619536732444,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.44",
+    "kecamatanName": "Cangkuang"
+  },
+  {
+    "kode": "32.04.44.2004",
+    "name": "Bandasari",
+    "lat": -7.06807112781995,
+    "lng": 107.52805570698716,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.44",
+    "kecamatanName": "Cangkuang"
+  },
+  {
+    "kode": "32.04.44.2005",
+    "name": "Pananjung",
+    "lat": -7.054739272042309,
+    "lng": 107.52782166257772,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.44",
+    "kecamatanName": "Cangkuang"
+  },
+  {
+    "kode": "32.04.44.2006",
+    "name": "Jatisari",
+    "lat": -7.075679827864956,
+    "lng": 107.53750438536048,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.44",
+    "kecamatanName": "Cangkuang"
+  },
+  {
+    "kode": "32.04.44.2007",
+    "name": "Tanjungsari",
+    "lat": -7.037779422174734,
+    "lng": 107.5690729495052,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.44",
+    "kecamatanName": "Cangkuang"
+  },
+  {
+    "kode": "32.04.46.2001",
+    "name": "Jelegong",
+    "lat": -6.955667891406578,
+    "lng": 107.52723275647881,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2002",
+    "name": "Jatisari",
+    "lat": -6.976223768380704,
+    "lng": 107.52029480854425,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2003",
+    "name": "Pameuntasan",
+    "lat": -6.981474275250927,
+    "lng": 107.54471418358125,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2004",
+    "name": "Kopo",
+    "lat": -6.997646269591728,
+    "lng": 107.53393085380661,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2005",
+    "name": "Cibodas",
+    "lat": -6.986823931294769,
+    "lng": 107.507197921201,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2006",
+    "name": "Kutawaringin",
+    "lat": -6.999217399036819,
+    "lng": 107.50660406558852,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2007",
+    "name": "Sukamulya",
+    "lat": -7.0092135987077056,
+    "lng": 107.48906897519083,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2008",
+    "name": "Padasuka",
+    "lat": -7.0136725973847565,
+    "lng": 107.51802767620585,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2009",
+    "name": "Buninagara",
+    "lat": -7.022336443438824,
+    "lng": 107.49789589681826,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2010",
+    "name": "Gajah Mekar",
+    "lat": -6.975573510289888,
+    "lng": 107.53439814260845,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  },
+  {
+    "kode": "32.04.46.2011",
+    "name": "Cilame",
+    "lat": -7.040924161408819,
+    "lng": 107.48670132369574,
+    "kabupatenKode": "32.04",
+    "kabupatenName": "Kabupaten Bandung",
+    "kecamatanKode": "32.04.46",
+    "kecamatanName": "Kutawaringin"
+  }
+]
