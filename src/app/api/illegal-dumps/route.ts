@@ -1,15 +1,11 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import { DataSource, ReportStatus, Role } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
+import { uploadReportPhoto } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
-
-const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_BYTES = 5 * 1024 * 1024;
 
 const createReportSchema = z.object({
   title: z.string().min(4).max(120),
@@ -57,19 +53,11 @@ export async function POST(req: Request) {
   let photoUrl: string | null = null;
   const file = formData.get("photo");
   if (file instanceof File && file.size > 0) {
-    if (!ALLOWED_MIME.has(file.type)) {
-      return NextResponse.json({ error: "Format foto harus JPG, PNG, atau WebP." }, { status: 400 });
+    const uploaded = await uploadReportPhoto(file);
+    if (uploaded.error) {
+      return NextResponse.json({ error: uploaded.error }, { status: 400 });
     }
-    if (file.size > MAX_BYTES) {
-      return NextResponse.json({ error: "Ukuran foto maksimal 5 MB." }, { status: 400 });
-    }
-    const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-    const filename = `report-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const uploadDir = path.join(process.cwd(), "public", "uploads", "reports");
-    await fs.mkdir(uploadDir, { recursive: true });
-    const bytes = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(path.join(uploadDir, filename), bytes);
-    photoUrl = `/uploads/reports/${filename}`;
+    photoUrl = uploaded.url ?? null;
   }
 
   const report = await prisma.illegalDumpReport.create({

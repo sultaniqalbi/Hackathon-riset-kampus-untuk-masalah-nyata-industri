@@ -15,6 +15,9 @@ const hostGrotesk = Host_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://geosirkul.web.id"
+  ),
   title: "BandungBersih GIS | Dashboard Geospasial Pengelolaan Sampah Bandung",
   description:
     "Sistem geospasial pengelolaan sampah Kota & Kabupaten Bandung untuk Warga, Admin TPS, Pemantau KLHK/DLH, dan Super Admin.",

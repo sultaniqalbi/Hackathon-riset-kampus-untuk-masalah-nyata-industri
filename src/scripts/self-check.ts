@@ -8,10 +8,10 @@ import {
   getKelurahanStatus,
   getSlopeCategory,
   haversineKm,
-} from "../src/lib/geo/bandung-math";
-import { hashPassword, verifyPassword } from "../src/lib/password";
-import { runRecyclingInference } from "../src/lib/ml/recycling-recommender";
-import { REAL_RECYCLING_RULES } from "../prisma/seeds/real/recycling-knowledge.real";
+} from "../lib/geo/bandung-math";
+import { hashPassword, verifyPassword } from "../lib/password";
+import { runRecyclingInference } from "../lib/ml/recycling-recommender";
+import { REAL_RECYCLING_RULES } from "../../prisma/seeds/real/recycling-knowledge.real";
 
 // 1. Password hash & timing-safe verify
 const h = hashPassword("Password123!");
