@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 import { InputDataClient } from "@/features/input-data/InputDataClient";
 
 export const metadata: Metadata = {
@@ -14,9 +15,9 @@ export const dynamic = "force-dynamic";
 export default async function InputDataPage() {
   const session = await auth();
   const role = session?.user?.role;
-  const allowed = role === Role.ADMIN_TPS || role === Role.SUPER_ADMIN;
+  const allowed = !!session?.user && (role === Role.ADMIN_TPS || role === Role.SUPER_ADMIN);
 
-  if (!allowed) {
+  if (!allowed || !session?.user || !role) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
         <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-8 text-center">
@@ -52,24 +53,29 @@ export default async function InputDataPage() {
   const visibleTpsList = lockedTpsCode ? tpsList.filter((t) => t.code === lockedTpsCode) : tpsList;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <div>
-        <span className="inline-block rounded-md bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
-          Operasional TPS · Pencatatan Setoran
-        </span>
-        <h1 className="mt-2 text-balance text-3xl font-extrabold tracking-tight text-[#1B2A28]">
-          Input Setoran Sampah Harian &amp; Bulk CSV
-        </h1>
-        <p className="mt-1 text-sm text-[#4B5E5B]">
-          Setiap setoran yang masuk langsung memperbarui volume terkini TPS pada Dashboard dan Peta Geospasial.
-        </p>
-      </div>
+    <DashboardShell
+      user={{
+        name: session.user.name || "Admin TPS",
+        email: session.user.email || "",
+        role,
+      }}
+    >
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-balance text-2xl font-extrabold tracking-tight text-[#1B2A28] lg:text-3xl">
+            Input Setoran Sampah Harian &amp; Bulk CSV
+          </h1>
+          <p className="mt-1 text-sm text-[#4B5E5B]">
+            Setiap setoran yang masuk langsung memperbarui volume terkini TPS pada Dashboard dan Peta Geospasial.
+          </p>
+        </div>
 
-      <InputDataClient
-        tpsList={visibleTpsList}
-        defaultTpsCode={assigned?.code ?? visibleTpsList[0]?.code ?? "TU001"}
-        lockedTpsCode={lockedTpsCode}
-      />
-    </div>
+        <InputDataClient
+          tpsList={visibleTpsList}
+          defaultTpsCode={assigned?.code ?? visibleTpsList[0]?.code ?? "TU001"}
+          lockedTpsCode={lockedTpsCode}
+        />
+      </div>
+    </DashboardShell>
   );
 }

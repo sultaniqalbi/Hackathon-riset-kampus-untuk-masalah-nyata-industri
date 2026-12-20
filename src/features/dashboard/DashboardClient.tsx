@@ -3,7 +3,23 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Role, DataSource } from "@prisma/client";
-import { Map, Upload, ShoppingBag, ClipboardCheck, AlertTriangle, Sparkles, Search, ArrowUpDown } from "lucide-react";
+import {
+  Map,
+  Upload,
+  ClipboardCheck,
+  AlertTriangle,
+  Sparkles,
+  Search,
+  ArrowUpDown,
+  Bell,
+  Phone,
+  ArrowRight,
+  Truck,
+  CheckCircle2,
+  Clock,
+  FileWarning,
+  Recycle,
+} from "lucide-react";
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
 import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
 import { AnimatedBar, RollingNumber } from "@/components/motion/Primitives";
@@ -22,20 +38,66 @@ export interface DashboardTpsRow {
   dataSource: DataSource;
 }
 
+export interface DashboardMetrics {
+  totalReports: number;
+  pendingReports: number;
+  inProgressReports: number;
+  doneReports: number;
+  activeTrucks: number;
+  myReportsTotal: number;
+  myReportsInProgress: number;
+  myReportsDone: number;
+}
+
+const ROLE_DISPLAY: Record<Role, string> = {
+  ADMIN_TPS: "Admin TPS",
+  PEMANTAU: "Pemerintah",
+  WARGA: "Warga",
+  SUPER_ADMIN: "Super Admin",
+};
+
+const QUICK_CONTACTS = [
+  { label: "Posko DLH Kota Bandung", desc: "Koordinasi pengangkutan & laporan", phone: "6281200001001" },
+  { label: "Admin TPA Sarimukti", desc: "Status jalur & slot bongkar truk", phone: "6281200001002" },
+  { label: "Layanan Pengaduan Warga", desc: "Verifikasi titik sampah liar", phone: "6281200001003" },
+];
+
 export function DashboardClient({
   rows,
   role,
+  userName,
   kelurahanCount,
+  metrics,
+  initialQuery = "",
 }: {
   rows: DashboardTpsRow[];
   role: Role;
+  userName: string;
   kelurahanCount: number;
+  metrics: DashboardMetrics;
+  initialQuery?: string;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [regionFilter, setRegionFilter] = useState<"ALL" | "32.73" | "32.04">("ALL");
   const [sourceFilter, setSourceFilter] = useState<"ALL" | DataSource>("ALL");
   const [sortBy, setSortBy] = useState<"code" | "volume" | "percent" | "trust">("code");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [notifState, setNotifState] = useState<"idle" | "granted" | "denied" | "unsupported">(() => {
+    if (typeof window === "undefined") return "idle";
+    if (!("Notification" in window)) return "unsupported";
+    if (Notification.permission === "granted") return "granted";
+    if (Notification.permission === "denied") return "denied";
+    return "idle";
+  });
+
+  async function requestNotif() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setNotifState("unsupported");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    setNotifState(perm === "granted" ? "granted" : "denied");
+  }
 
   function toggleSort(key: "volume" | "percent" | "trust") {
     if (sortBy === key) {
@@ -48,6 +110,9 @@ export function DashboardClient({
 
   const showTrustScore = role !== Role.WARGA;
   const isSuperAdmin = role === Role.SUPER_ADMIN;
+  const isWarga = role === Role.WARGA;
+  const isAdminTps = role === Role.ADMIN_TPS;
+  const isPemantau = role === Role.PEMANTAU;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -73,76 +138,293 @@ export function DashboardClient({
     });
   }, [rows, query, regionFilter, sourceFilter, sortBy, sortDir]);
 
-  const totalVolume = filtered.reduce((s, r) => s + r.currentVolumeKg, 0);
-  const criticalCount = filtered.filter((r) => getCapacityInfo(r.currentVolumeKg, r.maxCapacityKg).status === "KRITIS").length;
+  const totalVolume = rows.reduce((s, r) => s + r.currentVolumeKg, 0);
+  const totalRecycled = rows.reduce((s, r) => s + r.recycledTotalKg, 0);
+  const safeCount = rows.filter((r) => getCapacityInfo(r.currentVolumeKg, r.maxCapacityKg).status === "AMAN").length;
+  const warnCount = rows.filter((r) => getCapacityInfo(r.currentVolumeKg, r.maxCapacityKg).status === "WASPADA").length;
+  const criticalCount = rows.filter((r) => getCapacityInfo(r.currentVolumeKg, r.maxCapacityKg).status === "KRITIS").length;
 
-  const actionButtons = [
-    { href: "/peta", label: "Peta Geospasial", icon: Map, show: true, primary: false },
-    { href: "/input-data", label: "Input Data", icon: Upload, show: role === Role.ADMIN_TPS || isSuperAdmin, primary: true },
-    { href: "/lapor-sampah", label: "Kirim Laporan", icon: AlertTriangle, show: role === Role.WARGA || isSuperAdmin, primary: role === Role.WARGA },
-    { href: "/laporan", label: "Terima Laporan", icon: ClipboardCheck, show: role === Role.PEMANTAU || role === Role.ADMIN_TPS || isSuperAdmin, primary: role === Role.PEMANTAU },
-    { href: "/marketplace", label: "Marketplace", icon: ShoppingBag, show: true, primary: false },
-    { href: "/rekomendasi-ai", label: "AI Daur Ulang", icon: Sparkles, show: true, primary: false },
-  ].filter((a) => a.show);
+  const primaryCta = isAdminTps || isSuperAdmin
+    ? { href: "/input-data", label: "+ Catat Data Setoran" }
+    : isPemantau
+      ? { href: "/peta", label: "Lihat Peta Geospasial" }
+      : { href: "/pelaporan", label: "+ Buat Laporan" };
+
+  const quickActions = [
+    {
+      href: "/peta",
+      title: "Peta Geospasial",
+      desc: "Pantau status kapasitas TPS, poligon kelurahan, dan titik sampah liar.",
+      icon: Map,
+      show: true,
+    },
+    {
+      href: "/input-data",
+      title: "Input Data Setoran",
+      desc: "Catat setoran harian TPS atau unggah CSV sekaligus.",
+      icon: Upload,
+      show: isAdminTps || isSuperAdmin,
+    },
+    {
+      href: "/laporan",
+      title: "Laporan & Peringkat",
+      desc: "Verifikasi laporan warga masuk dan ekspor peringkat TPS.",
+      icon: ClipboardCheck,
+      show: isPemantau || isAdminTps || isSuperAdmin,
+    },
+    {
+      href: "/pelaporan",
+      title: "Kirim Laporan Sampah",
+      desc: "Laporkan titik sampah liar atau sungai disertai bukti foto.",
+      icon: AlertTriangle,
+      show: isWarga || isSuperAdmin,
+    },
+    {
+      href: "/peta?tab=truk",
+      title: "Tracking Truk TPA",
+      desc: "Cek rute landai menuju TPA Sarimukti dan slot bongkar.",
+      icon: Truck,
+      show: isAdminTps || isPemantau || isSuperAdmin,
+    },
+    {
+      href: "/rekomendasi-ai",
+      title: "AI Daur Ulang",
+      desc: "Unggah foto atau pilih jenis sampah untuk rekomendasi olahan lokal.",
+      icon: Sparkles,
+      show: true,
+    },
+  ].filter((item) => item.show);
 
   const tableColSpan = 4 + (showTrustScore ? 1 : 0) + (isSuperAdmin ? 1 : 0);
 
   return (
-    <div className="space-y-6">
-      {/* KPI Ringkas */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-          <div className="text-xs font-medium text-[#4B5E5B]">Total TPS Terpantau</div>
-          <div className="mt-1 text-3xl font-extrabold text-[#1B2A28]">
-            <RollingNumber value={filtered.length} />
-          </div>
-          <div className="mt-1 text-xs text-[#1D5C53]">Kota &amp; Kab. Bandung</div>
+    <div className="space-y-5 lg:space-y-6">
+      {/* Real-Time Notification Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D97706]/30 bg-[#FEF3C7]/60 px-4 py-3 text-sm text-[#1B2A28]">
+        <div className="flex items-center gap-2.5">
+          <Bell className="h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
+          <span className="font-medium">
+            {notifState === "granted"
+              ? "Notifikasi real-time aktif untuk pembaruan status TPS & laporan masuk."
+              : notifState === "denied"
+                ? "Notifikasi browser diblokir. Aktifkan izin notifikasi melalui pengaturan browser bila diperlukan."
+                : notifState === "unsupported"
+                  ? "Perangkat ini tidak mendukung notifikasi browser."
+                  : `Ada ${criticalCount} TPS kritis & ${metrics.pendingReports} laporan menunggu verifikasi.`}
+          </span>
         </div>
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-          <div className="text-xs font-medium text-[#4B5E5B]">Total Volume Terkini</div>
-          <div className="mt-1 text-3xl font-extrabold tabular-nums text-[#1B2A28]">{formatKg(totalVolume)}</div>
-          <div className="mt-1 text-xs text-[#4B5E5B]">Akumulasi TPS aktif</div>
-        </div>
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-          <div className="text-xs font-medium text-[#4B5E5B]">TPS Status Kritis (&ge;90%)</div>
-          <div className="mt-1 text-3xl font-extrabold text-[#B91C1C]">
-            <RollingNumber value={criticalCount} />
-          </div>
-          <div className="mt-1 text-xs text-[#4B5E5B]">Perlu pengalihan / angkut</div>
-        </div>
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-          <div className="text-xs font-medium text-[#4B5E5B]">Kelurahan/Desa Resmi</div>
-          <div className="mt-1 text-3xl font-extrabold text-[#1D5C53]">
-            <RollingNumber value={kelurahanCount} />
-          </div>
-          <div className="mt-1 text-xs text-[#4B5E5B]">Kepmendagri 2430-2025</div>
-        </div>
+        {notifState === "idle" && (
+          <button
+            type="button"
+            onClick={requestNotif}
+            className="inline-flex min-h-[38px] items-center rounded-lg bg-[#D97706] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#B45309]"
+          >
+            Aktifkan Notifikasi
+          </button>
+        )}
       </div>
 
-      {/* Tombol Aksi Sesuai Role */}
-      <section aria-label="Aksi cepat sesuai peran" className="flex flex-wrap items-center gap-2.5">
-        {actionButtons.map((btn) => {
-          const Icon = btn.icon;
+      {/* Hero Welcome Card */}
+      <section className="rounded-2xl bg-[#1D5C53] p-5 text-white shadow-sm lg:p-7">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1.5">
+            <h1 className="text-balance text-2xl font-extrabold tracking-tight text-white lg:text-3xl">
+              Selamat Datang, {ROLE_DISPLAY[role]} {userName}!
+            </h1>
+            <p className="max-w-[60ch] text-sm text-[#E6F2EF]">
+              {isWarga
+                ? `Pantau ${rows.length} TPS aktif di Bandung Raya dan laporkan titik sampah liar di sekitarmu.`
+                : `Ringkasan operasional hari ini: ${rows.length} TPS terpantau, ${kelurahanCount} kelurahan/desa terpetakan, dan ${metrics.pendingReports} laporan baru menunggu tindak lanjut.`}
+            </p>
+          </div>
+          <Link
+            href={primaryCta.href}
+            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D97706] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#B45309]"
+          >
+            <span>{primaryCta.label}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 4-Col KPI Grid */}
+      {isWarga ? (
+        <section aria-label="Ringkasan statistik Anda" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+              <span>Laporan Saya</span>
+              <FileWarning className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+            </div>
+            <div className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+              <RollingNumber value={metrics.myReportsTotal} />
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Total laporan terkirim</div>
+          </div>
+          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+              <span>Diproses</span>
+              <Clock className="h-4 w-4 text-[#D97706]" aria-hidden="true" />
+            </div>
+            <div className="mt-1.5 text-2xl font-extrabold text-[#B45309] lg:text-3xl">
+              <RollingNumber value={metrics.myReportsInProgress} />
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Sedang ditindaklanjuti</div>
+          </div>
+          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+              <span>Selesai</span>
+              <CheckCircle2 className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+            </div>
+            <div className="mt-1.5 text-2xl font-extrabold text-[#1D5C53] lg:text-3xl">
+              <RollingNumber value={metrics.myReportsDone} />
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Telah ditangani petugas</div>
+          </div>
+          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+              <span>Daur Ulang Kota</span>
+              <Recycle className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+            </div>
+            <div className="mt-1.5 text-2xl font-extrabold tabular-nums text-[#1B2A28] lg:text-3xl">
+              {formatKg(totalRecycled)}
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Akumulasi TPS terkelola</div>
+          </div>
+        </section>
+      ) : (
+        <section aria-label="Ringkasan statistik operasional" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+              <span>Total Laporan Masuk</span>
+              <ClipboardCheck className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+            </div>
+            <div className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+              <RollingNumber value={metrics.totalReports} />
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#1D5C53]">{metrics.doneReports} selesai ditangani</div>
+          </div>
+          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
+            <div className="text-xs font-medium text-[#4B5E5B]">Status TPS</div>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+              <span className="rounded-md bg-[#E6F2EF] px-2 py-1 text-[#1D5C53] tabular-nums">Aman {safeCount}</span>
+              <span className="rounded-md bg-[#FEF3C7] px-2 py-1 text-[#B45309] tabular-nums">Waspada {warnCount}</span>
+              <span className="rounded-md bg-[#FEF2F2] px-2 py-1 text-[#B91C1C] tabular-nums">Penuh {criticalCount}</span>
+            </div>
+            <div className="mt-1.5 text-[11px] text-[#4B5E5B]">Total {rows.length} TPS terdata</div>
+          </div>
+          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+              <span>Truk Beroperasi</span>
+              <Truck className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+            </div>
+            <div className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+              <RollingNumber value={metrics.activeTrucks} />
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Tiket aktif menuju TPA</div>
+          </div>
+          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
+            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+              <span>Menunggu Verifikasi</span>
+              <AlertTriangle className="h-4 w-4 text-[#B91C1C]" aria-hidden="true" />
+            </div>
+            <div className="mt-1.5 text-2xl font-extrabold text-[#B91C1C] lg:text-3xl">
+              <RollingNumber value={metrics.pendingReports} />
+            </div>
+            <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Laporan status BARU</div>
+          </div>
+        </section>
+      )}
+
+      {/* Mobile 2x2 Thumb-Friendly Menu Grid */}
+      <section aria-label="Menu utama" className="grid grid-cols-2 gap-3 lg:hidden">
+        {quickActions.slice(0, 4).map((item) => {
+          const Icon = item.icon;
           return (
             <Link
-              key={btn.href}
-              href={btn.href}
-              className={
-                btn.primary
-                  ? "inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2.5 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#B45309]"
-                  : "inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-[#1D5C53] bg-[#FFFFFF] px-4 py-2.5 text-sm font-semibold text-[#1D5C53] transition hover:bg-[#E6F2EF]"
-              }
+              key={item.href}
+              href={item.href}
+              className="flex min-h-[108px] flex-col justify-between rounded-2xl border border-[#D1DDD9] bg-white p-4 transition active:scale-[0.99] hover:border-[#1D5C53]"
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{btn.label}</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F2EF] text-[#1D5C53]">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="mt-3 text-sm font-bold leading-snug text-[#1B2A28]">{item.title}</span>
             </Link>
           );
         })}
       </section>
 
-      {/* Filter & Pencarian */}
-      <search className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-4">
-        <div className="relative min-w-[240px] flex-1">
+      {/* Desktop 3-Col Quick Action Grid */}
+      <section aria-label="Aksi cepat sesuai peran" className="hidden gap-4 lg:grid lg:grid-cols-3">
+        {quickActions.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex flex-col justify-between rounded-2xl border border-[#D1DDD9] bg-white p-5 transition hover:border-[#1D5C53] hover:shadow-sm"
+            >
+              <div className="space-y-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F2EF] text-[#1D5C53] transition group-hover:bg-[#1D5C53] group-hover:text-white">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-base font-bold text-[#1B2A28]">{item.title}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-[#4B5E5B]">{item.desc}</p>
+                </div>
+              </div>
+              <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#1D5C53]">
+                <span>Buka Modul</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </div>
+            </Link>
+          );
+        })}
+      </section>
+
+      {/* Mobile Operational Summary + Quick Contacts */}
+      <div className="grid gap-3 lg:hidden">
+        <section className="rounded-2xl border border-[#D1DDD9] bg-white p-4">
+          <h2 className="text-sm font-bold text-[#1B2A28]">Ringkasan Hari Ini</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+            <div className="rounded-xl bg-[#F9FBF9] p-3">
+              <div className="text-[#4B5E5B]">Total Volume TPS</div>
+              <div className="mt-1 text-base font-extrabold tabular-nums text-[#1B2A28]">{formatKg(totalVolume)}</div>
+            </div>
+            <div className="rounded-xl bg-[#F9FBF9] p-3">
+              <div className="text-[#4B5E5B]">Kelurahan Resmi</div>
+              <div className="mt-1 text-base font-extrabold tabular-nums text-[#1D5C53]">{kelurahanCount}</div>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#D1DDD9] bg-white p-4">
+          <h2 className="text-sm font-bold text-[#1B2A28]">Kontak Cepat WhatsApp</h2>
+          <div className="mt-3 divide-y divide-[#D1DDD9]">
+            {QUICK_CONTACTS.map((c) => (
+              <div key={c.phone} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-[#1B2A28]">{c.label}</p>
+                  <p className="truncate text-[11px] text-[#4B5E5B]">{c.desc}</p>
+                </div>
+                <a
+                  href={`https://wa.me/${c.phone}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-[#1D5C53] px-3 text-[11px] font-bold text-white hover:bg-[#15453E]"
+                >
+                  <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Chat WA</span>
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Filter & Pencarian Tabel TPS */}
+      <search className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D1DDD9] bg-white p-4">
+        <div className="relative min-w-[220px] flex-1">
           <label htmlFor="tps-search" className="sr-only">Cari nama TPS, alamat, atau kecamatan</label>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5E5B]" aria-hidden="true" />
           <input
@@ -151,7 +433,7 @@ export function DashboardClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nama TPS, alamat, atau kecamatan..."
-            className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] pl-9 pr-3 text-sm text-[#1B2A28]"
+            className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] bg-white pl-9 pr-3 text-sm text-[#1B2A28]"
           />
         </div>
 
@@ -161,7 +443,7 @@ export function DashboardClient({
             id="region-filter"
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value as "ALL" | "32.73" | "32.04")}
-            className="min-h-[44px] rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-3 text-sm text-[#1B2A28]"
+            className="min-h-[44px] rounded-lg border border-[#D1DDD9] bg-white px-3 text-sm text-[#1B2A28]"
           >
             <option value="ALL">Semua Wilayah (Bandung Raya)</option>
             <option value="32.73">Kota Bandung (32.73)</option>
@@ -173,7 +455,7 @@ export function DashboardClient({
               aria-label="Filter Sumber Data"
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value as "ALL" | DataSource)}
-              className="min-h-[44px] rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-3 text-sm text-[#1B2A28]"
+              className="min-h-[44px] rounded-lg border border-[#D1DDD9] bg-white px-3 text-sm text-[#1B2A28]"
             >
               <option value="ALL">Semua Sumber Data</option>
               <option value={DataSource.REAL_OPEN_DATA}>Data Resmi</option>
@@ -183,7 +465,7 @@ export function DashboardClient({
         </div>
       </search>
 
-      {/* Tabel TPS Responsif (Modern Web Guidance) */}
+      {/* Tabel TPS Responsif */}
       <div tabIndex={0} role="region" aria-labelledby="tps-table-caption" className="table-wrapper">
         <table className="responsive-table">
           <caption id="tps-table-caption" className="sr-only">

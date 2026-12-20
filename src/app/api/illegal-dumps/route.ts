@@ -1,6 +1,7 @@
 import { DataSource, ReportStatus, Role } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
 import { uploadReportPhoto } from "@/lib/storage";
@@ -8,12 +9,17 @@ import { uploadReportPhoto } from "@/lib/storage";
 export const dynamic = "force-dynamic";
 
 const createReportSchema = z.object({
-  title: z.string().min(4).max(120),
-  description: z.string().min(8).max(800),
-  locationName: z.string().min(3).max(160),
-  riverOrArea: z.string().min(2).max(120),
+  title: z.string().trim().min(4, "Judul minimal 4 karakter.").max(120),
+  description: z.string().trim().min(8, "Deskripsi minimal 8 karakter.").max(800),
+  locationName: z.string().trim().min(3, "Alamat/patokan lokasi wajib diisi.").max(160),
+  riverOrArea: z.string().trim().min(2).max(120),
   lat: z.coerce.number().min(-8).max(-6),
   lng: z.coerce.number().min(106.5).max(108.5),
+  reporterName: z.string().trim().min(2, "Nama lengkap wajib diisi.").max(100),
+  reporterPhone: z
+    .string()
+    .trim()
+    .regex(/^[0-9+\-\s]{9,20}$/, "Nomor HP/WhatsApp tidak valid."),
 });
 
 const patchStatusSchema = z.object({
@@ -33,44 +39,53 @@ export async function GET() {
   return NextResponse.json({ reports });
 }
 
+// Form Pelaporan Warga dapat diakses PUBLIK tanpa login
 export async function POST(req: Request) {
-  const { session, error } = await requireApiRole([Role.WARGA, Role.SUPER_ADMIN, Role.ADMIN_TPS, Role.PEMANTAU]);
-  if (error) return error;
+  const session = await auth();
 
   let formData: FormData;
   try {
     formData = await req.formData();
   } catch {
-    return NextResponse.json({ error: "Format form multipart tidak valid." }, { status: 400 });
+    return NextResponse.json({ error: "Format form tidak valid." }, { status: 400 });
   }
+
   const parsed = createReportSchema.safeParse({
     title: formData.get("title"),
     description: formData.get("description"),
     locationName: formData.get("locationName"),
-    riverOrArea: formData.get("riverOrArea"),
+    riverOrArea: formData.get("riverOrArea") || "Bandung Raya",
     lat: formData.get("lat"),
     lng: formData.get("lng"),
+    reporterName: formData.get("reporterName") || session?.user?.name || "",
+    reporterPhone: formData.get("reporterPhone") || "",
   });
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Isian laporan belum lengkap atau koordinat di luar Bandung." }, { status: 400 });
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Isian laporan belum lengkap." },
+      { status: 400 }
+    );
   }
 
-  let photoUrl: string | null = null;
   const file = formData.get("photo");
-  if (file instanceof File && file.size > 0) {
-    const uploaded = await uploadReportPhoto(file);
-    if (uploaded.error) {
-      return NextResponse.json({ error: uploaded.error }, { status: 400 });
-    }
-    photoUrl = uploaded.url ?? null;
+  if (!(file instanceof File) || file.size === 0) {
+    return NextResponse.json(
+      { error: "Bukti foto wajib diunggah agar laporan dapat diverifikasi." },
+      { status: 400 }
+    );
+  }
+
+  const uploaded = await uploadReportPhoto(file);
+  if (uploaded.error) {
+    return NextResponse.json({ error: uploaded.error }, { status: 400 });
   }
 
   const report = await prisma.illegalDumpReport.create({
     data: {
       ...parsed.data,
-      photoUrl,
-      reporterId: session!.user.id,
+      photoUrl: uploaded.url ?? null,
+      reporterId: session?.user?.id ?? null,
       dataSource: DataSource.REAL_OPEN_DATA,
     },
   });

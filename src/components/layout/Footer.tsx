@@ -1,24 +1,40 @@
-import Link from "next/link";
+"use client";
 
-const NAV_OPERASI = [
-  { href: "/peta", label: "Peta Geospasial & Kontur" },
-  { href: "/dashboard", label: "Dashboard TPS" },
-  { href: "/laporan", label: "Laporan & Ekspor Data" },
-  { href: "/lapor-sampah", label: "Lapor Sampah Warga" },
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { ShieldCheck } from "lucide-react";
+
+const NAV_UTAMA = [
+  { href: "/peta", label: "Peta Geospasial" },
+  { href: "/pelaporan", label: "Pelaporan Warga" },
+  { href: "/rekomendasi-ai", label: "AI Daur Ulang" },
+  { href: "/faq", label: "Pertanyaan Umum (FAQ)" },
 ];
 
-const NAV_EKOSISTEM = [
-  { href: "/marketplace", label: "Marketplace Daur Ulang" },
-  { href: "/rekomendasi-ai", label: "AI Rekomendasi Daur Ulang" },
-  { href: "/faq", label: "Pertanyaan Umum" },
+const NAV_INFO = [
   { href: "/privacy", label: "Kebijakan Privasi" },
   { href: "/terms", label: "Ketentuan Layanan" },
 ];
 
+const HIDDEN_PREFIXES = ["/peta", "/dashboard", "/input-data", "/laporan"];
+
 export function Footer() {
+  const pathname = usePathname();
+  const { data: session } = useSession();
+
+  const shouldHide =
+    pathname.startsWith("/peta") ||
+    (Boolean(session?.user) &&
+      HIDDEN_PREFIXES.some((prefix) => prefix !== "/peta" && pathname.startsWith(prefix)));
+
+  if (shouldHide) {
+    return null;
+  }
+
   return (
-    <footer className="mt-16 w-full overflow-hidden bg-[#1D5C53] text-white">
-      <div className="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 lg:px-8">
+    <footer className="surface-dark mt-16 w-full bg-[#1D5C53] text-white">
+      <div className="mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2 className="text-lg font-bold tracking-[-0.02em] text-white">
@@ -26,17 +42,17 @@ export function Footer() {
             </h2>
             <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[#E6F2EF]">
               Sistem informasi geospasial pengelolaan sampah untuk warga, petugas TPS/TPA,
-              dan pemantau dinas lingkungan hidup di wilayah Bandung Raya.
+              dan pemerintah di wilayah Kota dan Kabupaten Bandung.
             </p>
-            <p className="mt-4 text-xs font-medium tabular-nums text-[#E6F2EF]/90">
-              Kota Bandung (32.73) · Kabupaten Bandung (32.04)
+            <p className="mt-4 text-xs font-medium text-[#E6F2EF]/90">
+              Aksesibilitas: Standar Kontras WCAG 2.2 AA
             </p>
           </div>
 
-          <div className="lg:col-span-2">
-            <h3 className="text-sm font-semibold text-white">Peta &amp; Operasi</h3>
+          <div className="lg:col-span-3">
+            <h3 className="text-sm font-semibold text-white">Navigasi Utama</h3>
             <ul className="mt-3 space-y-2 text-sm text-[#E6F2EF]">
-              {NAV_OPERASI.map((item) => (
+              {NAV_UTAMA.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -50,9 +66,9 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-2">
-            <h3 className="text-sm font-semibold text-white">Ekosistem</h3>
+            <h3 className="text-sm font-semibold text-white">Informasi</h3>
             <ul className="mt-3 space-y-2 text-sm text-[#E6F2EF]">
-              {NAV_EKOSISTEM.map((item) => (
+              {NAV_INFO.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -65,34 +81,23 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="lg:col-span-4">
-            <h3 className="text-sm font-semibold text-white">Transparansi Sumber Data</h3>
+          <div className="lg:col-span-3">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-white">
+              <ShieldCheck className="h-4 w-4 text-[#E6F2EF]" aria-hidden="true" />
+              <span>Privasi dan Keamanan Data</span>
+            </h3>
             <p className="mt-3 text-xs leading-relaxed text-[#E6F2EF]">
-              Batas wilayah asli bersumber dari Kepmendagri 2430-2025 &amp; BIG (
-              <code className="rounded bg-white/10 px-1 py-0.5 font-mono text-[11px] text-white">
-                cahyadsn/wilayah_boundaries
-              </code>
-              , MIT). Titik TPS merujuk Open Data Bandung &amp; SIPSN KLHK. Data operasional
-              demo dipisahkan dengan label{" "}
-              <strong className="font-semibold text-white">Data Simulasi</strong>.
+              Seluruh komunikasi dilindungi HTTPS dan kebijakan keamanan peramban. Foto serta
+              data pelaporan warga hanya digunakan untuk keperluan tindak lanjut kebersihan
+              wilayah oleh petugas berwenang.
             </p>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/15 pt-5 text-xs text-[#E6F2EF] sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 GeoSirkul — Platform Geospasial Pengelolaan Sampah Bandung Raya</p>
-          <p className="text-[#E6F2EF]/85">Standar Kontras WCAG 2.2 AA · Satu Fitur Satu Tampilan</p>
+        {/* Catatan tahun dan hak cipta wajib di posisi paling bawah */}
+        <div className="mt-10 border-t border-white/15 pt-5 text-center text-xs text-[#E6F2EF]/90">
+          © 2026 GeoSirkul. Hak cipta dilindungi.
         </div>
-      </div>
-
-      {/* Subtle oversized editorial watermark anchored flush at the bottom */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none overflow-hidden px-4 pt-1"
-      >
-        <p className="mx-auto max-w-7xl translate-y-[12%] text-center text-[clamp(2.5rem,10.5vw,9rem)] font-bold leading-[0.82] tracking-[-0.04em] text-white/[0.08]">
-          GeoSirkul
-        </p>
       </div>
     </footer>
   );

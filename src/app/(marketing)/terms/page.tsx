@@ -57,9 +57,9 @@ export default function TermsPage() {
           </h2>
           <p className="mt-1.5">
             Data batas wilayah administratif dan daftar TPS bersumber dari dataset
-            terbuka resmi, sedangkan sebagian angka volume harian, tiket truk, dan
-            katalog marketplace dapat berupa data simulasi operasional sesuai label
-            sumber data pada masing-masing modul.
+            terbuka resmi, sedangkan sebagian angka volume harian dan tiket truk
+            dapat berupa data simulasi operasional sesuai label sumber data pada
+            masing-masing modul.
           </p>
         </section>
       </div>

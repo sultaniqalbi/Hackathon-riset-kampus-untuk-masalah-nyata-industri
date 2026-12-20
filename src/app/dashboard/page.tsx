@@ -1,26 +1,43 @@
 import type { Metadata } from "next";
-import { Role } from "@prisma/client";
+import { Role, ReportStatus, TicketStatus } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { ROLE_LABELS } from "@/lib/roles";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 import { DashboardClient } from "@/features/dashboard/DashboardClient";
-import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
 
 export const metadata: Metadata = {
-  title: "Dashboard TPS",
+  title: "Dashboard",
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const session = await auth();
   if (!session?.user) {
     redirect("/?login=1&next=/dashboard");
   }
   const role: Role = session.user.role;
+  const userName = session.user.name || "Pengguna";
+  const userEmail = session.user.email || "";
+  const { q = "" } = await searchParams;
 
-  const [tpsRows, kelurahanCount] = await Promise.all([
+  const [
+    tpsRows,
+    kelurahanCount,
+    totalReports,
+    pendingReports,
+    inProgressReports,
+    doneReports,
+    activeTrucks,
+    myReportsTotal,
+    myReportsInProgress,
+    myReportsDone,
+  ] = await Promise.all([
     prisma.tps.findMany({
       orderBy: { code: "asc" },
       select: {
@@ -38,29 +55,41 @@ export default async function DashboardPage() {
       },
     }),
     prisma.kelurahan.count(),
+    prisma.illegalDumpReport.count(),
+    prisma.illegalDumpReport.count({ where: { status: ReportStatus.BARU } }),
+    prisma.illegalDumpReport.count({ where: { status: ReportStatus.DIPROSES } }),
+    prisma.illegalDumpReport.count({ where: { status: ReportStatus.SELESAI } }),
+    prisma.truckTicket.count({
+      where: { status: { in: [TicketStatus.BOOKED, TicketStatus.ON_THE_WAY, TicketStatus.AT_TPA] } },
+    }),
+    prisma.illegalDumpReport.count({ where: { reporterId: session.user.id } }),
+    prisma.illegalDumpReport.count({
+      where: { reporterId: session.user.id, status: ReportStatus.DIPROSES },
+    }),
+    prisma.illegalDumpReport.count({
+      where: { reporterId: session.user.id, status: ReportStatus.SELESAI },
+    }),
   ]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
-              Ringkasan Operasional · {ROLE_LABELS[role]}
-            </span>
-            <DataSourceBadge source="REAL_OPEN_DATA" label="Lokasi TPS: Data Resmi" />
-            <DataSourceBadge source="SIMULATED_DUMMY" label="Volume Harian: Data Simulasi" />
-          </div>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1B2A28]">
-            Daftar Seluruh TPS Kota &amp; Kabupaten Bandung
-          </h1>
-          <p className="mt-1 text-sm text-[#4B5E5B]">
-            Tampilan kolom dan tombol aksi menyesuaikan hak akses peran Anda secara otomatis.
-          </p>
-        </div>
-      </div>
-
-      <DashboardClient rows={tpsRows} role={role} kelurahanCount={kelurahanCount} />
-    </div>
+    <DashboardShell user={{ name: userName, email: userEmail, role }}>
+      <DashboardClient
+        rows={tpsRows}
+        role={role}
+        userName={userName}
+        kelurahanCount={kelurahanCount}
+        initialQuery={q}
+        metrics={{
+          totalReports,
+          pendingReports,
+          inProgressReports,
+          doneReports,
+          activeTrucks,
+          myReportsTotal,
+          myReportsInProgress,
+          myReportsDone,
+        }}
+      />
+    </DashboardShell>
   );
 }

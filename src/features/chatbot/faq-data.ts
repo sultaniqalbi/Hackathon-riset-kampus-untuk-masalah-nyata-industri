@@ -1,8 +1,9 @@
 export interface FaqItem {
   id: string;
-  category: "Umum" | "Peta & Wilayah" | "Input & Laporan" | "Truk & TPA" | "Marketplace & AI";
+  category: "Umum" | "Peta & Wilayah" | "Pelaporan" | "Truk & TPA" | "AI Daur Ulang";
   question: string;
   answer: string;
+  keywords?: string;
   featuredOnLanding?: boolean;
 }
 
@@ -11,90 +12,86 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-1",
     category: "Umum",
     featuredOnLanding: true,
-    question: "Apa fungsi utama Dashboard Geospasial Sampah Bandung ini?",
+    question: "Apa fungsi utama GeoSirkul?",
     answer:
-      "Platform ini memantau kapasitas seluruh TPS di Kota dan Kabupaten Bandung, memetakan persebaran sampah per kelurahan, memprediksi kepenuhan 30 hari ke depan, mengatur tiket antrean truk ke TPA Sarimukti, serta menyediakan marketplace dan AI rekomendasi daur ulang.",
+      "GeoSirkul memantau kapasitas seluruh TPS di Kota dan Kabupaten Bandung secara real-time, memetakan relasi kelurahan ke TPS terdekat, mengatur tiket antrean truk menuju TPA Sarimukti, menerima laporan sampah liar warga tanpa login, dan memberi rekomendasi daur ulang lokal.",
+    keywords: "fungsi geosirkul dashboard tujuan bandung",
   },
   {
     id: "faq-2",
     category: "Umum",
     featuredOnLanding: true,
-    question: "Bagaimana perbedaan hak akses Warga, Admin TPS, Pemantau, dan Super Admin?",
+    question: "Apa perbedaan hak akses Warga, Admin TPS, dan Pemerintah (DLH/KLHK)?",
     answer:
-      "Warga dapat memantau peta/status TPS, melapor titik sampah liar berfoto, dan membeli produk daur ulang. Admin TPS menambah setoran harian/CSV, memesan slot truk TPA, mengelola laporan, serta berjualan di marketplace. Pemantau (KLHK/DLH) melihat peringkat & mengekspor laporan PDF/CSV. Super Admin memiliki akses penuh termasuk metadata model AI dan filter sumber data.",
+      "Warga dapat melihat peta/status TPS, mengirim laporan titik sampah liar berfoto, serta memakai AI Daur Ulang. Admin TPS memverifikasi laporan masuk di wilayahnya, mencatat setoran harian/CSV, dan memesan slot truk TPA. Pemerintah (Pemantau DLH/KLHK) memantau statistik agregat, SLA penanganan, peringkat kinerja, dan ekspor PDF/CSV.",
+    keywords: "role akses warga admin tps pemerintah dlh klhk super admin",
   },
   {
     id: "faq-3",
     category: "Peta & Wilayah",
     featuredOnLanding: true,
-    question: "Apakah data batas kelurahan dan lokasi TPS yang ditampilkan data asli?",
+    question: "Bagaimana cara membaca status warna wilayah dan persen kapasitas TPS?",
     answer:
-      "Batas administrasi Kota Bandung (32.73), Kabupaten Bandung (32.04), serta 431 kelurahan/desa berasal dari data asli Kepmendagri 2025 & BIG (cahyadsn/wilayah_boundaries, lisensi MIT), dan koordinat TPS berasal dari Open Data Bandung/SIPSN. Volume harian dan transaksi operasional ditandai jelas dengan badge Data Simulasi agar tidak tercampur.",
+      "Setiap poligon kelurahan terhubung ke TPS terdekat yang menaunginya. Saat pertama dibuka, poligon belum berwarna. Klik titik TPS tertentu atau aktifkan tombol Lihat Semua Data untuk menyalakan warna status: Hijau (Aman <70%), Kuning (Waspada 70–89%), dan Merah (Kritis >=90%) lengkap dengan persentase kapasitas.",
+    keywords: "warna merah kuning hijau persen kapasitas lihat semua data poligon",
   },
   {
     id: "faq-4",
-    category: "Truk & TPA",
+    category: "Peta & Wilayah",
     featuredOnLanding: true,
-    question: "Bagaimana cara kerja sistem ticketing truk TPS menuju TPA Sarimukti?",
+    question: "Bagaimana cara kerja peta peringatan sampah liar dan sungai?",
     answer:
-      "Kapasitas bongkar TPA dibagi menjadi slot waktu per 30 menit (default 4 truk/slot). Admin TPS memesan slot sebelum berangkat. Jika kondisi TPA berubah menjadi Jalur Becek/Hujan atau Alat Berat Terbatas, kuota slot otomatis menyesuaikan agar tidak terjadi antrean macet panjang.",
+      "Titik sungai atau lokasi rawan yang dilaporkan warga muncul dengan ikon peringatan di peta. Klik ikon tersebut untuk membuka pop-up infografis berisi foto bukti, deskripsi masalah, waktu pelaporan, dan status verifikasi petugas.",
+    keywords: "sampah liar sungai ikon peringatan pop up foto status",
   },
   {
     id: "faq-5",
-    category: "Marketplace & AI",
+    category: "Truk & TPA",
     featuredOnLanding: true,
-    question: "Bagaimana cara melaporkan titik sampah liar dan menggunakan AI Rekomendasi Daur Ulang?",
+    question: "Bagaimana cara kerja tiket antrean truk ke TPA Sarimukti dan rute landai?",
     answer:
-      "Warga cukup membuka menu Lapor Sampah, menandai lokasi di peta atau memilih koordinat, lalu mengunggah foto bukti agar langsung muncul di Peta Titik Sampah Liar. Untuk AI Daur Ulang, pilih jenis sampah yang dimiliki lalu sistem menghitung rekomendasi produk olahan bernilai ekonomi beserta estimasi harga per kg.",
+      "Kapasitas bongkar TPA Sarimukti dibagi dalam slot waktu 30 menit. Admin TPS memesan slot sebelum armada berangkat. Sistem memprioritaskan rute jalan paling landai berdasarkan kontur elevasi dan tombol Google Maps mengirim koordinat asal serta tujuan akurat sesuai rute di layar.",
+    keywords: "truk tpa sarimukti slot booking rute landai google maps",
   },
   {
     id: "faq-6",
-    category: "Peta & Wilayah",
-    question: "Apa arti tiga warna hijau, kuning, dan merah pada peta kelurahan?",
+    category: "Pelaporan",
+    question: "Apakah warga perlu login untuk mengirim laporan titik sampah liar?",
     answer:
-      "Pada Tab Kelurahan, warna hijau berarti timbulan harian simulasi < 2 ton (aman), kuning berarti 2 hingga 4,9 ton (waspada), dan merah berarti >= 5 ton (prioritas pengangkutan). Klik kelurahan untuk melihat saran TPS terdekat beserta jarak dan sisa kapasitasnya.",
+      "Tidak. Warga bisa langsung membuka menu Pelaporan dari navbar, mengunggah atau mengambil foto dari kamera HP, mengisi lokasi (GPS otomatis atau alamat), nama lengkap, dan nomor WhatsApp aktif agar petugas bisa menindaklanjuti.",
+    keywords: "lapor pelaporan warga tanpa login foto kamera whatsapp gps",
   },
   {
     id: "faq-7",
-    category: "Peta & Wilayah",
-    question: "Bagaimana sistem menentukan rute jalan paling landai menuju TPS/TPA?",
+    category: "AI Daur Ulang",
+    question: "Bagaimana cara kerja AI Daur Ulang tanpa API eksternal?",
     answer:
-      "Peta MapLibre menampilkan garis kontur elevasi dari AWS Terrarium DEM (serta mendukung file GeoJSON hasil olahan QGIS DEMNAS BIG). Saat menghitung rute jalan via OSRM, sistem mengevaluasi kemiringan lereng (Landai < 8%, Sedang 8–15%, Curam > 15%) dan menyediakan tautan langsung ke Google Maps.",
+      "Anda dapat mengunggah foto/mengambil gambar sampah atau memilih jenis sampah secara langsung. Sistem menganalisis karakteristik warna/kategori secara lokal di browser dan basis pengetahuan internal untuk menghasilkan rekomendasi produk olahan bernilai ekonomi.",
+    keywords: "ai daur ulang foto gambar kamera lokal tanpa api rekomendasi",
   },
   {
     id: "faq-8",
-    category: "Input & Laporan",
+    category: "Pelaporan",
     question: "Format CSV seperti apa yang didukung pada halaman Input Data Admin TPS?",
     answer:
-      "Gunakan kolom header: tpsCode,date,volumeKg,wasteType,notes (contoh: TU001,2026-12-14,450,Organik,Setoran pagi). Sistem menampilkan pratinjau validasi sebelum menyimpan batch ke database.",
+      "Gunakan kolom header: tpsCode,date,volumeKg,wasteType,notes (contoh: TU001,2026-12-20,450,Organik,Setoran pagi). Sistem memvalidasi setiap baris sebelum menyimpan batch ke database.",
+    keywords: "csv input data setoran bulk import format admin tps",
   },
   {
     id: "faq-9",
-    category: "Input & Laporan",
-    question: "Apakah laporan kinerja seluruh TPS bisa diunduh dalam format PDF dan CSV?",
+    category: "Pelaporan",
+    question: "Apakah laporan kinerja TPS bisa diunduh dalam format PDF dan CSV?",
     answer:
-      "Ya. Pemantau (KLHK/DLH), Admin TPS, dan Super Admin dapat membuka halaman Laporan untuk melihat peringkat kinerja seluruh TPS serta mengunduhnya langsung sebagai file CSV maupun dokumen PDF.",
+      "Ya. Pemerintah (Pemantau DLH/KLHK), Admin TPS, dan Super Admin dapat membuka menu Laporan/Rekap untuk melihat peringkat kinerja seluruh TPS serta mengunduhnya sebagai CSV atau PDF.",
+    keywords: "ekspor pdf csv laporan peringkat kinerja dlh",
   },
   {
     id: "faq-10",
-    category: "Marketplace & AI",
-    question: "Siapa saja yang boleh menjual produk olahan sampah di Marketplace?",
-    answer:
-      "Fitur Seller (menambah dan mengelola produk olahan seperti kompos, flakes PET, paving blok plastik, dan maggot BSF) tersedia bagi Admin TPS dan Super Admin, sedangkan seluruh peran (Warga, Pemantau, Admin TPS, Super Admin) dapat membeli sebagai Buyer.",
-  },
-  {
-    id: "faq-11",
     category: "Umum",
-    question: "Mengapa halaman login menggunakan Google reCAPTCHA dan tersedia login Google?",
+    question: "Bagaimana cara kerja verifikasi lupa kata sandi OTP dan keamanan login?",
     answer:
-      "Google reCAPTCHA mencegah spam bot pada akun maupun laporan publik, sementara Login Google mempermudah warga umum masuk cepat tanpa perlu menghafal kata sandi baru.",
-  },
-  {
-    id: "faq-12",
-    category: "Peta & Wilayah",
-    question: "Bagaimana cara melihat peta pada skala detail 1:1000?",
-    answer:
-      "Pada pojok kontrol Peta Geospasial tersedia Scale Bar metrik aktif dan tombol cepat 'Skala 1:1000' yang langsung memfokuskan kamera ke tingkat zoom detail jalan dan titik TPS.",
+      "Login dilindungi verifikasi Google reCAPTCHA v2 manual. Untuk lupa kata sandi, masukkan email terdaftar, validasi kode OTP 6 digit pada tahap kedua, lalu masukkan kata sandi baru dua kali untuk konfirmasi.",
+    keywords: "login lupa sandi otp email recaptcha captcha keamanan",
   },
 ];
 

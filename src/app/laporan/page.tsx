@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 import { LaporanClient } from "@/features/reports/LaporanClient";
 
 export const metadata: Metadata = {
@@ -14,9 +15,11 @@ export const dynamic = "force-dynamic";
 export default async function LaporanPage() {
   const session = await auth();
   const role = session?.user?.role;
-  const allowed = role === Role.PEMANTAU || role === Role.ADMIN_TPS || role === Role.SUPER_ADMIN;
+  const allowed =
+    !!session?.user &&
+    (role === Role.PEMANTAU || role === Role.ADMIN_TPS || role === Role.SUPER_ADMIN);
 
-  if (!allowed) {
+  if (!allowed || !session?.user || !role) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
         <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-8 text-center">
@@ -65,31 +68,40 @@ export default async function LaporanPage() {
     .sort((a, b) => b.score - a.score);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
-      <div>
-        <span className="inline-block rounded-md bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
-          Laporan &amp; Evaluasi Kinerja
-        </span>
-        <h1 className="mt-2 text-balance text-3xl font-extrabold tracking-tight text-[#1B2A28]">
-          Peringkat Kinerja TPS, Ekspor Laporan &amp; Terima Laporan Warga
-        </h1>
-      </div>
+    <DashboardShell
+      user={{
+        name: session.user.name || "Petugas",
+        email: session.user.email || "",
+        role,
+      }}
+    >
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-balance text-2xl font-extrabold tracking-tight text-[#1B2A28] lg:text-3xl">
+            Peringkat Kinerja TPS, Ekspor Laporan &amp; Terima Laporan Warga
+          </h1>
+          <p className="mt-1 text-sm text-[#4B5E5B]">
+            Pantau antrean laporan publik, hubungi pelapor bila diperlukan, dan unduh ringkasan kinerja TPS.
+          </p>
+        </div>
 
-      <LaporanClient
-        rankedTps={rankedTps}
-        initialReports={reports.map((r) => ({
-          id: r.id,
-          title: r.title,
-          description: r.description,
-          locationName: r.locationName,
-          riverOrArea: r.riverOrArea,
-          photoUrl: r.photoUrl,
-          status: r.status,
-          dataSource: r.dataSource,
-          createdAt: r.createdAt.toISOString(),
-          reporterName: r.reporter?.name ?? "Warga Bandung",
-        }))}
-      />
-    </div>
+        <LaporanClient
+          rankedTps={rankedTps}
+          initialReports={reports.map((r) => ({
+            id: r.id,
+            title: r.title,
+            description: r.description,
+            locationName: r.locationName,
+            riverOrArea: r.riverOrArea,
+            photoUrl: r.photoUrl,
+            status: r.status,
+            dataSource: r.dataSource,
+            createdAt: r.createdAt.toISOString(),
+            reporterName: r.reporterName || r.reporter?.name || "Warga Bandung",
+            reporterPhone: r.reporterPhone || null,
+          }))}
+        />
+      </div>
+    </DashboardShell>
   );
 }

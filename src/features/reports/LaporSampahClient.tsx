@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Camera, MapPin, CheckCircle2, AlertCircle } from "lucide-react";
+import { Camera, MapPin, CheckCircle2, AlertCircle, Upload } from "lucide-react";
 import { MorphButton } from "@/components/motion/Primitives";
 
 const AREA_PRESETS = [
@@ -20,6 +20,8 @@ export function LaporSampahClient() {
   const [lat, setLat] = useState(String(AREA_PRESETS[0].lat));
   const [lng, setLng] = useState(String(AREA_PRESETS[0].lng));
   const [description, setDescription] = useState("");
+  const [reporterName, setReporterName] = useState("");
+  const [reporterPhone, setReporterPhone] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
@@ -32,13 +34,21 @@ export function LaporSampahClient() {
     };
   }, [previewUrl]);
 
+  function handlePhotoSelect(file: File | null) {
+    setPhoto(file);
+    setPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  }
+
   function useGps() {
     setGpsStatus(null);
     if (!navigator.geolocation) {
-      setGpsStatus("Browser ini tidak mendukung akses GPS.");
+      setGpsStatus("Browser tidak mendukung GPS. Silakan pilih area atau isi alamat lengkap.");
       return;
     }
-    setGpsStatus("Mencari koordinat GPS...");
+    setGpsStatus("Mengambil titik koordinat...");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLat(pos.coords.latitude.toFixed(5));
@@ -48,8 +58,8 @@ export function LaporSampahClient() {
       (err) => {
         setGpsStatus(
           err.code === 1
-            ? "Izin lokasi ditolak. Aktifkan izin lokasi browser atau isi koordinat manual."
-            : "Gagal membaca lokasi GPS. Gunakan preset area atau isi manual."
+            ? "Izin lokasi ditolak. Pilih area di atas atau tulis alamat lengkap."
+            : "Gagal membaca lokasi GPS. Gunakan preset area atau tulis manual."
         );
       },
       { timeout: 10000 }
@@ -58,6 +68,10 @@ export function LaporSampahClient() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!photo) {
+      setResult({ ok: false, text: "Bukti foto wajib dilampirkan (ambil dari kamera atau galeri)." });
+      return;
+    }
     setSubmitting(true);
     setResult(null);
     try {
@@ -68,21 +82,24 @@ export function LaporSampahClient() {
       fd.append("lat", lat);
       fd.append("lng", lng);
       fd.append("description", description);
-      if (photo) fd.append("photo", photo);
+      fd.append("reporterName", reporterName);
+      fd.append("reporterPhone", reporterPhone);
+      fd.append("photo", photo);
 
       const res = await fetch("/api/illegal-dumps", { method: "POST", body: fd });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Gagal mengirim laporan.");
 
       setResult({
         ok: true,
-        text: "Laporan titik sampah liar berhasil dikirim dan langsung muncul di Peta Titik Sampah Liar & daftar Terima Laporan.",
+        text: "Terima kasih! Laporanmu sudah masuk ke antrean verifikasi Admin TPS & Pemerintah serta tampil di Peta Sampah Liar.",
       });
       setTitle("");
       setLocationName("");
       setDescription("");
-      setPhoto(null);
-      setPreviewUrl(null);
+      setReporterName("");
+      setReporterPhone("");
+      handlePhotoSelect(null);
     } catch (err) {
       setResult({ ok: false, text: err instanceof Error ? err.message : "Terjadi kesalahan." });
     } finally {
@@ -91,177 +108,264 @@ export function LaporSampahClient() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6 sm:p-8">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Header card bergaya Google Form bersih */}
+      <div className="overflow-hidden rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF]">
+        <div className="h-2.5 w-full bg-[#1D5C53]" />
+        <div className="p-6">
+          <h1 className="text-balance text-2xl font-extrabold tracking-tight text-[#1B2A28] sm:text-3xl">
+            Formulir Pelaporan Titik Sampah
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#4B5E5B]">
+            Laporkan tumpukan sampah liar atau sampah di aliran sungai Bandung Raya tanpa perlu
+            login. Laporan otomatis diteruskan ke petugas TPS dan pemerintah.
+          </p>
+          <p className="mt-3 text-xs font-medium text-[#B91C1C]">* Wajib diisi</p>
+        </div>
+      </div>
+
       {result && (
         <div
           role={result.ok ? "status" : "alert"}
           className={
             result.ok
-              ? "flex items-start gap-2 rounded-xl border border-[#1D5C53] bg-[#E6F2EF] p-4 text-sm font-medium text-[#1D5C53]"
-              : "flex items-start gap-2 rounded-xl border border-[#B91C1C] bg-[#FEF2F2] p-4 text-sm font-medium text-[#B91C1C]"
+              ? "flex items-start gap-2.5 rounded-xl border border-[#1D5C53] bg-[#E6F2EF] p-4 text-sm font-medium text-[#1D5C53]"
+              : "flex items-start gap-2.5 rounded-xl border border-[#B91C1C] bg-[#FEF2F2] p-4 text-sm font-medium text-[#B91C1C]"
           }
         >
-          {result.ok ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" /> : <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />}
+          {result.ok ? (
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          ) : (
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          )}
           <div>
             <p>{result.text}</p>
             {result.ok && (
-              <Link href="/peta" className="mt-1 inline-block font-bold underline">
-                Lihat di Peta Titik Sampah Liar →
+              <Link href="/peta?tab=liar" className="mt-1 inline-block font-bold underline">
+                Lihat titik di Peta Sampah Liar →
               </Link>
             )}
           </div>
         </div>
       )}
 
-      <div>
-        <label htmlFor="report-title" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-          Judul Laporan <span aria-hidden="true" className="text-[#B91C1C]">*</span>
+      {/* 1. Bukti Foto (Wajib) */}
+      <section className="space-y-3 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+        <label className="block text-sm font-bold text-[#1B2A28]">
+          1. Bukti Foto Lokasi <span className="text-[#B91C1C]">*</span>
         </label>
-        <input
-          id="report-title"
-          name="title"
-          type="text"
-          required
-          minLength={4}
-          maxLength={120}
-          placeholder="Contoh: Tumpukan plastik di bantaran Sungai Cikapundung"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3.5 text-base text-[#1B2A28]"
-        />
-      </div>
+        <p className="text-xs text-[#4B5E5B]">Ambil langsung lewat kamera HP atau unggah dari galeri (JPG/PNG/WebP, maks 5 MB).</p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="river-select" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-            Area / Sungai Terdampak
+        <div className="flex flex-wrap gap-2.5">
+          <label className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-lg bg-[#1D5C53] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#15453E]">
+            <Camera className="h-4 w-4" aria-hidden="true" />
+            <span>Ambil dari Kamera</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              onChange={(e) => handlePhotoSelect(e.target.files?.[0] ?? null)}
+              className="sr-only"
+            />
           </label>
-          <select
-            id="river-select"
-            value={riverOrArea}
-            onChange={(e) => {
-              const chosen = AREA_PRESETS.find((p) => p.label === e.target.value);
-              setRiverOrArea(e.target.value);
-              if (chosen) {
-                setLat(String(chosen.lat));
-                setLng(String(chosen.lng));
-              }
-            }}
-            className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-base text-[#1B2A28]"
-          >
-            {AREA_PRESETS.map((p) => (
-              <option key={p.label} value={p.label}>{p.label}</option>
-            ))}
-          </select>
+
+          <label className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-lg border border-[#1D5C53] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]">
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            <span>Pilih dari Galeri</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => handlePhotoSelect(e.target.files?.[0] ?? null)}
+              className="sr-only"
+            />
+          </label>
         </div>
 
+        {previewUrl && (
+          <div className="pt-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={previewUrl}
+              alt="Pratinjau bukti foto laporan"
+              className="h-52 w-full max-w-md rounded-xl border border-[#D1DDD9] object-cover"
+            />
+            <p className="mt-1.5 text-xs font-medium text-[#1D5C53]">Foto terpilih: {photo?.name}</p>
+          </div>
+        )}
+      </section>
+
+      {/* 2. Judul & Deskripsi */}
+      <section className="space-y-4 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
         <div>
-          <label htmlFor="location-name" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-            Patokan Lokasi / Jalan <span aria-hidden="true" className="text-[#B91C1C]">*</span>
+          <label htmlFor="report-title" className="mb-1.5 block text-sm font-bold text-[#1B2A28]">
+            2. Judul Pelaporan <span className="text-[#B91C1C]">*</span>
           </label>
           <input
-            id="location-name"
-            name="locationName"
+            id="report-title"
+            name="title"
             type="text"
             required
-            placeholder="Misal: Dekat Jembatan Babakan Siliwangi"
-            value={locationName}
-            onChange={(e) => setLocationName(e.target.value)}
-            className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3.5 text-base text-[#1B2A28]"
+            minLength={4}
+            maxLength={120}
+            placeholder="Contoh: Tumpukan sampah plastik di bantaran Sungai Cikapundung"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3.5 text-base text-[#1B2A28] focus:border-[#1D5C53] focus:outline-none"
           />
         </div>
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-3 items-end">
         <div>
-          <label htmlFor="lat" className="mb-1 block text-sm font-medium text-[#1B2A28]">Latitude</label>
-          <input
-            id="lat"
-            type="number"
-            step="any"
+          <label htmlFor="report-desc" className="mb-1.5 block text-sm font-bold text-[#1B2A28]">
+            3. Deskripsi Detail Masalah / Jenis Tumpukan <span className="text-[#B91C1C]">*</span>
+          </label>
+          <textarea
+            id="report-desc"
+            name="description"
+            rows={3}
             required
-            value={lat}
-            onChange={(e) => setLat(e.target.value)}
-            className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-base tabular-nums"
+            minLength={8}
+            maxLength={800}
+            placeholder="Jelaskan jenis sampah (plastik, rumah tangga, puing), perkiraan volume, dan akses kendaraan..."
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full rounded-lg border border-[#D1DDD9] p-3.5 text-base text-[#1B2A28] focus:border-[#1D5C53] focus:outline-none"
           />
         </div>
-        <div>
-          <label htmlFor="lng" className="mb-1 block text-sm font-medium text-[#1B2A28]">Longitude</label>
-          <input
-            id="lng"
-            type="number"
-            step="any"
-            required
-            value={lng}
-            onChange={(e) => setLng(e.target.value)}
-            className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-base tabular-nums"
-          />
+      </section>
+
+      {/* 3. Lokasi */}
+      <section className="space-y-4 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-[#1B2A28]">
+            4. Lokasi Kejadian <span className="text-[#B91C1C]">*</span>
+          </h2>
+          <button
+            type="button"
+            onClick={useGps}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1D5C53] px-3 text-xs font-bold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
+          >
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Ambil Koordinat GPS</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={useGps}
-          className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-[#1D5C53] px-3 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
-        >
-          <MapPin className="h-4 w-4" aria-hidden="true" />
-          <span>Pakai GPS Saya</span>
-        </button>
-      </div>
-      {gpsStatus && (
-        <p role="status" className="text-xs font-medium text-[#4B5E5B]">
-          {gpsStatus}
-        </p>
-      )}
 
-      <div>
-        <label htmlFor="report-desc" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-          Deskripsi Kondisi Lapangan <span aria-hidden="true" className="text-[#B91C1C]">*</span>
-        </label>
-        <textarea
-          id="report-desc"
-          name="description"
-          rows={3}
-          required
-          minLength={8}
-          placeholder="Jelaskan perkiraan jenis sampah, akses jalan gerobak/truk, dan kondisi sekitar..."
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="w-full rounded-lg border border-[#D1DDD9] p-3.5 text-base text-[#1B2A28]"
-        />
-      </div>
+        {gpsStatus && <p role="status" className="text-xs font-medium text-[#1D5C53]">{gpsStatus}</p>}
 
-      <div>
-        <label htmlFor="report-photo" className="mb-1 flex items-center gap-1.5 text-sm font-medium text-[#1B2A28]">
-          <Camera className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-          <span>Unggah Bukti Foto (JPG/PNG/WebP, maks 5 MB)</span>
-        </label>
-        <input
-          id="report-photo"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            const f = e.target.files?.[0] ?? null;
-            setPhoto(f);
-            setPreviewUrl((prev) => {
-              if (prev) URL.revokeObjectURL(prev);
-              return f ? URL.createObjectURL(f) : null;
-            });
-          }}
-          className="min-h-[48px] w-full rounded-lg border border-dashed border-[#1D5C53] bg-[#F9FBF9] p-3 text-sm"
-        />
-        {previewUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={previewUrl}
-            alt="Pratinjau foto bukti laporan sampah"
-            className="mt-3 h-44 w-full max-w-sm rounded-lg border border-[#D1DDD9] object-cover"
-          />
-        )}
-      </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="river-select" className="mb-1 block text-xs font-medium text-[#4B5E5B]">
+              Area / Sungai Terdekat
+            </label>
+            <select
+              id="river-select"
+              value={riverOrArea}
+              onChange={(e) => {
+                const chosen = AREA_PRESETS.find((p) => p.label === e.target.value);
+                setRiverOrArea(e.target.value);
+                if (chosen) {
+                  setLat(String(chosen.lat));
+                  setLng(String(chosen.lng));
+                }
+              }}
+              className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
+            >
+              {AREA_PRESETS.map((p) => (
+                <option key={p.label} value={p.label}>{p.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="location-name" className="mb-1 block text-xs font-medium text-[#4B5E5B]">
+              Alamat Lengkap / Patokan <span className="text-[#B91C1C]">*</span>
+            </label>
+            <input
+              id="location-name"
+              name="locationName"
+              type="text"
+              required
+              placeholder="Misal: Dekat Jembatan Babakan Siliwangi"
+              value={locationName}
+              onChange={(e) => setLocationName(e.target.value)}
+              className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="lat" className="mb-1 block text-xs font-medium text-[#4B5E5B]">Latitude</label>
+            <input
+              id="lat"
+              type="number"
+              step="any"
+              required
+              value={lat}
+              onChange={(e) => setLat(e.target.value)}
+              className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums"
+            />
+          </div>
+          <div>
+            <label htmlFor="lng" className="mb-1 block text-xs font-medium text-[#4B5E5B]">Longitude</label>
+            <input
+              id="lng"
+              type="number"
+              step="any"
+              required
+              value={lng}
+              onChange={(e) => setLng(e.target.value)}
+              className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Data Pelapor */}
+      <section className="space-y-4 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+        <h2 className="text-sm font-bold text-[#1B2A28]">
+          5. Data Pelapor <span className="text-[#B91C1C]">*</span>
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="reporter-name" className="mb-1 block text-xs font-medium text-[#4B5E5B]">
+              Nama Lengkap <span className="text-[#B91C1C]">*</span>
+            </label>
+            <input
+              id="reporter-name"
+              name="reporterName"
+              type="text"
+              required
+              minLength={2}
+              maxLength={100}
+              placeholder="Nama Anda"
+              value={reporterName}
+              onChange={(e) => setReporterName(e.target.value)}
+              className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
+            />
+          </div>
+          <div>
+            <label htmlFor="reporter-phone" className="mb-1 block text-xs font-medium text-[#4B5E5B]">
+              Nomor HP / WhatsApp Aktif <span className="text-[#B91C1C]">*</span>
+            </label>
+            <input
+              id="reporter-phone"
+              name="reporterPhone"
+              type="tel"
+              required
+              pattern="[0-9+\-\s]{9,20}"
+              placeholder="0812xxxxxxxx"
+              value={reporterPhone}
+              onChange={(e) => setReporterPhone(e.target.value)}
+              className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums text-[#1B2A28]"
+            />
+          </div>
+        </div>
+      </section>
 
       <MorphButton
         type="submit"
         state={submitting ? "loading" : "idle"}
-        idleLabel="Kirim Laporan Titik Sampah"
+        idleLabel="Kirim Laporan Sekarang"
         loadingLabel="Mengirim Laporan..."
         className="w-full"
       />

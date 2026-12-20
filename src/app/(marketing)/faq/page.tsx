@@ -6,7 +6,7 @@ import { FAQ_ITEMS } from "@/features/chatbot/faq-data";
 export const metadata: Metadata = {
   title: "Pertanyaan Umum (FAQ)",
   description:
-    "Panduan lengkap penggunaan Dashboard, Peta Geospasial, Ticketing Truk, Marketplace, dan AI Daur Ulang GeoSirkul.",
+    "Panduan lengkap penggunaan Dashboard, Peta Geospasial, Pelaporan Warga, Tracking Truk TPA, dan AI Daur Ulang GeoSirkul.",
 };
 
 export default function FaqPage() {
@@ -22,7 +22,7 @@ export default function FaqPage() {
           Pertanyaan Umum (FAQ)
         </h1>
         <p className="mt-1 max-w-[60ch] text-sm text-[#4B5E5B]">
-          Panduan lengkap penggunaan Dashboard, Peta Geospasial, Ticketing Truk, Marketplace, dan AI Daur Ulang.
+          Panduan lengkap penggunaan Dashboard, Peta Geospasial, Pelaporan Warga, Tracking Truk TPA, dan AI Daur Ulang.
         </p>
       </div>
 

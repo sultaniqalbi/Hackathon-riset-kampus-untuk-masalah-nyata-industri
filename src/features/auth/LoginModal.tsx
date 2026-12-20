@@ -105,8 +105,8 @@ export function LoginModal({
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
   const [loginLoading, setLoginLoading] = useState(false);
 
-  // Forgot password OTP state
-  const [forgotStep, setForgotStep] = useState<"request" | "verify">("request");
+  // Forgot password OTP state (3 tahap: request -> otp -> reset)
+  const [forgotStep, setForgotStep] = useState<"request" | "otp" | "reset">("request");
   const [forgotEmail, setForgotEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -182,7 +182,7 @@ export function LoginModal({
         emailInputRef.current?.focus();
       } else if (forgotStep === "request") {
         forgotEmailRef.current?.focus();
-      } else {
+      } else if (forgotStep === "otp") {
         otpInputRef.current?.focus();
       }
     });
@@ -360,7 +360,7 @@ export function LoginModal({
       }
 
       setForgotStatus(
-        data.message || "Jika email terdaftar, kode OTP 6 digit telah dikirim ke inbox Anda."
+        data.message || "Kode OTP 6 digit sudah dikirim ke email kamu. Cek kotak masuk atau folder spam."
       );
       setDevOtpPreview(
         IS_DEV && data.delivery === "dev_preview" && data.devOtp ? data.devOtp : null
@@ -369,9 +369,40 @@ export function LoginModal({
       setNewPassword("");
       setConfirmPassword("");
       setResendCooldown(60);
-      setForgotStep("verify");
+      setForgotStep("otp");
     } catch {
-      setForgotError("Tidak dapat terhubung ke server. Coba lagi sesaat lagi.");
+      setForgotError("Tidak dapat terhubung ke server. Coba lagi sebentar.");
+    } finally {
+      setForgotLoading(false);
+    }
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setForgotError(null);
+    setForgotLoading(true);
+    try {
+      const res = await fetch("/api/auth/forgot-password/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: forgotEmail.trim(),
+          otp: otpCode.trim(),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setForgotError(data.error || "Kode OTP belum sesuai. Periksa lagi ya.");
+        return;
+      }
+      setForgotStatus(data.message || "Kode OTP cocok. Sekarang buat kata sandi barumu.");
+      setForgotStep("reset");
+    } catch {
+      setForgotError("Tidak dapat terhubung ke server. Coba lagi sebentar.");
     } finally {
       setForgotLoading(false);
     }
@@ -723,8 +754,8 @@ export function LoginModal({
                 {forgotStep === "request" ? (
                   <form onSubmit={handleRequestOtp} className="space-y-4">
                     <p className="text-sm leading-relaxed text-[#4B5E5B]">
-                      Masukkan email akun Anda untuk menerima kode OTP 6 digit. Kode berlaku selama
-                      10 menit.
+                      Lupa kata sandi? Masukkan email akunmu, nanti kami kirimkan kode OTP 6 digit
+                      untuk verifikasi sebelum membuat kata sandi baru.
                     </p>
 
                     <div>
@@ -732,7 +763,7 @@ export function LoginModal({
                         htmlFor="modal-forgot-email"
                         className="mb-1.5 block text-sm font-medium text-[#1B2A28]"
                       >
-                        Alamat Email Terdaftar{" "}
+                        Email Terdaftar{" "}
                         <span aria-hidden="true" className="text-[#B91C1C]">
                           *
                         </span>
@@ -748,7 +779,7 @@ export function LoginModal({
                         spellCheck={false}
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        placeholder="nama@geosirkul.web.id"
+                        placeholder="contoh@gmail.com"
                         className={INPUT_CLASS}
                       />
                     </div>
@@ -762,15 +793,15 @@ export function LoginModal({
                       <Mail className="h-4 w-4" aria-hidden="true" />
                       <span>
                         {forgotLoading
-                          ? "Mengirim OTP..."
+                          ? "Mengirim kode..."
                           : resendCooldown > 0
-                            ? `Tunggu ${resendCooldown} detik`
+                            ? `Kirim ulang dalam ${resendCooldown} dtk`
                             : "Kirim Kode OTP"}
                       </span>
                     </button>
                   </form>
-                ) : (
-                  <form onSubmit={handleResetPassword} className="space-y-4">
+                ) : forgotStep === "otp" ? (
+                  <form onSubmit={handleVerifyOtp} className="space-y-4">
                     {forgotStatus && (
                       <div
                         role="status"
@@ -784,7 +815,7 @@ export function LoginModal({
                     {devOtpPreview && (
                       <div className="rounded-lg border border-[#1D5C53]/30 bg-[#E6F2EF] p-3.5">
                         <div className="text-xs font-semibold text-[#1D5C53]">
-                          Pratinjau Kode OTP (Mode Dev Lokal)
+                          Kode OTP Uji Lokal (SMTP belum diisi)
                         </div>
                         <div className="mt-1.5 font-mono text-2xl font-extrabold tracking-[0.25em] tabular-nums text-[#1B2A28]">
                           {devOtpPreview}
@@ -792,17 +823,17 @@ export function LoginModal({
                       </div>
                     )}
 
-                    <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-3.5 py-2.5 text-xs text-[#4B5E5B]">
-                      Email target:{" "}
-                      <strong className="font-semibold text-[#1B2A28]">{forgotEmail}</strong>
-                    </div>
+                    <p className="text-sm leading-relaxed text-[#4B5E5B]">
+                      Masukkan 6 digit kode OTP yang dikirim ke{" "}
+                      <strong className="font-semibold text-[#1B2A28]">{forgotEmail}</strong>.
+                    </p>
 
                     <div>
                       <label
                         htmlFor="modal-otp-code"
                         className="mb-1.5 block text-sm font-medium text-[#1B2A28]"
                       >
-                        Kode OTP (6 Digit){" "}
+                        Kode OTP{" "}
                         <span aria-hidden="true" className="text-[#B91C1C]">
                           *
                         </span>
@@ -822,8 +853,43 @@ export function LoginModal({
                           setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                         }
                         placeholder="000000"
-                        className={`${INPUT_CLASS} font-mono text-lg tracking-[0.25em] tabular-nums`}
+                        className={`${INPUT_CLASS} text-center font-mono text-xl tracking-[0.35em] tabular-nums`}
                       />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={forgotLoading || otpCode.length !== 6}
+                      aria-busy={forgotLoading}
+                      className="min-h-[48px] w-full rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {forgotLoading ? "Memeriksa kode..." : "Lanjut Buat Sandi Baru"}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={resendCooldown > 0}
+                      onClick={() => {
+                        setForgotStep("request");
+                        setForgotError(null);
+                        setForgotStatus(null);
+                        setDevOtpPreview(null);
+                      }}
+                      className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-4 py-2 text-xs font-semibold tabular-nums text-[#4B5E5B] transition-colors duration-150 hover:border-[#1D5C53] hover:text-[#1D5C53] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {resendCooldown > 0
+                        ? `Kirim ulang OTP (${resendCooldown} dtk)`
+                        : "Ganti email atau kirim ulang kode"}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleResetPassword} className="space-y-4">
+                    <div
+                      role="status"
+                      className="flex items-start gap-2 rounded-lg border border-[#1D5C53] bg-[#E6F2EF] p-3 text-xs font-medium text-[#1D5C53]"
+                    >
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Kode OTP terverifikasi. Silakan buat kata sandi baru untuk akunmu.</span>
                     </div>
 
                     <div>
@@ -875,7 +941,7 @@ export function LoginModal({
                         htmlFor="modal-confirm-password"
                         className="mb-1.5 block text-sm font-medium text-[#1B2A28]"
                       >
-                        Konfirmasi Kata Sandi Baru{" "}
+                        Ulangi Kata Sandi Baru{" "}
                         <span aria-hidden="true" className="text-[#B91C1C]">
                           *
                         </span>
@@ -890,7 +956,7 @@ export function LoginModal({
                         autoComplete="new-password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Ulangi kata sandi baru"
+                        placeholder="Ketik ulang kata sandi baru"
                         className={INPUT_CLASS}
                       />
                     </div>
@@ -902,22 +968,6 @@ export function LoginModal({
                       className="min-h-[48px] w-full rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {forgotLoading ? "Menyimpan..." : "Simpan Kata Sandi Baru"}
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={resendCooldown > 0}
-                      onClick={() => {
-                        setForgotStep("request");
-                        setForgotError(null);
-                        setForgotStatus(null);
-                        setDevOtpPreview(null);
-                      }}
-                      className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-4 py-2 text-xs font-semibold tabular-nums text-[#4B5E5B] transition-colors duration-150 hover:border-[#1D5C53] hover:text-[#1D5C53] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {resendCooldown > 0
-                        ? `Kirim Ulang / Ganti Email (${resendCooldown} dtk)`
-                        : "Ganti Email atau Kirim Ulang Kode OTP"}
                     </button>
                   </form>
                 )}

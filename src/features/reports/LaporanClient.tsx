@@ -33,6 +33,7 @@ interface DumpReportItem {
   dataSource: "REAL_OPEN_DATA" | "SIMULATED_DUMMY";
   createdAt: string;
   reporterName: string;
+  reporterPhone?: string | null;
 }
 
 export function LaporanClient({
@@ -251,6 +252,16 @@ export function LaporanClient({
               <div>
                 <h2 className="text-base font-bold text-[#1B2A28]">{r.title}</h2>
                 <p className="text-xs text-[#4B5E5B]">{r.riverOrArea} · {r.locationName} · Pelapor: {r.reporterName}</p>
+                {r.reporterPhone && (
+                  <a
+                    href={`https://wa.me/${r.reporterPhone.replace(/\D/g, "").replace(/^0/, "62")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-block text-xs font-semibold text-[#1D5C53] underline"
+                  >
+                    WhatsApp Pelapor: {r.reporterPhone}
+                  </a>
+                )}
               </div>
               <p className="text-sm text-[#1B2A28]">{r.description}</p>
               {r.photoUrl && (
