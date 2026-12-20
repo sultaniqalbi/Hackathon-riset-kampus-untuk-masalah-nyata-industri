@@ -42,6 +42,7 @@ Dokumen ini mencatat seluruh sumber data resmi, referensi literatur, library per
 | MapLibre Contour | `maplibre-contour@0.1` | BSD-3-Clause | Garis kontur elevasi dari Terrarium DEM |
 | Prisma ORM | `prisma@6.5` | Apache-2.0 | ORM & migrasi PostgreSQL |
 | Auth.js / NextAuth | `next-auth@5-beta` | ISC | Autentikasi Credentials, Google OAuth, RBAC |
+| Nodemailer | `nodemailer` & `@types/nodemailer` | MIT | Pengiriman email kode OTP pemulihan kata sandi (SMTP) |
 | Zod | `zod@3.24` | MIT | Validasi payload API & form server-side |
 | Framer Motion | `framer-motion@12` | MIT | Animasi halus landing page (`prefers-reduced-motion`) |
 | Lucide React | `lucide-react@0.475` | ISC | Ikon antarmuka |

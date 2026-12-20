@@ -60,7 +60,7 @@ const providers = [
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   session: { strategy: "jwt" },
-  pages: { signIn: "/login" },
+  pages: { signIn: "/?login=1" },
   trustHost: true,
   callbacks: {
     async signIn({ user, account }) {

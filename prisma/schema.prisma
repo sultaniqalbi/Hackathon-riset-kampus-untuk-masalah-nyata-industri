@@ -227,3 +227,15 @@ model RecyclingRule {
   sourceUrl           String
   dataSource          DataSource @default(REAL_OPEN_DATA)
 }
+
+model PasswordResetOtp {
+  id        String   @id @default(cuid())
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([email, expiresAt])
+}

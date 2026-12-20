@@ -21,7 +21,7 @@ export default async function InputDataPage() {
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
-              href="/login"
+              href="/?login=1"
               className="inline-flex min-h-[48px] items-center rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#B45309]"
             >
               Masuk sebagai Admin TPS

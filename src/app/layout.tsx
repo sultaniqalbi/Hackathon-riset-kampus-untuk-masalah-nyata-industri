@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { isGoogleAuthConfigured } from "@/lib/auth";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ChatbotWidget } from "@/features/chatbot/ChatbotWidget";
@@ -24,10 +25,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const googleEnabled = isGoogleAuthConfigured();
+  const recaptchaSiteKey =
+    process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ||
+    "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+
   return (
     <html lang="id" className={hostGrotesk.variable}>
       <body className="flex min-h-screen flex-col bg-[#F9FBF9] text-[#1B2A28] antialiased">
-        <AuthProvider>
+        <AuthProvider
+          googleEnabled={googleEnabled}
+          recaptchaSiteKey={recaptchaSiteKey}
+        >
           <a href="#main-content" className="skip-link">
             Lewati ke konten utama
           </a>

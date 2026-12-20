@@ -28,7 +28,7 @@ export default async function LaporSampahPage() {
           <h2 className="text-lg font-bold text-[#1B2A28]">Masuk Terlebih Dahulu untuk Mengirim Laporan</h2>
           <p className="mt-1 text-sm text-[#4B5E5B]">Gunakan akun Warga atau akun Google untuk melaporkan titik sampah liar.</p>
           <Link
-            href="/login"
+            href="/?login=1"
             className="mt-5 inline-flex min-h-[48px] items-center rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#B45309]"
           >
             Masuk sebagai Warga

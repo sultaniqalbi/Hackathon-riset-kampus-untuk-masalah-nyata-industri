@@ -6,6 +6,7 @@ import { signOut, useSession } from "next-auth/react";
 import { useState } from "react";
 import { Menu, X, MapPin, LogOut } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/roles";
+import { useLoginModal } from "@/components/providers/LoginModalContext";
 
 interface NavItem {
   href: string;
@@ -29,6 +30,7 @@ const NAV_ITEMS: NavItem[] = [
 export function Navbar() {
   const pathname = usePathname();
   const { data: session } = useSession();
+  const { openLogin } = useLoginModal();
   const [mobileOpen, setMobileOpen] = useState(false);
   const role = session?.user?.role;
 
@@ -83,12 +85,13 @@ export function Navbar() {
               </button>
             </>
           ) : (
-            <Link
-              href="/login"
-              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#B45309]"
+            <button
+              type="button"
+              onClick={openLogin}
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#B45309]"
             >
               Masuk / Setor Sekarang
-            </Link>
+            </button>
           )}
         </div>
 
@@ -134,13 +137,16 @@ export function Navbar() {
                 </button>
               </div>
             ) : (
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className="block min-h-[44px] rounded-lg bg-[#D97706] px-4 py-2.5 text-center text-sm font-bold text-[#FFFFFF]"
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openLogin();
+                }}
+                className="block min-h-[44px] w-full rounded-lg bg-[#D97706] px-4 py-2.5 text-center text-sm font-bold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#B45309]"
               >
                 Masuk / Setor Sekarang
-              </Link>
+              </button>
             )}
           </div>
         </nav>

@@ -83,6 +83,17 @@ summary {
   outline-offset: 2px;
 }
 
+/* Focus visible kontras tinggi pada latar gelap (hero scrim, KPI bar, footer) */
+:where(footer, .surface-dark) :where(a, button, summary, [tabindex]):focus-visible {
+  outline: 3px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+/* Hilangkan marker bawaan disclosure agar ikon Lucide tunggal rapi di semua browser */
+summary::-webkit-details-marker {
+  display: none;
+}
+
 /* Skip link aksesibilitas */
 .skip-link {
   position: absolute;

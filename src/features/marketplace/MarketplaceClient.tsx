@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { Role } from "@prisma/client";
-import Link from "next/link";
 import { ShoppingBag, PlusCircle, CheckCircle2, X } from "lucide-react";
 import { formatRp } from "@/lib/geo/bandung-math";
 import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
+import { useLoginModal } from "@/components/providers/LoginModalContext";
 
 interface ProductItem {
   id: string;
@@ -30,6 +30,7 @@ export function MarketplaceClient({
   initialProducts: ProductItem[];
   userRole: Role | null;
 }) {
+  const { openLogin } = useLoginModal();
   const [products, setProducts] = useState(initialProducts);
   const [category, setCategory] = useState<string>("Semua");
   const [mode, setMode] = useState<"buy" | "sell">("buy");
@@ -241,12 +242,13 @@ export function MarketplaceClient({
                       <span>{p.stock > 0 ? "Beli Sekarang" : "Stok Habis"}</span>
                     </button>
                   ) : (
-                    <Link
-                      href="/login"
-                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#1D5C53] px-4 py-2 text-sm font-semibold text-[#1D5C53] hover:bg-[#E6F2EF]"
+                    <button
+                      type="button"
+                      onClick={openLogin}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#1D5C53] px-4 py-2 text-sm font-semibold text-[#1D5C53] transition-colors duration-150 hover:bg-[#E6F2EF]"
                     >
                       Masuk untuk Membeli
-                    </Link>
+                    </button>
                   )}
                 </div>
               </div>

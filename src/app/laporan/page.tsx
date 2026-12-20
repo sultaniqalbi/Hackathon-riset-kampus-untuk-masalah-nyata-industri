@@ -20,7 +20,7 @@ export default async function LaporanPage() {
             Halaman peringkat kinerja TPS, ekspor PDF/CSV, dan pengelolaan laporan masuk hanya untuk petugas berwenang.
           </p>
           <Link
-            href="/login"
+            href="/?login=1"
             className="mt-6 inline-flex min-h-[48px] items-center rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#B45309]"
           >
             Masuk Sekarang
