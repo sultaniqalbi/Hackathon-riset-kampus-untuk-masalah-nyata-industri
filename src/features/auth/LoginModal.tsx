@@ -36,13 +36,6 @@ declare global {
   }
 }
 
-const DEMO_ACCOUNTS = [
-  { label: "Warga", email: "warga@bandungbersih.id", desc: "Peta, Lapor Sampah, Marketplace" },
-  { label: "Admin TPS", email: "admintps@bandungbersih.id", desc: "Input Setoran/CSV, Booking Truk" },
-  { label: "Pemantau DLH", email: "pemantau@dlh.bandung.go.id", desc: "Peringkat TPS, Ekspor, Laporan" },
-  { label: "Super Admin", email: "superadmin@bandungbersih.id", desc: "Akses Penuh & Metadata AI" },
-];
-
 const ROLE_HIGHLIGHTS = [
   {
     icon: Users,
@@ -503,7 +496,7 @@ export function LoginModal({
                       enterKeyHint="next"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nama@bandungbersih.id"
+                      placeholder="nama@geosirkul.web.id"
                       className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-3.5 text-base text-[#1B2A28]"
                     />
                   </div>
@@ -605,32 +598,6 @@ export function LoginModal({
                     <code>.env</code> untuk mengaktifkan OAuth Google.
                   </p>
                 )}
-
-                {/* Compact Demo Account Quick-Fill */}
-                <div className="mt-5 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-3.5">
-                  <div className="text-xs font-bold text-[#1B2A28]">
-                    Akun Demo 4 Role (Kata Sandi: <code>Password123!</code>)
-                  </div>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {DEMO_ACCOUNTS.map((acc) => (
-                      <button
-                        key={acc.email}
-                        type="button"
-                        onClick={() => {
-                          setEmail(acc.email);
-                          setPassword("Password123!");
-                          setLoginError(null);
-                        }}
-                        className="rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-2.5 py-2 text-left transition-colors duration-150 hover:border-[#1D5C53] hover:bg-[#E6F2EF]"
-                      >
-                        <div className="text-xs font-bold text-[#1D5C53]">{acc.label}</div>
-                        <div className="mt-0.5 line-clamp-1 text-[11px] text-[#4B5E5B]">
-                          {acc.desc}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
             ) : (
               <div>
@@ -670,7 +637,7 @@ export function LoginModal({
                         spellCheck={false}
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        placeholder="nama@bandungbersih.id"
+                        placeholder="nama@geosirkul.web.id"
                         className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-3.5 text-base text-[#1B2A28]"
                       />
                     </div>
