@@ -1,7 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Upload, PlusCircle, CheckCircle2, AlertCircle, Download } from "lucide-react";
+import { getJakartaDateIso } from "@/lib/constants";
+import { parseCsvLine } from "@/lib/csv";
+import { MorphButton } from "@/components/motion/Primitives";
+
+const MAX_CSV_BYTES = 1024 * 1024; // 1 MB
+const MAX_CSV_ROWS = 200;
 
 interface TpsOption {
   code: string;
@@ -24,12 +30,15 @@ const WASTE_TYPES = ["Organik", "Plastik", "Kertas", "Logam", "Kaca", "Residu"] 
 export function InputDataClient({
   tpsList,
   defaultTpsCode,
+  lockedTpsCode = null,
 }: {
   tpsList: TpsOption[];
   defaultTpsCode: string;
+  lockedTpsCode?: string | null;
 }) {
-  const [tpsCode, setTpsCode] = useState(defaultTpsCode || tpsList[0]?.code || "TU001");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [tpsCode, setTpsCode] = useState(lockedTpsCode || defaultTpsCode || tpsList[0]?.code || "TU001");
+  const [date, setDate] = useState(() => getJakartaDateIso());
   const [volumeKg, setVolumeKg] = useState("");
   const [wasteType, setWasteType] = useState<(typeof WASTE_TYPES)[number]>("Organik");
   const [notes, setNotes] = useState("");
@@ -64,25 +73,42 @@ export function InputDataClient({
   function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setStatusMsg(null);
+    if (file.size > MAX_CSV_BYTES) {
+      setStatusMsg({ type: "err", text: "Ukuran file CSV maksimal 1 MB." });
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const text = String(reader.result || "");
       const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const dataLines = lines.slice(1);
+      if (dataLines.length > MAX_CSV_ROWS) {
+        setStatusMsg({
+          type: "err",
+          text: `Maksimal ${MAX_CSV_ROWS} baris per unggahan CSV (ditemukan ${dataLines.length} baris).`,
+        });
+        setCsvRows([]);
+        return;
+      }
       const validCodes = new Set(tpsList.map((t) => t.code.toUpperCase()));
-      const parsed: CsvRow[] = lines.slice(1).map((line) => {
-        const [rawCode = "", rawDate = "", rawVol = "", rawType = "", rawNotes = ""] = line
-          .split(",")
-          .map((s) => s.trim());
+      const parsed: CsvRow[] = dataLines.map((line) => {
+        const [rawCode = "", rawDate = "", rawVol = "", rawType = "", rawNotes = ""] =
+          parseCsvLine(line);
         const code = rawCode.toUpperCase();
         const vol = Number(rawVol);
         const typeOk = (WASTE_TYPES as readonly string[]).includes(rawType);
-        const codeOk = validCodes.has(code);
-        const volOk = Number.isFinite(vol) && vol > 0;
-        const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(rawDate);
+        const codeOk = validCodes.has(code) && (!lockedTpsCode || code === lockedTpsCode.toUpperCase());
+        const volOk = Number.isFinite(vol) && vol > 0 && vol <= 100000;
+        const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && !Number.isNaN(Date.parse(rawDate));
         const errs = [
-          !codeOk && `Kode TPS '${code}' tidak dikenal`,
+          !codeOk &&
+            (lockedTpsCode
+              ? `Admin TPS hanya boleh mengimpor kode '${lockedTpsCode}'`
+              : `Kode TPS '${code}' tidak dikenal`),
           !dateOk && "Format tanggal harus YYYY-MM-DD",
-          !volOk && "Volume harus > 0",
+          !volOk && "Volume harus 1–100.000 kg",
           !typeOk && `Jenis harus salah satu: ${WASTE_TYPES.join("/")}`,
         ].filter(Boolean);
         return {
@@ -115,6 +141,7 @@ export function InputDataClient({
       if (!res.ok) throw new Error(data.error || "Gagal mengimpor CSV.");
       setStatusMsg({ type: "ok", text: `Berhasil mengimpor ${data.count} baris setoran CSV ke database.` });
       setCsvRows([]);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     } catch (err) {
       setStatusMsg({ type: "err", text: err instanceof Error ? err.message : "Gagal impor CSV." });
     } finally {
@@ -123,11 +150,13 @@ export function InputDataClient({
   }
 
   function downloadTemplate() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getJakartaDateIso();
+    const firstCode = lockedTpsCode || tpsList[0]?.code || "TU001";
+    const secondCode = lockedTpsCode || tpsList[1]?.code || firstCode;
     const csv = [
       "tpsCode,date,volumeKg,wasteType,notes",
-      `TU001,${today},450,Organik,Setoran pagi gerobak RW 04`,
-      `TU002,${today},280,Plastik,Plastik botol terpilah`,
+      `${firstCode},${today},450,Organik,"Setoran pagi gerobak RW 04"`,
+      `${secondCode},${today},280,Plastik,"Plastik botol terpilah"`,
     ].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -176,9 +205,10 @@ export function InputDataClient({
                 id="tps-select"
                 name="tpsCode"
                 required
+                disabled={Boolean(lockedTpsCode)}
                 value={tpsCode}
                 onChange={(e) => setTpsCode(e.target.value)}
-                className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-3 text-base text-[#1B2A28]"
+                className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-3 text-base text-[#1B2A28] disabled:bg-[#F9FBF9]"
               >
                 {tpsList.map((t) => (
                   <option key={t.code} value={t.code}>
@@ -266,13 +296,13 @@ export function InputDataClient({
               />
             </div>
 
-            <button
+            <MorphButton
               type="submit"
-              disabled={submitting}
-              className="min-h-[48px] w-full rounded-lg bg-[#D97706] px-5 py-3 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#B45309] disabled:opacity-60"
-            >
-              {submitting ? "Menyimpan..." : "Simpan Setoran Harian"}
-            </button>
+              state={submitting ? "loading" : "idle"}
+              idleLabel="Simpan Setoran Harian"
+              loadingLabel="Menyimpan..."
+              className="w-full"
+            />
           </form>
         </section>
 
@@ -307,6 +337,7 @@ export function InputDataClient({
                 Pilih File CSV (.csv)
               </label>
               <input
+                ref={fileInputRef}
                 id="csv-upload"
                 type="file"
                 accept=".csv,text/csv"

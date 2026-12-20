@@ -1,8 +1,10 @@
+import crypto from "node:crypto";
 import { DataSource, Role, TicketStatus } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
+import { getJakartaDateIso, TRUCK_TIME_SLOTS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +13,7 @@ const createTicketSchema = z.object({
   plateNumber: z.string().min(4).max(20),
   driverName: z.string().min(2).max(80),
   slotDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  slotWindow: z.string().min(5).max(20),
+  slotWindow: z.enum(TRUCK_TIME_SLOTS),
   estimatedKg: z.coerce.number().positive().max(25000),
 });
 
@@ -20,9 +22,17 @@ const patchTicketSchema = z.object({
   status: z.nativeEnum(TicketStatus),
 });
 
+const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
+  [TicketStatus.BOOKED]: [TicketStatus.ON_THE_WAY, TicketStatus.CANCELLED],
+  [TicketStatus.ON_THE_WAY]: [TicketStatus.AT_TPA, TicketStatus.CANCELLED],
+  [TicketStatus.AT_TPA]: [TicketStatus.COMPLETED],
+  [TicketStatus.COMPLETED]: [],
+  [TicketStatus.CANCELLED]: [],
+};
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const slotDate = searchParams.get("date") || new Date().toISOString().slice(0, 10);
+  const slotDate = searchParams.get("date") || getJakartaDateIso();
 
   const [ticketsForDate, tpaStatus] = await Promise.all([
     prisma.truckTicket.findMany({
@@ -33,18 +43,18 @@ export async function GET(req: Request) {
     prisma.tpaOperationalStatus.findUnique({ where: { id: "SARIMUKTI" } }),
   ]);
 
-  // Jika tanggal yang dipilih belum ada tiket, tampilkan tiket demo terbaru agar tracking tetap terlihat saat demo
-  const tickets =
-    ticketsForDate.length > 0
-      ? ticketsForDate
-      : await prisma.truckTicket.findMany({
-          take: 10,
-          include: { tps: { select: { code: true, name: true, lat: true, lng: true } } },
-          orderBy: [{ slotDate: "desc" }, { slotWindow: "asc" }],
-        });
+  const isFallbackDate = ticketsForDate.length === 0;
+  const tickets = !isFallbackDate
+    ? ticketsForDate
+    : await prisma.truckTicket.findMany({
+        take: 10,
+        include: { tps: { select: { code: true, name: true, lat: true, lng: true } } },
+        orderBy: [{ slotDate: "desc" }, { slotWindow: "asc" }],
+      });
 
   return NextResponse.json({
     slotDate,
+    isFallbackDate,
     tpaStatus,
     tickets,
   });
@@ -60,55 +70,75 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Data booking truk tidak valid." }, { status: 400 });
   }
 
-  const [tpaStatus, tps, existingCount] = await Promise.all([
-    prisma.tpaOperationalStatus.findUnique({ where: { id: "SARIMUKTI" } }),
-    prisma.tps.findUnique({ where: { id: parsed.data.tpsId } }),
-    prisma.truckTicket.count({
-      where: {
-        slotDate: parsed.data.slotDate,
-        slotWindow: parsed.data.slotWindow,
-        status: { not: TicketStatus.CANCELLED },
-      },
-    }),
-  ]);
+  if (
+    session!.user.role === Role.ADMIN_TPS &&
+    session!.user.assignedTpsId &&
+    parsed.data.tpsId !== session!.user.assignedTpsId
+  ) {
+    return NextResponse.json(
+      { error: "Admin TPS hanya dapat memesan slot truk untuk TPS miliknya." },
+      { status: 403 }
+    );
+  }
 
+  const tps = await prisma.tps.findUnique({ where: { id: parsed.data.tpsId } });
   if (!tps) {
     return NextResponse.json({ error: "TPS tidak ditemukan." }, { status: 404 });
   }
 
-  const maxSlot = tpaStatus?.maxTrucksPerSlot ?? 4;
-  if (existingCount >= maxSlot) {
+  const ticketCode = `TKT-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+
+  const result = await prisma.$transaction(async (tx) => {
+    const [tpaStatus, existingCount] = await Promise.all([
+      tx.tpaOperationalStatus.findUnique({ where: { id: "SARIMUKTI" } }),
+      tx.truckTicket.count({
+        where: {
+          slotDate: parsed.data.slotDate,
+          slotWindow: parsed.data.slotWindow,
+          status: { not: TicketStatus.CANCELLED },
+        },
+      }),
+    ]);
+
+    const maxSlot = tpaStatus?.maxTrucksPerSlot ?? 4;
+    if (existingCount >= maxSlot) {
+      return { conflict: true as const, existingCount, maxSlot };
+    }
+
+    const ticket = await tx.truckTicket.create({
+      data: {
+        ticketCode,
+        tpsId: tps.id,
+        plateNumber: parsed.data.plateNumber.toUpperCase().trim(),
+        driverName: parsed.data.driverName.trim(),
+        slotDate: parsed.data.slotDate,
+        slotWindow: parsed.data.slotWindow,
+        estimatedKg: parsed.data.estimatedKg,
+        currentLat: tps.lat,
+        currentLng: tps.lng,
+        createdById: session!.user.id,
+        dataSource: DataSource.REAL_OPEN_DATA,
+      },
+      include: { tps: { select: { code: true, name: true, lat: true, lng: true } } },
+    });
+
+    return { conflict: false as const, ticket };
+  });
+
+  if (result.conflict) {
     return NextResponse.json(
       {
-        error: `Slot ${parsed.data.slotWindow} sudah penuh (${existingCount}/${maxSlot} truk sesuai kondisi TPA saat ini). Pilih slot lain.`,
+        error: `Slot ${parsed.data.slotWindow} sudah penuh (${result.existingCount}/${result.maxSlot} truk sesuai kondisi TPA saat ini). Pilih slot lain.`,
       },
       { status: 409 }
     );
   }
 
-  const ticketCode = `TKT-${Date.now().toString().slice(-6)}`;
-  const ticket = await prisma.truckTicket.create({
-    data: {
-      ticketCode,
-      tpsId: tps.id,
-      plateNumber: parsed.data.plateNumber.toUpperCase().trim(),
-      driverName: parsed.data.driverName.trim(),
-      slotDate: parsed.data.slotDate,
-      slotWindow: parsed.data.slotWindow,
-      estimatedKg: parsed.data.estimatedKg,
-      currentLat: tps.lat,
-      currentLng: tps.lng,
-      createdById: session!.user.id,
-      dataSource: DataSource.REAL_OPEN_DATA,
-    },
-    include: { tps: { select: { code: true, name: true, lat: true, lng: true } } },
-  });
-
-  return NextResponse.json({ ticket }, { status: 201 });
+  return NextResponse.json({ ticket: result.ticket }, { status: 201 });
 }
 
 export async function PATCH(req: Request) {
-  const { error } = await requireApiRole([Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN]);
+  const { session, error } = await requireApiRole([Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN]);
   if (error) return error;
 
   const body = await req.json().catch(() => null);
@@ -123,6 +153,24 @@ export async function PATCH(req: Request) {
   });
   if (!existing) {
     return NextResponse.json({ error: "Tiket tidak ditemukan." }, { status: 404 });
+  }
+
+  if (
+    session!.user.role === Role.ADMIN_TPS &&
+    session!.user.assignedTpsId &&
+    existing.tpsId !== session!.user.assignedTpsId
+  ) {
+    return NextResponse.json(
+      { error: "Admin TPS hanya dapat memperbarui tiket milik TPS-nya." },
+      { status: 403 }
+    );
+  }
+
+  if (!ALLOWED_TRANSITIONS[existing.status].includes(parsed.data.status)) {
+    return NextResponse.json(
+      { error: `Transisi status dari ${existing.status} ke ${parsed.data.status} tidak diizinkan.` },
+      { status: 409 }
+    );
   }
 
   // Posisi simulasi truk sepanjang koridor TPS -> TPA Sarimukti

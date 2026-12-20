@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { DataSource, Role } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -43,19 +44,31 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Data produk tidak valid." }, { status: 400 });
   }
 
+  let resolvedTpsId: string | null = session!.user.assignedTpsId ?? null;
+  if (session!.user.role === Role.SUPER_ADMIN && parsed.data.tpsId) {
+    const tpsExists = await prisma.tps.findUnique({
+      where: { id: parsed.data.tpsId },
+      select: { id: true },
+    });
+    if (!tpsExists) {
+      return NextResponse.json({ error: "TPS tidak ditemukan." }, { status: 404 });
+    }
+    resolvedTpsId = tpsExists.id;
+  }
+
   const slug =
     parsed.data.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "") +
     "-" +
-    Date.now().toString().slice(-4);
+    crypto.randomBytes(2).toString("hex");
 
   const product = await prisma.marketplaceProduct.create({
     data: {
       slug,
       sellerId: session!.user.id,
-      tpsId: parsed.data.tpsId || session!.user.assignedTpsId || null,
+      tpsId: resolvedTpsId,
       title: parsed.data.title,
       category: parsed.data.category,
       priceIdr: parsed.data.priceIdr,
@@ -87,15 +100,14 @@ export async function PUT(req: Request) {
   if (!product) {
     return NextResponse.json({ error: "Produk tidak ditemukan." }, { status: 404 });
   }
-  if (product.stock < parsed.data.quantity) {
-    return NextResponse.json({ error: `Stok tersisa ${product.stock} ${product.unit}.` }, { status: 409 });
-  }
 
   const order = await prisma.$transaction(async (tx) => {
-    await tx.marketplaceProduct.update({
-      where: { id: product.id },
+    const updated = await tx.marketplaceProduct.updateMany({
+      where: { id: product.id, stock: { gte: parsed.data.quantity } },
       data: { stock: { decrement: parsed.data.quantity } },
     });
+    if (updated.count !== 1) return null;
+
     return tx.marketplaceOrder.create({
       data: {
         productId: product.id,
@@ -106,6 +118,13 @@ export async function PUT(req: Request) {
       },
     });
   });
+
+  if (!order) {
+    return NextResponse.json(
+      { error: "Stok produk tidak mencukupi atau baru saja dibeli." },
+      { status: 409 }
+    );
+  }
 
   return NextResponse.json({ order }, { status: 201 });
 }

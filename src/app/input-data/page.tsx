@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { InputDataClient } from "@/features/input-data/InputDataClient";
+
+export const metadata: Metadata = {
+  title: "Input Data Setoran",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +26,8 @@ export default async function InputDataPage() {
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
-              href="/?login=1"
-              className="inline-flex min-h-[48px] items-center rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#B45309]"
+              href="/?login=1&next=/input-data"
+              className="inline-flex min-h-[48px] items-center rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#B45309]"
             >
               Masuk sebagai Admin TPS
             </Link>
@@ -43,14 +48,16 @@ export default async function InputDataPage() {
     select: { id: true, code: true, name: true, kecamatan: true },
   });
   const assigned = tpsList.find((t) => t.id === session?.user?.assignedTpsId);
+  const lockedTpsCode = role === Role.ADMIN_TPS && assigned ? assigned.code : null;
+  const visibleTpsList = lockedTpsCode ? tpsList.filter((t) => t.code === lockedTpsCode) : tpsList;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <div>
-        <span className="inline-block rounded-full bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
-          Fitur 3 · Input Data Operasional
+        <span className="inline-block rounded-md bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
+          Operasional TPS · Pencatatan Setoran
         </span>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1B2A28]">
+        <h1 className="mt-2 text-balance text-3xl font-extrabold tracking-tight text-[#1B2A28]">
           Input Setoran Sampah Harian &amp; Bulk CSV
         </h1>
         <p className="mt-1 text-sm text-[#4B5E5B]">
@@ -58,7 +65,11 @@ export default async function InputDataPage() {
         </p>
       </div>
 
-      <InputDataClient tpsList={tpsList} defaultTpsCode={assigned?.code ?? tpsList[0]?.code ?? "TU001"} />
+      <InputDataClient
+        tpsList={visibleTpsList}
+        defaultTpsCode={assigned?.code ?? visibleTpsList[0]?.code ?? "TU001"}
+        lockedTpsCode={lockedTpsCode}
+      />
     </div>
   );
 }

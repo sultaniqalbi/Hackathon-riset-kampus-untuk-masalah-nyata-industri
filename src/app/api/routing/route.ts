@@ -38,7 +38,10 @@ export async function GET(req: Request) {
   // Coba ambil alternatif rute jalan dari OSRM gratis (BSD-2)
   try {
     const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?alternatives=true&overview=full&geometries=geojson`;
-    const res = await fetch(osrmUrl, { next: { revalidate: 300 } });
+    const res = await fetch(osrmUrl, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(8000),
+    });
     if (res.ok) {
       const data = (await res.json()) as { routes?: OsrmRoute[] };
       if (data.routes && data.routes.length > 0) {

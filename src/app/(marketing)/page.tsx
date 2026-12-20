@@ -13,13 +13,13 @@ import {
   MapPin,
 } from "lucide-react";
 import { FadeIn } from "@/components/animations/FadeIn";
+import {
+  AnimatedBar,
+  RollingNumber,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion/Primitives";
 import { LANDING_FAQ_FIVE } from "@/features/chatbot/faq-data";
-
-const KPI_PINE_ITEMS = [
-  { value: "12", label: "TPS Terpantau" },
-  { value: "1:1000", label: "Skala Peta Detail" },
-  { value: "4 Role", label: "Terintegrasi" },
-];
 
 const PROCESS_STEPS = [
   {
@@ -72,16 +72,19 @@ const IMPACT_BARS = [
 
 const TEAM = [
   {
+    initials: "RG",
     discipline: "Riset & Geospasial",
     name: "Tim Riset & Geospasial",
     role: "Data wilayah Kepmendagri 2025, kontur DEMNAS, dan validasi titik TPS Bandung Raya.",
   },
   {
+    initials: "RW",
     discipline: "Rekayasa Web & Data",
     name: "Tim Rekayasa Web & DB",
     role: "Arsitektur Next.js, MapLibre GL JS, routing OSRM, dan pemodelan basis data relasional.",
   },
   {
+    initials: "UB",
     discipline: "UX, Bisnis & Mitra",
     name: "Tim UX, Bisnis & Mitra",
     role: "Alur satu fitur satu tampilan untuk warga, TPS, dan dinas serta model ekonomi sirkular.",
@@ -148,28 +151,38 @@ export default function LandingPage() {
 
       {/* 2. Signature Seam-Straddling 4-Column KPI Bar */}
       <section
-        aria-label="Ringkasan data BandungBersih GIS"
+        aria-label="Ringkasan data GeoSirkul"
         className="surface-dark relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:-mt-16 sm:px-6 lg:px-8"
       >
-        <dl className="grid overflow-hidden rounded-lg shadow-sm lg:grid-cols-4">
+        <dl className="grid overflow-hidden rounded-xl shadow-sm lg:grid-cols-4">
           <div className="flex flex-col-reverse bg-[#D97706] px-6 py-6 text-white">
             <dt className="mt-1.5 text-sm font-medium text-white">
               Kelurahan &amp; Desa Asli BIG
             </dt>
-            <dd className="text-3xl font-bold tabular-nums tracking-[-0.02em] sm:text-4xl">
-              431
+            <dd className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
+              <RollingNumber value={431} />
             </dd>
           </div>
 
           <div className="grid divide-y divide-white/20 bg-[#1D5C53] text-white sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-3">
-            {KPI_PINE_ITEMS.map((item) => (
-              <div key={item.label} className="flex flex-col-reverse px-6 py-6">
-                <dt className="mt-1.5 text-sm font-medium text-[#E6F2EF]">{item.label}</dt>
-                <dd className="text-3xl font-bold tabular-nums tracking-[-0.02em] sm:text-4xl">
-                  {item.value}
-                </dd>
-              </div>
-            ))}
+            <div className="flex flex-col-reverse px-6 py-6">
+              <dt className="mt-1.5 text-sm font-medium text-[#E6F2EF]">TPS Terpantau</dt>
+              <dd className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
+                <RollingNumber value={12} />
+              </dd>
+            </div>
+            <div className="flex flex-col-reverse px-6 py-6">
+              <dt className="mt-1.5 text-sm font-medium text-[#E6F2EF]">Skala Peta Detail</dt>
+              <dd className="text-3xl font-bold tabular-nums tracking-[-0.02em] sm:text-4xl">
+                1:1000
+              </dd>
+            </div>
+            <div className="flex flex-col-reverse px-6 py-6">
+              <dt className="mt-1.5 text-sm font-medium text-[#E6F2EF]">Terintegrasi</dt>
+              <dd className="text-3xl font-bold tabular-nums tracking-[-0.02em] sm:text-4xl">
+                4 Role
+              </dd>
+            </div>
           </div>
         </dl>
       </section>
@@ -208,7 +221,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-[#4B5E5B]">
               Pengelolaan sampah perkotaan kerap terhambat oleh pencatatan terpisah antara warga,
-              pengelola TPS, armada pengangkut, dan dinas lingkungan hidup. BandungBersih GIS
+              pengelola TPS, armada pengangkut, dan dinas lingkungan hidup. GeoSirkul
               menyatukan seluruh siklus tersebut dalam peta batas wilayah resmi.
             </p>
             <p className="mt-3 max-w-[56ch] text-base leading-relaxed text-[#4B5E5B]">
@@ -261,13 +274,13 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <ol className="mt-12 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <StaggerGroup className="mt-12 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {PROCESS_STEPS.map((item) => {
               const Icon = item.icon;
               return (
-                <li
+                <StaggerItem
                   key={item.step}
-                  className={`rounded-lg border border-[#D1DDD9] bg-white p-6 ${
+                  className={`rounded-xl border border-[#D1DDD9] bg-white p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] ${
                     item.offset ? "lg:mt-10" : "lg:mt-0"
                   }`}
                 >
@@ -281,20 +294,22 @@ export default function LandingPage() {
                   </p>
                   <h3 className="mt-1.5 text-lg font-semibold text-[#1B2A28]">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#4B5E5B]">{item.desc}</p>
-                </li>
+                </StaggerItem>
               );
             })}
-          </ol>
+          </StaggerGroup>
         </div>
       </section>
 
-      {/* 5. 50/50 Full-Bleed Split Impact & Bandung Coverage Band */}
+      {/* 5. Balanced 50/50 Split Impact & Bandung Coverage Band */}
       <section
         aria-labelledby="dampak-heading"
-        className="grid border-b border-[#D1DDD9] lg:grid-cols-2"
+        className="border-b border-[#D1DDD9] bg-[#F9FBF9] py-16 lg:py-20"
       >
-        {/* Left half: Full-bleed Deep Pine topographic Bandung Raya GIS panel */}
-        <div className="surface-dark relative flex min-h-[380px] flex-col justify-between overflow-hidden bg-[#15453E] p-6 sm:p-10 lg:min-h-[540px] lg:p-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid overflow-hidden rounded-2xl border border-[#D1DDD9] bg-white shadow-sm lg:grid-cols-2">
+            {/* Left half: Deep Pine topographic Bandung Raya GIS panel */}
+            <div className="surface-dark relative flex min-h-[380px] flex-col justify-between overflow-hidden bg-[#15453E] p-6 sm:p-10 lg:min-h-[500px] lg:p-10">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#E6F2EF]">
             <span className="font-semibold text-white">Peta Topografi &amp; Koridor TPA</span>
             <span className="tabular-nums text-[#E6F2EF]/85">DEMNAS · MapLibre GL JS</span>
@@ -407,7 +422,7 @@ export default function LandingPage() {
         </div>
 
         {/* Right half: Coverage progress indicators */}
-        <div className="flex flex-col justify-center bg-[#F9FBF9] px-6 py-14 sm:px-10 lg:px-14 lg:py-20 xl:px-20">
+        <div className="flex flex-col justify-center bg-[#FFFFFF] px-6 py-12 sm:px-10 lg:px-12 lg:py-14">
           <p className="text-sm font-semibold text-[#1D5C53]">Kesiapan infrastruktur data</p>
           <h2
             id="dampak-heading"
@@ -443,10 +458,7 @@ export default function LandingPage() {
                   aria-label={bar.label}
                   className="mt-2 h-2 w-full overflow-hidden rounded-sm bg-[#D1DDD9]"
                 >
-                  <div
-                    className="h-full bg-[#1D5C53]"
-                    style={{ width: `${bar.pct}%` }}
-                  />
+                  <AnimatedBar percent={bar.pct} color="#1D5C53" />
                 </div>
               </div>
             ))}
@@ -460,6 +472,8 @@ export default function LandingPage() {
               <span>Jelajahi Peta Bandung Raya</span>
               <ArrowUpRight className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             </Link>
+          </div>
+        </div>
           </div>
         </div>
       </section>
@@ -484,11 +498,12 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          <StaggerGroup className="mt-10 grid gap-6 lg:grid-cols-3">
             {/* Card 1: Peta Geospasial & Kontur */}
+            <StaggerItem className="flex">
             <Link
               href="/peta"
-              className="group flex flex-col overflow-hidden rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] transition-colors duration-200 hover:border-[#1D5C53]"
+              className="group flex flex-1 flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors duration-200 hover:border-[#1D5C53]"
             >
               <div className="border-b border-[#D1DDD9] bg-[#E6F2EF] p-5">
                 <div className="flex items-center justify-between text-[#1D5C53]">
@@ -528,11 +543,13 @@ export default function LandingPage() {
                 </div>
               </div>
             </Link>
+            </StaggerItem>
 
             {/* Card 2: Ticketing Truk TPA Sarimukti */}
+            <StaggerItem className="flex">
             <Link
-              href="/peta"
-              className="group flex flex-col overflow-hidden rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] transition-colors duration-200 hover:border-[#1D5C53]"
+              href="/peta?tab=truk"
+              className="group flex flex-1 flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors duration-200 hover:border-[#1D5C53]"
             >
               <div className="border-b border-[#D1DDD9] bg-[#E6F2EF] p-5">
                 <div className="flex items-center justify-between text-[#1D5C53]">
@@ -572,11 +589,13 @@ export default function LandingPage() {
                 </div>
               </div>
             </Link>
+            </StaggerItem>
 
             {/* Card 3: Marketplace & AI Daur Ulang */}
+            <StaggerItem className="flex">
             <Link
               href="/marketplace"
-              className="group flex flex-col overflow-hidden rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] transition-colors duration-200 hover:border-[#1D5C53]"
+              className="group flex flex-1 flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-colors duration-200 hover:border-[#1D5C53]"
             >
               <div className="border-b border-[#D1DDD9] bg-[#E6F2EF] p-5">
                 <div className="flex items-center justify-between text-[#1D5C53]">
@@ -610,7 +629,8 @@ export default function LandingPage() {
                 </div>
               </div>
             </Link>
-          </div>
+            </StaggerItem>
+          </StaggerGroup>
         </div>
       </section>
 
@@ -635,12 +655,25 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-8 border-t border-[#D1DDD9] pt-8 sm:grid-cols-3">
+          <div className="mt-8 grid gap-6 border-t border-[#D1DDD9] pt-8 sm:grid-cols-3">
             {TEAM.map((member) => (
-              <div key={member.name}>
-                <p className="text-xs font-semibold text-[#1D5C53]">{member.discipline}</p>
-                <h3 className="mt-1.5 text-base font-semibold text-[#1B2A28]">{member.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#4B5E5B]">{member.role}</p>
+              <div
+                key={member.name}
+                className="rounded-xl border border-[#D1DDD9] bg-white p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-xs font-bold text-[#1D5C53]"
+                  >
+                    {member.initials}
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-[#1D5C53]">{member.discipline}</p>
+                    <h3 className="text-base font-semibold text-[#1B2A28]">{member.name}</h3>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#4B5E5B]">{member.role}</p>
               </div>
             ))}
           </div>

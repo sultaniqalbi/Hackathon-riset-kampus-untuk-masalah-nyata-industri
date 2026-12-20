@@ -6,6 +6,7 @@ import { Role, DataSource } from "@prisma/client";
 import { Map, Upload, ShoppingBag, ClipboardCheck, AlertTriangle, Sparkles, Search, ArrowUpDown } from "lucide-react";
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
 import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
+import { AnimatedBar, RollingNumber } from "@/components/motion/Primitives";
 
 export interface DashboardTpsRow {
   id: string;
@@ -81,31 +82,39 @@ export function DashboardClient({
     { href: "/lapor-sampah", label: "Kirim Laporan", icon: AlertTriangle, show: role === Role.WARGA || isSuperAdmin, primary: role === Role.WARGA },
     { href: "/laporan", label: "Terima Laporan", icon: ClipboardCheck, show: role === Role.PEMANTAU || role === Role.ADMIN_TPS || isSuperAdmin, primary: role === Role.PEMANTAU },
     { href: "/marketplace", label: "Marketplace", icon: ShoppingBag, show: true, primary: false },
-    { href: "/rekomendasi-ai", label: "AI Daur Ulang", icon: Sparkles, show: isSuperAdmin, primary: false },
+    { href: "/rekomendasi-ai", label: "AI Daur Ulang", icon: Sparkles, show: true, primary: false },
   ].filter((a) => a.show);
+
+  const tableColSpan = 4 + (showTrustScore ? 1 : 0) + (isSuperAdmin ? 1 : 0);
 
   return (
     <div className="space-y-6">
       {/* KPI Ringkas */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5">
+        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
           <div className="text-xs font-medium text-[#4B5E5B]">Total TPS Terpantau</div>
-          <div className="mt-1 text-3xl font-extrabold tabular-nums text-[#1B2A28]">{filtered.length}</div>
+          <div className="mt-1 text-3xl font-extrabold text-[#1B2A28]">
+            <RollingNumber value={filtered.length} />
+          </div>
           <div className="mt-1 text-xs text-[#1D5C53]">Kota &amp; Kab. Bandung</div>
         </div>
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5">
+        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
           <div className="text-xs font-medium text-[#4B5E5B]">Total Volume Terkini</div>
           <div className="mt-1 text-3xl font-extrabold tabular-nums text-[#1B2A28]">{formatKg(totalVolume)}</div>
           <div className="mt-1 text-xs text-[#4B5E5B]">Akumulasi TPS aktif</div>
         </div>
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5">
+        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
           <div className="text-xs font-medium text-[#4B5E5B]">TPS Status Kritis (&ge;90%)</div>
-          <div className="mt-1 text-3xl font-extrabold tabular-nums text-[#B91C1C]">{criticalCount}</div>
+          <div className="mt-1 text-3xl font-extrabold text-[#B91C1C]">
+            <RollingNumber value={criticalCount} />
+          </div>
           <div className="mt-1 text-xs text-[#4B5E5B]">Perlu pengalihan / angkut</div>
         </div>
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5">
+        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
           <div className="text-xs font-medium text-[#4B5E5B]">Kelurahan/Desa Resmi</div>
-          <div className="mt-1 text-3xl font-extrabold tabular-nums text-[#1D5C53]">{kelurahanCount}</div>
+          <div className="mt-1 text-3xl font-extrabold text-[#1D5C53]">
+            <RollingNumber value={kelurahanCount} />
+          </div>
           <div className="mt-1 text-xs text-[#4B5E5B]">Kepmendagri 2430-2025</div>
         </div>
       </div>
@@ -228,7 +237,7 @@ export function DashboardClient({
                         <span className="tabular-nums">({cap.percent}%)</span>
                       </span>
                       <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#E6F2EF]" aria-hidden="true">
-                        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${cap.percent}%`, backgroundColor: cap.color }} />
+                        <AnimatedBar percent={cap.percent} color={cap.color} className="rounded-full" />
                       </div>
                     </div>
                   </td>
@@ -252,7 +261,7 @@ export function DashboardClient({
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-sm text-[#4B5E5B]">
+                <td colSpan={tableColSpan} className="py-10 text-center text-sm text-[#4B5E5B]">
                   <p>Tidak ada TPS yang cocok dengan filter pencarian.</p>
                   <button
                     type="button"

@@ -6,7 +6,10 @@ import { requireApiRole } from "@/lib/rbac";
 
 const depositItemSchema = z.object({
   tpsCode: z.string().min(2),
-  date: z.string().min(8),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD.")
+    .refine((v) => !Number.isNaN(Date.parse(v)), "Tanggal tidak valid."),
   volumeKg: z.coerce.number().positive().max(100000),
   wasteType: z.enum(["Organik", "Plastik", "Kertas", "Logam", "Kaca", "Residu"]),
   notes: z.string().max(300).optional(),
@@ -19,10 +22,16 @@ const batchSchema = z.object({
 const RECYCLABLE = new Set(["Organik", "Plastik", "Kertas", "Logam", "Kaca"]);
 
 export async function GET() {
-  const { error } = await requireApiRole([Role.ADMIN_TPS, Role.SUPER_ADMIN, Role.PEMANTAU]);
+  const { session, error } = await requireApiRole([Role.ADMIN_TPS, Role.SUPER_ADMIN, Role.PEMANTAU]);
   if (error) return error;
 
+  const where =
+    session!.user.role === Role.ADMIN_TPS && session!.user.assignedTpsId
+      ? { tpsId: session!.user.assignedTpsId }
+      : undefined;
+
   const deposits = await prisma.wasteDeposit.findMany({
+    where,
     take: 50,
     orderBy: { date: "desc" },
     include: { tps: { select: { code: true, name: true } } },
@@ -53,6 +62,16 @@ export async function POST(req: Request) {
       { error: `Kode TPS tidak ditemukan: ${missing.join(", ")}` },
       { status: 404 }
     );
+  }
+
+  if (session!.user.role === Role.ADMIN_TPS && session!.user.assignedTpsId) {
+    const unauthorized = tpsRows.some((t) => t.id !== session!.user.assignedTpsId);
+    if (unauthorized) {
+      return NextResponse.json(
+        { error: "Admin TPS hanya dapat mencatat setoran untuk TPS miliknya." },
+        { status: 403 }
+      );
+    }
   }
 
   const created = await prisma.$transaction(async (tx) => {

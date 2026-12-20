@@ -5,10 +5,14 @@ import { prisma } from "@/lib/prisma";
 import { hashOtpCode, sendOtpEmail } from "@/lib/mailer";
 
 const requestSchema = z.object({
-  email: z.string().trim().email("Format alamat email tidak valid."),
+  email: z.string().trim().email("Format alamat email tidak valid.").max(254),
 });
 
 const OTP_TTL_MS = 10 * 60 * 1000;
+const OTP_COOLDOWN_MS = 60 * 1000;
+const OTP_MAX_PER_HOUR = 5;
+const GENERIC_SENT_MSG =
+  "Jika email terdaftar, kode OTP 6 digit telah dikirim ke inbox Anda.";
 
 export async function POST(req: Request) {
   try {
@@ -22,21 +26,53 @@ export async function POST(req: Request) {
     }
 
     const email = parsed.data.email.toLowerCase();
+    const now = Date.now();
+
+    // Cooldown 60 detik & batas 5 permintaan per jam berbasis DB
+    const [latestOtp, recentCount] = await Promise.all([
+      prisma.passwordResetOtp.findFirst({
+        where: { email },
+        orderBy: { createdAt: "desc" },
+        select: { createdAt: true },
+      }),
+      prisma.passwordResetOtp.count({
+        where: {
+          email,
+          createdAt: { gt: new Date(now - 60 * 60 * 1000) },
+        },
+      }),
+    ]);
+
+    if (latestOtp && now - latestOtp.createdAt.getTime() < OTP_COOLDOWN_MS) {
+      return NextResponse.json(
+        { error: "Tunggu 60 detik sebelum meminta kode OTP baru." },
+        { status: 429 }
+      );
+    }
+    if (recentCount >= OTP_MAX_PER_HOUR) {
+      return NextResponse.json(
+        { error: "Terlalu banyak permintaan OTP. Coba lagi dalam 1 jam." },
+        { status: 429 }
+      );
+    }
+
     const user = await prisma.user.findUnique({
       where: { email },
       select: { id: true, email: true },
     });
 
+    // Anti-enumeration: selalu kembalikan respons 200 generik walau email tidak ditemukan
     if (!user) {
-      return NextResponse.json(
-        { error: "Email tidak terdaftar di sistem." },
-        { status: 404 }
-      );
+      return NextResponse.json({
+        ok: true,
+        delivery: "email",
+        message: GENERIC_SENT_MSG,
+      });
     }
 
     const code = String(crypto.randomInt(100000, 1000000));
     const codeHash = hashOtpCode(email, code);
-    const expiresAt = new Date(Date.now() + OTP_TTL_MS);
+    const expiresAt = new Date(now + OTP_TTL_MS);
 
     await prisma.$transaction([
       prisma.passwordResetOtp.updateMany({
@@ -67,7 +103,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         ok: true,
         delivery: "email",
-        message: "Kode OTP 6 digit telah dikirim ke email Anda.",
+        message: GENERIC_SENT_MSG,
       });
     }
 
@@ -78,7 +114,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("[forgot-password/request] error:", err);
     return NextResponse.json(
-      { error: "Gagal mengirim kode OTP. Periksa konfigurasi SMTP atau coba lagi." },
+      { error: "Gagal mengirim kode OTP. Coba lagi sesaat lagi." },
       { status: 500 }
     );
   }

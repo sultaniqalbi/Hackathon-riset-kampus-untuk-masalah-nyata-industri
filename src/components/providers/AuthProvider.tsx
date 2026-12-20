@@ -1,6 +1,7 @@
 "use client";
 
 import { SessionProvider } from "next-auth/react";
+import { MotionConfig } from "framer-motion";
 import { LoginModalProvider } from "@/components/providers/LoginModalContext";
 
 export function AuthProvider({
@@ -14,12 +15,14 @@ export function AuthProvider({
 }) {
   return (
     <SessionProvider>
-      <LoginModalProvider
-        googleEnabled={googleEnabled}
-        recaptchaSiteKey={recaptchaSiteKey}
-      >
-        {children}
-      </LoginModalProvider>
+      <MotionConfig reducedMotion="user">
+        <LoginModalProvider
+          googleEnabled={googleEnabled}
+          recaptchaSiteKey={recaptchaSiteKey}
+        >
+          {children}
+        </LoginModalProvider>
+      </MotionConfig>
     </SessionProvider>
   );
 }

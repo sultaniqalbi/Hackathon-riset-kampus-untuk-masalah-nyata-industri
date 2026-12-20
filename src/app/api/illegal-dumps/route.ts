@@ -23,6 +23,7 @@ const patchStatusSchema = z.object({
 
 export async function GET() {
   const reports = await prisma.illegalDumpReport.findMany({
+    take: 100,
     orderBy: { createdAt: "desc" },
     include: {
       reporter: { select: { name: true, role: true } },
@@ -36,7 +37,12 @@ export async function POST(req: Request) {
   const { session, error } = await requireApiRole([Role.WARGA, Role.SUPER_ADMIN, Role.ADMIN_TPS, Role.PEMANTAU]);
   if (error) return error;
 
-  const formData = await req.formData();
+  let formData: FormData;
+  try {
+    formData = await req.formData();
+  } catch {
+    return NextResponse.json({ error: "Format form multipart tidak valid." }, { status: 400 });
+  }
   const parsed = createReportSchema.safeParse({
     title: formData.get("title"),
     description: formData.get("description"),
@@ -80,6 +86,14 @@ export async function PATCH(req: Request) {
   const parsed = patchStatusSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Status laporan tidak valid." }, { status: 400 });
+  }
+
+  const existing = await prisma.illegalDumpReport.findUnique({
+    where: { id: parsed.data.id },
+    select: { id: true },
+  });
+  if (!existing) {
+    return NextResponse.json({ error: "Laporan tidak ditemukan." }, { status: 404 });
   }
 
   const updated = await prisma.illegalDumpReport.update({

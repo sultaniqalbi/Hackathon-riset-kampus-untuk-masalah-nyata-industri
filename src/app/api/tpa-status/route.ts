@@ -41,7 +41,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const { session, error } = await requireApiRole([Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN]);
+  const { session, error } = await requireApiRole([Role.PEMANTAU, Role.SUPER_ADMIN]);
   if (error) return error;
 
   const body = await req.json().catch(() => null);

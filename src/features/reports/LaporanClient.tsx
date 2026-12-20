@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { ReportStatus } from "@prisma/client";
-import { Download, FileSpreadsheet, FileText, CheckCircle2 } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, CheckCircle2, AlertCircle } from "lucide-react";
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
+import { escapeCsvCell } from "@/lib/csv";
+import { getJakartaDateIso } from "@/lib/constants";
 import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
+import { SharedPill } from "@/components/motion/Primitives";
 
 interface RankedTps {
   id: string;
@@ -41,17 +44,18 @@ export function LaporanClient({
 }) {
   const [tab, setTab] = useState<"ranking" | "incoming">("ranking");
   const [reports, setReports] = useState(initialReports);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   function exportCsv() {
     const header = "Peringkat,Kode,Nama TPS,Kecamatan,Wilayah,Volume (kg),Kapasitas (kg),Daur Ulang (kg),Skor Kepercayaan,Skor Kinerja";
     const rows = rankedTps.map((t, idx) =>
       [
         idx + 1,
-        t.code,
-        `"${t.name}"`,
-        `"${t.kecamatan}"`,
-        t.kabupatenKode === "32.73" ? "Kota Bandung" : "Kab. Bandung",
+        escapeCsvCell(t.code),
+        escapeCsvCell(t.name),
+        escapeCsvCell(t.kecamatan),
+        escapeCsvCell(t.kabupatenKode === "32.73" ? "Kota Bandung" : "Kab. Bandung"),
         Math.round(t.currentVolumeKg),
         Math.round(t.maxCapacityKg),
         Math.round(t.recycledTotalKg),
@@ -63,7 +67,7 @@ export function LaporanClient({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `laporan-kinerja-tps-bandung-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `laporan-kinerja-tps-bandung-${getJakartaDateIso()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -97,14 +101,24 @@ export function LaporanClient({
 
   async function updateReportStatus(id: string, status: ReportStatus) {
     setNotice(null);
-    const res = await fetch("/api/illegal-dumps", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, status }),
-    });
-    if (res.ok) {
+    setUpdatingId(id);
+    try {
+      const res = await fetch("/api/illegal-dumps", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setNotice({ type: "err", text: data.error || "Gagal memperbarui status laporan." });
+        return;
+      }
       setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
-      setNotice(`Status laporan berhasil diperbarui menjadi ${status}.`);
+      setNotice({ type: "ok", text: `Status laporan berhasil diperbarui menjadi ${status}.` });
+    } catch {
+      setNotice({ type: "err", text: "Tidak dapat terhubung ke server." });
+    } finally {
+      setUpdatingId(null);
     }
   }
 
@@ -119,11 +133,12 @@ export function LaporanClient({
             onClick={() => setTab("ranking")}
             className={
               tab === "ranking"
-                ? "min-h-[44px] rounded-lg bg-[#1D5C53] px-4 py-2 text-sm font-bold text-[#FFFFFF]"
-                : "min-h-[44px] rounded-lg bg-[#E6F2EF] px-4 py-2 text-sm font-semibold text-[#1D5C53]"
+                ? "relative min-h-[44px] rounded-lg px-4 py-2 text-sm font-bold text-[#FFFFFF]"
+                : "relative min-h-[44px] rounded-lg bg-[#E6F2EF] px-4 py-2 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#D1DDD9]"
             }
           >
-            Peringkat Kinerja TPS ({rankedTps.length})
+            {tab === "ranking" && <SharedPill layoutId="laporan-tab-pill" className="bg-[#1D5C53]" />}
+            <span className="relative z-10">Peringkat Kinerja TPS ({rankedTps.length})</span>
           </button>
           <button
             type="button"
@@ -132,11 +147,14 @@ export function LaporanClient({
             onClick={() => setTab("incoming")}
             className={
               tab === "incoming"
-                ? "min-h-[44px] rounded-lg bg-[#1D5C53] px-4 py-2 text-sm font-bold text-[#FFFFFF]"
-                : "min-h-[44px] rounded-lg bg-[#E6F2EF] px-4 py-2 text-sm font-semibold text-[#1D5C53]"
+                ? "relative min-h-[44px] rounded-lg px-4 py-2 text-sm font-bold text-[#FFFFFF]"
+                : "relative min-h-[44px] rounded-lg bg-[#E6F2EF] px-4 py-2 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#D1DDD9]"
             }
           >
-            Terima Laporan Masuk ({reports.filter((r) => r.status !== ReportStatus.SELESAI).length} aktif)
+            {tab === "incoming" && <SharedPill layoutId="laporan-tab-pill" className="bg-[#1D5C53]" />}
+            <span className="relative z-10">
+              Terima Laporan Masuk ({reports.filter((r) => r.status !== ReportStatus.SELESAI).length} aktif)
+            </span>
           </button>
         </div>
 
@@ -162,9 +180,20 @@ export function LaporanClient({
       </div>
 
       {notice && (
-        <div role="status" className="flex items-center gap-2 rounded-xl border border-[#1D5C53] bg-[#E6F2EF] p-3.5 text-sm font-medium text-[#1D5C53]">
-          <CheckCircle2 className="h-5 w-5" />
-          <span>{notice}</span>
+        <div
+          role={notice.type === "err" ? "alert" : "status"}
+          className={
+            notice.type === "ok"
+              ? "flex items-center gap-2 rounded-xl border border-[#1D5C53] bg-[#E6F2EF] p-3.5 text-sm font-medium text-[#1D5C53]"
+              : "flex items-center gap-2 rounded-xl border border-[#B91C1C] bg-[#FEF2F2] p-3.5 text-sm font-medium text-[#B91C1C]"
+          }
+        >
+          {notice.type === "ok" ? (
+            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+          ) : (
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+          )}
+          <span>{notice.text}</span>
         </div>
       )}
 
@@ -237,14 +266,15 @@ export function LaporanClient({
                   <button
                     key={st}
                     type="button"
+                    disabled={updatingId === r.id}
                     onClick={() => updateReportStatus(r.id, st)}
                     className={
                       r.status === st
-                        ? "min-h-[38px] rounded-lg bg-[#D97706] px-3 py-1.5 text-xs font-bold text-[#FFFFFF]"
-                        : "min-h-[38px] rounded-lg border border-[#D1DDD9] px-3 py-1.5 text-xs font-semibold text-[#1B2A28] hover:bg-[#E6F2EF]"
+                        ? "min-h-[40px] rounded-lg bg-[#D97706] px-3 py-1.5 text-xs font-bold text-[#FFFFFF] disabled:opacity-60"
+                        : "min-h-[40px] rounded-lg border border-[#D1DDD9] px-3 py-1.5 text-xs font-semibold text-[#1B2A28] transition-colors hover:bg-[#E6F2EF] disabled:opacity-60"
                     }
                   >
-                    Tandai {st}
+                    {updatingId === r.id ? "Menyimpan..." : `Tandai ${st}`}
                   </button>
                 ))}
               </div>

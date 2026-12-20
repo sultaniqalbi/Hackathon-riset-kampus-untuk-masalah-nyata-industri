@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { MarketplaceClient } from "@/features/marketplace/MarketplaceClient";
+
+export const metadata: Metadata = {
+  title: "Marketplace Daur Ulang",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +24,10 @@ export default async function MarketplacePage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
       <div>
-        <span className="inline-block rounded-full bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
-          Fitur 7 · Marketplace Ekonomi Sirkular
+        <span className="inline-block rounded-md bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
+          Ekonomi Sirkular Bandung
         </span>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1B2A28]">
+        <h1 className="mt-2 text-balance text-3xl font-extrabold tracking-tight text-[#1B2A28]">
           Marketplace Material &amp; Produk Hasil Olahan Sampah
         </h1>
         <p className="mt-1 text-sm text-[#4B5E5B]">

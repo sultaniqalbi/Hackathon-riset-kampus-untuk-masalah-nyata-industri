@@ -11,7 +11,8 @@ const NAV_EKOSISTEM = [
   { href: "/marketplace", label: "Marketplace Daur Ulang" },
   { href: "/rekomendasi-ai", label: "AI Rekomendasi Daur Ulang" },
   { href: "/faq", label: "Pertanyaan Umum" },
-  { href: "/?login=1", label: "Masuk Akun" },
+  { href: "/privacy", label: "Kebijakan Privasi" },
+  { href: "/terms", label: "Ketentuan Layanan" },
 ];
 
 export function Footer() {
@@ -21,7 +22,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2 className="text-lg font-bold tracking-[-0.02em] text-white">
-              BandungBersih GIS
+              GeoSirkul
             </h2>
             <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[#E6F2EF]">
               Sistem informasi geospasial pengelolaan sampah untuk warga, petugas TPS/TPA,
@@ -79,7 +80,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-white/15 pt-5 text-xs text-[#E6F2EF] sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 BandungBersih GIS — Hackathon Riset Kampus untuk Masalah Nyata Industri</p>
+          <p>© 2026 GeoSirkul — Platform Geospasial Pengelolaan Sampah Bandung Raya</p>
           <p className="text-[#E6F2EF]/85">Standar Kontras WCAG 2.2 AA · Satu Fitur Satu Tampilan</p>
         </div>
       </div>
@@ -90,7 +91,7 @@ export function Footer() {
         className="pointer-events-none select-none overflow-hidden px-4 pt-1"
       >
         <p className="mx-auto max-w-7xl translate-y-[12%] text-center text-[clamp(2.5rem,10.5vw,9rem)] font-bold leading-[0.82] tracking-[-0.04em] text-white/[0.08]">
-          BandungBersih
+          GeoSirkul
         </p>
       </div>
     </footer>

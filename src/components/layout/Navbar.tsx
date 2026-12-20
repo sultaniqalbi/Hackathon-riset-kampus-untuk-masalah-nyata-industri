@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Menu, X, MapPin, LogOut } from "lucide-react";
 import { ROLE_LABELS } from "@/lib/roles";
 import { useLoginModal } from "@/components/providers/LoginModalContext";
+import { SharedPill } from "@/components/motion/Primitives";
 
 interface NavItem {
   href: string;
@@ -29,7 +30,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const { openLogin } = useLoginModal();
   const [mobileOpen, setMobileOpen] = useState(false);
   const role = session?.user?.role;
@@ -39,13 +40,13 @@ export function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#1D5C53] text-[#FFFFFF] shadow-sm">
+    <header className="surface-dark sticky top-0 z-40 w-full bg-[#1D5C53] text-[#FFFFFF] shadow-sm">
       <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-4 px-4">
         <Link href="/" className="flex items-center gap-2.5 text-base font-extrabold tracking-tight text-[#FFFFFF]">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
             <MapPin className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span>BandungBersih GIS</span>
+          <span>GeoSirkul</span>
         </Link>
 
         <nav aria-label="Navigasi utama" className="hidden items-center gap-1 lg:flex">
@@ -58,18 +59,24 @@ export function Navbar() {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "rounded-lg bg-white/15 px-3 py-2 text-sm font-bold text-[#FFFFFF]"
-                    : "rounded-lg px-3 py-2 text-sm font-medium text-[#E6F2EF] transition hover:bg-white/10 hover:text-[#FFFFFF]"
+                    ? "relative rounded-lg px-3 py-2 text-sm font-bold text-[#FFFFFF]"
+                    : "relative rounded-lg px-3 py-2 text-sm font-medium text-[#E6F2EF] transition-colors duration-150 hover:bg-white/10 hover:text-[#FFFFFF]"
                 }
               >
-                {item.label}
+                {active && <SharedPill layoutId="nav-active-pill" className="bg-white/15" />}
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          {session?.user ? (
+          {status === "loading" ? (
+            <div
+              aria-hidden="true"
+              className="h-10 w-40 rounded-lg bg-white/15"
+            />
+          ) : session?.user ? (
             <>
               <div className="text-right">
                 <div className="text-xs font-bold leading-tight text-[#FFFFFF]">{session.user.name}</div>
@@ -78,7 +85,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: "/" })}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#D97706] px-3.5 py-2 text-xs font-bold text-[#FFFFFF] transition hover:bg-[#B45309]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#D97706] px-3.5 py-2 text-xs font-bold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#B45309]"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 <span>Keluar</span>
@@ -87,7 +94,7 @@ export function Navbar() {
           ) : (
             <button
               type="button"
-              onClick={openLogin}
+              onClick={() => openLogin()}
               className="inline-flex min-h-[44px] items-center rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#B45309]"
             >
               Masuk / Setor Sekarang
@@ -100,7 +107,7 @@ export function Navbar() {
           onClick={() => setMobileOpen((v) => !v)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-          className="flex h-12 w-12 items-center justify-center rounded-lg text-[#FFFFFF] hover:bg-white/10 lg:hidden"
+          className="flex h-12 w-12 items-center justify-center rounded-lg text-[#FFFFFF] transition-colors hover:bg-white/10 lg:hidden"
         >
           {mobileOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
         </button>
@@ -114,7 +121,7 @@ export function Navbar() {
                 <Link
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block min-h-[44px] rounded-lg px-3 py-2.5 text-sm font-medium text-[#FFFFFF] hover:bg-white/10"
+                  className="block min-h-[44px] rounded-lg px-3 py-2.5 text-sm font-medium text-[#FFFFFF] transition-colors hover:bg-white/10"
                 >
                   {item.label}
                 </Link>
@@ -131,7 +138,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="min-h-[44px] rounded-lg bg-[#D97706] px-4 py-2 text-xs font-bold text-[#FFFFFF]"
+                  className="min-h-[44px] rounded-lg bg-[#D97706] px-4 py-2 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#B45309]"
                 >
                   Keluar
                 </button>

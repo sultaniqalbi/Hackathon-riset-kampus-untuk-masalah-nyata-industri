@@ -221,10 +221,92 @@ textarea:user-invalid {
   }
 }
 
-/* Native dialog backdrop */
+/* Native <dialog> scroll containment & modern top-layer transitions (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 160ms;
+  transition-timing-function: ease-in;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transform: translateY(8px) scale(0.975);
+  }
+}
+
+dialog[open] {
+  opacity: 1;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-standard);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(8px) scale(0.975);
+    }
+  }
+}
+
 dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(27, 42, 40, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-standard);
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
   background: rgba(27, 42, 40, 0.52);
   backdrop-filter: blur(2px);
+
+  @starting-style {
+    background: rgba(27, 42, 40, 0);
+  }
+}
+
+/* Compositor-only skeleton shimmer */
+@keyframes skeletonSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    );
+    animation: skeletonSweep 1.35s var(--ease-standard) infinite;
+  }
 }
 
 /* GPU-only entrance reveal (zero SSR hydration mismatch, respects reduced-motion) */
@@ -243,19 +325,23 @@ dialog::backdrop {
   animation: revealUp 360ms var(--ease-standard) both;
 }
 
-/* Respect prefers-reduced-motion globally */
+/* Scoped prefers-reduced-motion (Modern Web Guidance: avoid 0.01ms global hack) */
 @media (prefers-reduced-motion: reduce) {
-  .reveal-up {
-    animation: none !important;
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-up,
+  .stagger-item {
+    animation: none;
     opacity: 1 !important;
     transform: none !important;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  dialog,
+  dialog[open],
+  dialog::backdrop {
+    transition-duration: 100ms;
+  }
+  .civic-card-interactive:hover {
+    transform: none;
   }
 }

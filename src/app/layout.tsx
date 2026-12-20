@@ -18,9 +18,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL || "https://geosirkul.web.id"
   ),
-  title: "BandungBersih GIS | Dashboard Geospasial Pengelolaan Sampah Bandung",
+  title: {
+    default: "GeoSirkul | Dashboard Geospasial Pengelolaan Sampah Bandung",
+    template: "%s | GeoSirkul",
+  },
   description:
     "Sistem geospasial pengelolaan sampah Kota & Kabupaten Bandung untuk Warga, Admin TPS, Pemantau KLHK/DLH, dan Super Admin.",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
@@ -31,7 +38,9 @@ export default function RootLayout({
   const googleEnabled = isGoogleAuthConfigured();
   const recaptchaSiteKey =
     process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ||
-    "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+    (process.env.NODE_ENV !== "production"
+      ? "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
+      : "");
 
   return (
     <html lang="id" className={hostGrotesk.variable}>

@@ -16,7 +16,10 @@ import {
   CalendarClock,
 } from "lucide-react";
 import { formatKg, getSlopeCategory } from "@/lib/geo/bandung-math";
+import { getJakartaDateIso, TRUCK_TIME_SLOTS } from "@/lib/constants";
 import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
+import { SkeletonMapPanel } from "@/components/ui/Skeleton";
+import { SharedPill } from "@/components/motion/Primitives";
 
 type MapTab = "tps" | "kelurahan" | "liar" | "truk";
 
@@ -124,35 +127,37 @@ interface RouteResult {
   label: string;
 }
 
-const TIME_SLOTS = [
-  "07:00-07:30",
-  "07:30-08:00",
-  "08:00-08:30",
-  "08:30-09:00",
-  "09:00-09:30",
-  "09:30-10:00",
-  "10:00-10:30",
-  "13:00-13:30",
-  "14:00-14:30",
-];
-
 const TPA_SARIMUKTI = { lat: -6.8012, lng: 107.3504, name: "TPA Regional Sarimukti", slopePct: 12.5 };
 
-export function BandungMapClient({ userRole }: { userRole: Role | null }) {
+export function BandungMapClient({
+  userRole,
+  assignedTpsId = null,
+  initialTab = "tps",
+}: {
+  userRole: Role | null;
+  assignedTpsId?: string | null;
+  initialTab?: MapTab;
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const kelMapRef = useRef<Map<string, EnrichedKelurahan>>(new Map());
+  const rawKelGeoRef = useRef<GeoJSON.Feature[] | null>(null);
+  const kelLayerListenersAttachedRef = useRef(false);
 
-  const [activeTab, setActiveTab] = useState<MapTab>("tps");
+  const [activeTab, setActiveTab] = useState<MapTab>(initialTab);
   const [showContour, setShowContour] = useState(true);
   const [qgisAvailable, setQgisAvailable] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [mapError, setMapError] = useState<string | null>(null);
 
   const [tpsList, setTpsList] = useState<EnrichedTps[]>([]);
   const [kelList, setKelList] = useState<EnrichedKelurahan[]>([]);
   const [dumps, setDumps] = useState<IllegalDumpItem[]>([]);
   const [tpaStatus, setTpaStatus] = useState<TpaStatusItem | null>(null);
   const [tickets, setTickets] = useState<TruckTicketItem[]>([]);
+  const [isFallbackDate, setIsFallbackDate] = useState(false);
 
   const [selectedTps, setSelectedTps] = useState<EnrichedTps | null>(null);
   const [selectedKel, setSelectedKel] = useState<EnrichedKelurahan | null>(null);
@@ -162,38 +167,62 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
   const [routeLoading, setRouteLoading] = useState(false);
 
   // Booking truk state
-  const [slotDate, setSlotDate] = useState(new Date().toISOString().slice(0, 10));
-  const [bookTpsId, setBookTpsId] = useState("");
+  const [slotDate, setSlotDate] = useState(() => getJakartaDateIso());
+  const [bookTpsId, setBookTpsId] = useState(assignedTpsId || "");
   const [plateNumber, setPlateNumber] = useState("D 8820 XY");
   const [driverName, setDriverName] = useState("");
-  const [slotWindow, setSlotWindow] = useState(TIME_SLOTS[2]);
+  const [slotWindow, setSlotWindow] = useState<string>(TRUCK_TIME_SLOTS[2]);
   const [estimatedKg, setEstimatedKg] = useState("4500");
-  const [truckNotice, setTruckNotice] = useState<string | null>(null);
+  const [truckNotice, setTruckNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  const canManageTpa = userRole === Role.ADMIN_TPS || userRole === Role.PEMANTAU || userRole === Role.SUPER_ADMIN;
+  const canManageTpa = userRole === Role.PEMANTAU || userRole === Role.SUPER_ADMIN;
   const canBookTruck = userRole === Role.ADMIN_TPS || userRole === Role.SUPER_ADMIN;
+  const lockBookingTps = userRole === Role.ADMIN_TPS && Boolean(assignedTpsId);
 
-  const loadData = useCallback(async () => {
-    const [tpsRes, kelRes, dumpRes, ticketRes] = await Promise.all([
-      fetch("/api/tps").then((r) => r.json()).catch(() => ({ tps: [] })),
-      fetch("/api/kelurahan").then((r) => r.json()).catch(() => ({ kelurahan: [] })),
-      fetch("/api/illegal-dumps").then((r) => r.json()).catch(() => ({ reports: [] })),
-      fetch(`/api/truck-tickets?date=${slotDate}`).then((r) => r.json()).catch(() => ({ tickets: [], tpaStatus: null })),
-    ]);
-
-    setTpsList(tpsRes.tps || []);
-    if (!bookTpsId && tpsRes.tps?.[0]?.id) setBookTpsId(tpsRes.tps[0].id);
-    if (!selectedTps && tpsRes.tps?.[0]) setSelectedTps(tpsRes.tps[0]);
-
-    setKelList(kelRes.kelurahan || []);
-    setDumps(dumpRes.reports || []);
+  const loadTickets = useCallback(async (dateStr: string) => {
+    const ticketRes = await fetch(`/api/truck-tickets?date=${encodeURIComponent(dateStr)}`)
+      .then((r) => r.json())
+      .catch(() => ({ tickets: [], tpaStatus: null, isFallbackDate: false }));
     setTickets(ticketRes.tickets || []);
+    setIsFallbackDate(Boolean(ticketRes.isFallbackDate));
     if (ticketRes.tpaStatus) setTpaStatus(ticketRes.tpaStatus);
-  }, [slotDate, bookTpsId, selectedTps]);
+  }, []);
+
+  // Fetch 1x saat mount (memperbaiki bug refetch ganda saat klik TPS/dropdown)
+  useEffect(() => {
+    let active = true;
+    async function loadCore() {
+      setDataLoading(true);
+      try {
+        const [tpsRes, kelRes, dumpRes] = await Promise.all([
+          fetch("/api/tps").then((r) => r.json()).catch(() => ({ tps: [] })),
+          fetch("/api/kelurahan").then((r) => r.json()).catch(() => ({ kelurahan: [] })),
+          fetch("/api/illegal-dumps").then((r) => r.json()).catch(() => ({ reports: [] })),
+        ]);
+        if (!active) return;
+
+        const nextTps: EnrichedTps[] = tpsRes.tps || [];
+        setTpsList(nextTps);
+        setSelectedTps((prev) => prev ?? nextTps[0] ?? null);
+        setBookTpsId((prev) => prev || assignedTpsId || nextTps[0]?.id || "");
+
+        const nextKel: EnrichedKelurahan[] = kelRes.kelurahan || [];
+        kelMapRef.current = new Map(nextKel.map((k) => [k.kode, k]));
+        setKelList(nextKel);
+        setDumps(dumpRes.reports || []);
+      } finally {
+        if (active) setDataLoading(false);
+      }
+    }
+    loadCore();
+    return () => {
+      active = false;
+    };
+  }, [assignedTpsId]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadTickets(slotDate);
+  }, [slotDate, loadTickets]);
 
   // Inisialisasi 1 engine MapLibre GL JS + Kontur AWS Terrarium DEM + Highlight Kota & Kab Bandung
   useEffect(() => {
@@ -275,38 +304,45 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
         if (cancelled) return;
 
         // 1. Highlight Makro Kota Bandung (32.73) & Kab. Bandung (32.04) — DATA RESMI
-        const kabGeo = await fetch("/geo/real/kab-bandung-raya.geojson").then((r) => r.json());
-        map.addSource("kab-bandung-raya", { type: "geojson", data: kabGeo });
+        try {
+          const kabRes = await fetch("/geo/real/kab-bandung-raya.geojson");
+          if (kabRes.ok) {
+            const kabGeo = await kabRes.json();
+            map.addSource("kab-bandung-raya", { type: "geojson", data: kabGeo });
 
-        map.addLayer({
-          id: "kota-bandung-fill",
-          type: "fill",
-          source: "kab-bandung-raya",
-          filter: ["==", ["get", "kode"], "32.73"],
-          paint: { "fill-color": "#1D5C53", "fill-opacity": 0.22 },
-        });
-        map.addLayer({
-          id: "kota-bandung-line",
-          type: "line",
-          source: "kab-bandung-raya",
-          filter: ["==", ["get", "kode"], "32.73"],
-          paint: { "line-color": "#1D5C53", "line-width": 2.5 },
-        });
+            map.addLayer({
+              id: "kota-bandung-fill",
+              type: "fill",
+              source: "kab-bandung-raya",
+              filter: ["==", ["get", "kode"], "32.73"],
+              paint: { "fill-color": "#1D5C53", "fill-opacity": 0.22 },
+            });
+            map.addLayer({
+              id: "kota-bandung-line",
+              type: "line",
+              source: "kab-bandung-raya",
+              filter: ["==", ["get", "kode"], "32.73"],
+              paint: { "line-color": "#1D5C53", "line-width": 2.5 },
+            });
 
-        map.addLayer({
-          id: "kab-bandung-fill",
-          type: "fill",
-          source: "kab-bandung-raya",
-          filter: ["==", ["get", "kode"], "32.04"],
-          paint: { "fill-color": "#2E6F8E", "fill-opacity": 0.16 },
-        });
-        map.addLayer({
-          id: "kab-bandung-line",
-          type: "line",
-          source: "kab-bandung-raya",
-          filter: ["==", ["get", "kode"], "32.04"],
-          paint: { "line-color": "#2E6F8E", "line-width": 2, "line-dasharray": [3, 2] },
-        });
+            map.addLayer({
+              id: "kab-bandung-fill",
+              type: "fill",
+              source: "kab-bandung-raya",
+              filter: ["==", ["get", "kode"], "32.04"],
+              paint: { "fill-color": "#2E6F8E", "fill-opacity": 0.16 },
+            });
+            map.addLayer({
+              id: "kab-bandung-line",
+              type: "line",
+              source: "kab-bandung-raya",
+              filter: ["==", ["get", "kode"], "32.04"],
+              paint: { "line-color": "#2E6F8E", "line-width": 2, "line-dasharray": [3, 2] },
+            });
+          }
+        } catch {
+          setMapError("Sebagian layer batas kabupaten gagal dimuat.");
+        }
 
         // 2. Source rute OSRM + lereng
         map.addSource("active-route", {
@@ -325,22 +361,25 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
           layout: { "line-cap": "round", "line-join": "round" },
         });
 
-        // 3. Cek drop-in GeoJSON hasil olahan QGIS DEMNAS BIG tim (jika sudah ditaruh)
-        try {
-          const qgisRes = await fetch("/geo/qgis/demnas-slope-bandung.geojson");
-          if (qgisRes.ok) {
-            const qgisGeo = await qgisRes.json();
-            map.addSource("qgis-demnas", { type: "geojson", data: qgisGeo });
-            map.addLayer({
-              id: "qgis-demnas-layer",
-              type: "line",
-              source: "qgis-demnas",
-              paint: { "line-color": "#B45309", "line-width": 1.4, "line-opacity": 0.6 },
-            });
-            setQgisAvailable(true);
+        // 3. Layer opsional QGIS DEMNAS BIG hanya dimuat jika diaktifkan via env (hindari 404)
+        const qgisUrl = process.env.NEXT_PUBLIC_QGIS_SLOPE_URL?.trim();
+        if (qgisUrl) {
+          try {
+            const qgisRes = await fetch(qgisUrl);
+            if (qgisRes.ok) {
+              const qgisGeo = await qgisRes.json();
+              map.addSource("qgis-demnas", { type: "geojson", data: qgisGeo });
+              map.addLayer({
+                id: "qgis-demnas-layer",
+                type: "line",
+                source: "qgis-demnas",
+                paint: { "line-color": "#B45309", "line-width": 1.4, "line-opacity": 0.6 },
+              });
+              setQgisAvailable(true);
+            }
+          } catch {
+            // Opsional — default pakai AWS Terrarium DEM
           }
-        } catch {
-          // Opsional — default pakai AWS Terrarium DEM
         }
 
         mapRef.current = map;
@@ -388,32 +427,50 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
       if (m.getLayer("kota-bandung-fill")) m.setLayoutProperty("kota-bandung-fill", "visibility", "none");
       if (m.getLayer("kab-bandung-fill")) m.setLayoutProperty("kab-bandung-fill", "visibility", "none");
 
-      if (!m.getSource("kelurahan-real")) {
-        const [kotaGeo, kabGeo] = await Promise.all([
-          fetch("/geo/real/kel-kota-bandung.geojson").then((r) => r.json()),
-          fetch("/geo/real/kel-kab-bandung.geojson").then((r) => r.json()),
-        ]);
-        if (cancelled) return;
+      if (!rawKelGeoRef.current) {
+        try {
+          const [kotaRes, kabRes] = await Promise.all([
+            fetch("/geo/real/kel-kota-bandung.geojson"),
+            fetch("/geo/real/kel-kab-bandung.geojson"),
+          ]);
+          if (!kotaRes.ok || !kabRes.ok) {
+            setMapError("Gagal memuat poligon batas kelurahan Bandung Raya.");
+            return;
+          }
+          const [kotaGeo, kabGeo] = await Promise.all([kotaRes.json(), kabRes.json()]);
+          if (cancelled) return;
+          rawKelGeoRef.current = [...kotaGeo.features, ...kabGeo.features];
+        } catch {
+          setMapError("Gagal memuat poligon batas kelurahan Bandung Raya.");
+          return;
+        }
+      }
 
-        const kelByKode = new Map(kelList.map((k) => [k.kode, k]));
-        const allFeatures = [...kotaGeo.features, ...kabGeo.features].map((f: GeoJSON.Feature) => {
-          const kode = String(f.properties?.kode ?? "");
-          const meta = kelByKode.get(kode);
-          return {
-            ...f,
-            properties: {
-              ...f.properties,
-              dailyVolumeKg: meta?.dailyVolumeKg ?? 1200,
-              level: meta?.status.level ?? "HIJAU",
-              color: meta?.status.color ?? "#16A34A",
-            },
-          };
-        });
+      const kelByKode = new Map(kelList.map((k) => [k.kode, k]));
+      kelMapRef.current = kelByKode;
 
-        m.addSource("kelurahan-real", {
-          type: "geojson",
-          data: { type: "FeatureCollection", features: allFeatures },
-        });
+      const enrichedFeatures = rawKelGeoRef.current.map((f: GeoJSON.Feature) => {
+        const kode = String(f.properties?.kode ?? "");
+        const meta = kelByKode.get(kode);
+        return {
+          ...f,
+          properties: {
+            ...f.properties,
+            dailyVolumeKg: meta?.dailyVolumeKg ?? 1200,
+            level: meta?.status.level ?? "HIJAU",
+            color: meta?.status.color ?? "#16A34A",
+          },
+        };
+      });
+
+      const collection: GeoJSON.FeatureCollection = {
+        type: "FeatureCollection",
+        features: enrichedFeatures,
+      };
+
+      const existingSrc = m.getSource("kelurahan-real") as maplibregl.GeoJSONSource | undefined;
+      if (!existingSrc) {
+        m.addSource("kelurahan-real", { type: "geojson", data: collection });
         m.addLayer({
           id: "kel-choropleth-fill",
           type: "fill",
@@ -438,19 +495,23 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
           paint: { "line-color": "#1B2A28", "line-width": 0.7, "line-opacity": 0.55 },
         });
 
-        m.on("click", "kel-choropleth-fill", (ev) => {
-          const kode = ev.features?.[0]?.properties?.kode;
-          if (!kode) return;
-          const found = kelByKode.get(String(kode));
-          if (found) setSelectedKel(found);
-        });
-        m.on("mouseenter", "kel-choropleth-fill", () => {
-          m.getCanvas().style.cursor = "pointer";
-        });
-        m.on("mouseleave", "kel-choropleth-fill", () => {
-          m.getCanvas().style.cursor = "";
-        });
+        if (!kelLayerListenersAttachedRef.current) {
+          kelLayerListenersAttachedRef.current = true;
+          m.on("click", "kel-choropleth-fill", (ev) => {
+            const kode = ev.features?.[0]?.properties?.kode;
+            if (!kode) return;
+            const found = kelMapRef.current.get(String(kode));
+            if (found) setSelectedKel(found);
+          });
+          m.on("mouseenter", "kel-choropleth-fill", () => {
+            m.getCanvas().style.cursor = "pointer";
+          });
+          m.on("mouseleave", "kel-choropleth-fill", () => {
+            m.getCanvas().style.cursor = "";
+          });
+        }
       } else {
+        existingSrc.setData(collection);
         m.setLayoutProperty("kel-choropleth-fill", "visibility", "visible");
         m.setLayoutProperty("kel-choropleth-line", "visibility", "visible");
       }
@@ -616,13 +677,16 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ condition }),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setTruckNotice(data.error || "Gagal memperbarui status TPA.");
+      setTruckNotice({ type: "err", text: data.error || "Gagal memperbarui status TPA." });
       return;
     }
     setTpaStatus(data.status);
-    setTruckNotice(`Status TPA diperbarui menjadi ${condition} (kuota ${data.status.maxTrucksPerSlot} truk/slot).`);
+    setTruckNotice({
+      type: "ok",
+      text: `Status TPA diperbarui menjadi ${condition} (kuota ${data.status.maxTrucksPerSlot} truk/slot).`,
+    });
   }
 
   async function handleBookTruck(e: React.FormEvent) {
@@ -640,14 +704,17 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
         estimatedKg: Number(estimatedKg),
       }),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setTruckNotice(data.error || "Gagal memesan slot.");
+      setTruckNotice({ type: "err", text: data.error || "Gagal memesan slot." });
       return;
     }
-    setTruckNotice(`Tiket ${data.ticket.ticketCode} berhasil dipesan untuk slot ${slotWindow}.`);
+    setTruckNotice({
+      type: "ok",
+      text: `Tiket ${data.ticket.ticketCode} berhasil dipesan untuk slot ${slotWindow}.`,
+    });
     setDriverName("");
-    loadData();
+    loadTickets(slotDate);
   }
 
   async function advanceTruckStatus(id: string, status: TicketStatus) {
@@ -656,16 +723,30 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status }),
     });
-    if (res.ok) loadData();
+    if (res.ok) {
+      loadTickets(slotDate);
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setTruckNotice({ type: "err", text: data.error || "Gagal memperbarui status tiket." });
+    }
   }
 
+  // Hitung kuota HANYA dari tiket yang benar-benar bertanggal slotDate terpilih
   const slotCounts = new Map<string, number>();
   for (const tk of tickets) {
-    if (tk.status !== TicketStatus.CANCELLED) {
+    if (tk.slotDate === slotDate && tk.status !== TicketStatus.CANCELLED) {
       slotCounts.set(tk.slotWindow, (slotCounts.get(tk.slotWindow) ?? 0) + 1);
     }
   }
   const maxPerSlot = tpaStatus?.maxTrucksPerSlot ?? 4;
+
+  function canAdvanceTicket(tk: TruckTicketItem): boolean {
+    if (userRole === Role.PEMANTAU || userRole === Role.SUPER_ADMIN) return true;
+    if (userRole === Role.ADMIN_TPS) {
+      return !assignedTpsId || tk.tpsId === assignedTpsId;
+    }
+    return false;
+  }
 
   return (
     <div className="space-y-4">
@@ -689,12 +770,13 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
                 onClick={() => setActiveTab(tab.id)}
                 className={
                   active
-                    ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#1D5C53] px-3.5 py-2 text-xs font-bold text-[#FFFFFF]"
-                    : "inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#E6F2EF] px-3.5 py-2 text-xs font-semibold text-[#1D5C53] hover:bg-[#D1DDD9]"
+                    ? "relative inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold text-[#FFFFFF]"
+                    : "relative inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#E6F2EF] px-3.5 py-2 text-xs font-semibold text-[#1D5C53] transition-colors hover:bg-[#D1DDD9]"
                 }
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{tab.label}</span>
+                {active && <SharedPill layoutId="map-tab-pill" className="bg-[#1D5C53]" />}
+                <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
@@ -778,9 +860,17 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
         </div>
 
         {/* Panel Kanan per Tab */}
-        <aside className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-4 lg:col-span-4 lg:max-h-[632px] lg:overflow-y-auto">
+        <aside className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] lg:col-span-4 lg:max-h-[632px] lg:overflow-y-auto">
+          {mapError && (
+            <div role="alert" className="rounded-lg border border-[#B91C1C] bg-[#FEF2F2] p-2.5 text-xs font-medium text-[#B91C1C]">
+              {mapError}
+            </div>
+          )}
+
+          {dataLoading && <SkeletonMapPanel />}
+
           {/* TAB 4.1: DETAIL TPS + FORECAST + RUTE LANDAI */}
-          {activeTab === "tps" && selectedTps && (
+          {!dataLoading && activeTab === "tps" && selectedTps && (
             <div className="space-y-3.5 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <DataSourceBadge source={selectedTps.dataSource} label="Titik TPS: Data Resmi" />
@@ -919,7 +1009,7 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
           )}
 
           {/* TAB 4.2: KELURAHAN / DESA (3 WARNA + REKOMENDASI TPS) */}
-          {activeTab === "kelurahan" && (
+          {!dataLoading && activeTab === "kelurahan" && (
             <div className="space-y-3 text-xs">
               <div className="flex flex-wrap items-center gap-1.5">
                 <DataSourceBadge source="REAL_OPEN_DATA" label="Batas: Asli BIG/Kemendagri" />
@@ -963,6 +1053,7 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
                   {selectedKel.recommendedTps && (
                     <button
                       type="button"
+                      disabled={routeLoading}
                       onClick={() =>
                         calculateRoute(
                           selectedKel,
@@ -970,10 +1061,31 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
                           `Kirim ${selectedKel.name} → ${selectedKel.recommendedTps!.name}`
                         )
                       }
-                      className="min-h-[40px] w-full rounded-lg bg-[#D97706] px-3 py-2 font-bold text-[#FFFFFF] hover:bg-[#B45309]"
+                      className="min-h-[40px] w-full rounded-lg bg-[#D97706] px-3 py-2 font-bold text-[#FFFFFF] transition-colors hover:bg-[#B45309] disabled:opacity-60"
                     >
-                      Hitung Rute Jalan Landai ke TPS Ini
+                      {routeLoading ? "Menghitung Rute..." : "Hitung Rute Jalan Landai ke TPS Ini"}
                     </button>
+                  )}
+                  {activeRoute && (
+                    <div className="rounded-xl border border-[#1D5C53] bg-[#E6F2EF] p-3 text-xs space-y-1">
+                      <div className="font-bold text-[#1D5C53]">{activeRoute.label}</div>
+                      <div>
+                        Jarak: <strong className="tabular-nums">{activeRoute.recommended.distanceKm} km</strong> · Estimasi:{" "}
+                        <strong className="tabular-nums">{activeRoute.recommended.durationMin} menit</strong>
+                      </div>
+                      <div>
+                        Kemiringan rata-rata: <strong className="tabular-nums">{activeRoute.recommended.estimatedSlopePct}%</strong> (
+                        <strong>{activeRoute.recommended.slopeLabel}</strong>)
+                      </div>
+                      <a
+                        href={activeRoute.googleMapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-bold text-[#D97706] underline"
+                      >
+                        Buka Navigasi Rute di Google Maps <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
                   )}
                 </div>
               ) : (
@@ -1011,7 +1123,7 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
           )}
 
           {/* TAB 4.3: TITIK SAMPAH LIAR / SUNGAI */}
-          {activeTab === "liar" && (
+          {!dataLoading && activeTab === "liar" && (
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-extrabold text-[#1B2A28]">Titik Sampah Liar &amp; Sungai</h2>
@@ -1062,7 +1174,7 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
           )}
 
           {/* TAB 4.4: TRACKING TRUK TPS-TPA & TIME-SLOT TICKETING */}
-          {activeTab === "truk" && (
+          {!dataLoading && activeTab === "truk" && (
             <div className="space-y-4 text-xs">
               {/* Status Kendala TPA Real-Time */}
               <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-3 space-y-2">
@@ -1100,8 +1212,15 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
               </div>
 
               {truckNotice && (
-                <div role="status" className="rounded-lg bg-[#E6F2EF] p-2.5 font-semibold text-[#1D5C53]">
-                  {truckNotice}
+                <div
+                  role={truckNotice.type === "err" ? "alert" : "status"}
+                  className={
+                    truckNotice.type === "ok"
+                      ? "rounded-lg border border-[#1D5C53] bg-[#E6F2EF] p-2.5 font-semibold text-[#1D5C53]"
+                      : "rounded-lg border border-[#B91C1C] bg-[#FEF2F2] p-2.5 font-semibold text-[#B91C1C]"
+                  }
+                >
+                  {truckNotice.text}
                 </div>
               )}
 
@@ -1114,11 +1233,12 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
                   </div>
                   <select
                     aria-label="TPS Asal"
+                    disabled={lockBookingTps}
                     value={bookTpsId}
                     onChange={(e) => setBookTpsId(e.target.value)}
-                    className="min-h-[40px] w-full rounded-lg border border-[#D1DDD9] px-2.5"
+                    className="min-h-[40px] w-full rounded-lg border border-[#D1DDD9] px-2.5 disabled:bg-[#F9FBF9]"
                   >
-                    {tpsList.map((t) => (
+                    {(lockBookingTps ? tpsList.filter((t) => t.id === assignedTpsId) : tpsList).map((t) => (
                       <option key={t.id} value={t.id}>{t.code} — {t.name}</option>
                     ))}
                   </select>
@@ -1136,7 +1256,7 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
                       onChange={(e) => setSlotWindow(e.target.value)}
                       className="min-h-[40px] rounded-lg border border-[#D1DDD9] px-2"
                     >
-                      {TIME_SLOTS.map((s) => {
+                      {TRUCK_TIME_SLOTS.map((s) => {
                         const used = slotCounts.get(s) ?? 0;
                         return (
                           <option key={s} value={s} disabled={used >= maxPerSlot}>
@@ -1167,16 +1287,16 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
                   <input
                     type="number"
                     min="500"
-                    max="20000"
+                    max="25000"
                     required
                     placeholder="Estimasi muatan (kg)"
                     value={estimatedKg}
                     onChange={(e) => setEstimatedKg(e.target.value)}
-                    className="min-h-[40px] w-full rounded-lg border border-[#D1DDD9] px-2.5"
+                    className="min-h-[40px] w-full rounded-lg border border-[#D1DDD9] px-2.5 tabular-nums"
                   />
                   <button
                     type="submit"
-                    className="min-h-[42px] w-full rounded-lg bg-[#D97706] px-3 py-2 font-bold text-[#FFFFFF] hover:bg-[#B45309]"
+                    className="min-h-[42px] w-full rounded-lg bg-[#D97706] px-3 py-2 font-bold text-[#FFFFFF] transition-colors hover:bg-[#B45309]"
                   >
                     Pesan Tiket Slot TPA
                   </button>
@@ -1189,11 +1309,18 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
 
               {/* Daftar Truk Terjadwal */}
               <div className="space-y-2">
-                <div className="font-bold text-[#1B2A28]">Antrean &amp; Pelacakan Truk ({tickets.length})</div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[#1B2A28]">Antrean &amp; Pelacakan Truk ({tickets.length})</span>
+                  {isFallbackDate && (
+                    <span className="rounded bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
+                      Riwayat Terbaru
+                    </span>
+                  )}
+                </div>
                 {tickets.map((tk) => (
                   <div key={tk.id} className="rounded-lg border border-[#D1DDD9] p-2.5 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#1B2A28]">{tk.plateNumber} · {tk.slotWindow}</span>
+                      <span className="font-bold tabular-nums text-[#1B2A28]">{tk.plateNumber} · {tk.slotWindow}</span>
                       <span className="rounded bg-[#E6F2EF] px-2 py-0.5 text-[10px] font-bold text-[#1D5C53]">
                         {tk.status}
                       </span>
@@ -1201,7 +1328,7 @@ export function BandungMapClient({ userRole }: { userRole: Role | null }) {
                     <div className="text-[#4B5E5B]">
                       {tk.tps.name} · {tk.driverName} · {formatKg(tk.estimatedKg)}
                     </div>
-                    {canManageTpa && tk.status !== TicketStatus.COMPLETED && (
+                    {canAdvanceTicket(tk) && tk.status !== TicketStatus.COMPLETED && tk.status !== TicketStatus.CANCELLED && (
                       <div className="flex gap-1.5">
                         {tk.status === TicketStatus.BOOKED && (
                           <button

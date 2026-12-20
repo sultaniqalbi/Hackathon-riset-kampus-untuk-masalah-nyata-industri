@@ -7,9 +7,12 @@ import { verifyOtpHash } from "@/lib/mailer";
 const MAX_ATTEMPTS = 5;
 
 const resetSchema = z.object({
-  email: z.string().trim().email("Format alamat email tidak valid."),
+  email: z.string().trim().email("Format alamat email tidak valid.").max(254),
   otp: z.string().trim().regex(/^\d{6}$/, "Kode OTP harus terdiri dari 6 digit angka."),
-  newPassword: z.string().min(8, "Kata sandi baru minimal 8 karakter."),
+  newPassword: z
+    .string()
+    .min(8, "Kata sandi baru minimal 8 karakter.")
+    .max(128, "Kata sandi maksimal 128 karakter."),
 });
 
 export async function POST(req: Request) {
@@ -44,12 +47,17 @@ export async function POST(req: Request) {
     }
 
     if (!verifyOtpHash(email, otp, record.codeHash)) {
-      const updated = await prisma.passwordResetOtp.update({
-        where: { id: record.id },
+      const bumped = await prisma.passwordResetOtp.updateMany({
+        where: { id: record.id, used: false, attempts: { lt: MAX_ATTEMPTS } },
         data: { attempts: { increment: 1 } },
-        select: { attempts: true },
       });
-      const remaining = Math.max(0, MAX_ATTEMPTS - updated.attempts);
+      if (bumped.count === 0) {
+        return NextResponse.json(
+          { error: "Batas percobaan OTP telah habis. Minta kode OTP baru." },
+          { status: 400 }
+        );
+      }
+      const remaining = Math.max(0, MAX_ATTEMPTS - (record.attempts + 1));
       return NextResponse.json(
         { error: `Kode OTP salah. Sisa percobaan: ${remaining}` },
         { status: 400 }
@@ -63,23 +71,38 @@ export async function POST(req: Request) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Email tidak terdaftar di sistem." },
-        { status: 404 }
+        { error: "Kode OTP tidak valid atau sudah kedaluwarsa." },
+        { status: 400 }
       );
     }
 
-    const newPasswordHash = hashPassword(newPassword);
+    const newPasswordHash = await hashPassword(newPassword);
 
-    await prisma.$transaction([
-      prisma.user.update({
+    const consumed = await prisma.$transaction(async (tx) => {
+      const mark = await tx.passwordResetOtp.updateMany({
+        where: {
+          id: record.id,
+          used: false,
+          attempts: { lt: MAX_ATTEMPTS },
+          expiresAt: { gt: new Date() },
+        },
+        data: { used: true },
+      });
+      if (mark.count !== 1) return false;
+
+      await tx.user.update({
         where: { id: user.id },
         data: { passwordHash: newPasswordHash },
-      }),
-      prisma.passwordResetOtp.update({
-        where: { id: record.id },
-        data: { used: true },
-      }),
-    ]);
+      });
+      return true;
+    });
+
+    if (!consumed) {
+      return NextResponse.json(
+        { error: "Kode OTP sudah dipakai atau kedaluwarsa. Minta kode baru." },
+        { status: 400 }
+      );
+    }
 
     return NextResponse.json({
       ok: true,

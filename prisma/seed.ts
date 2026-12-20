@@ -85,7 +85,7 @@ async function main() {
       create: {
         email: u.email,
         name: u.name,
-        passwordHash: hashPassword(u.password),
+        passwordHash: await hashPassword(u.password),
         role: u.role,
         assignedTpsId: u.tpsCode ? tpsByCode.get(u.tpsCode) ?? null : null,
       },

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Camera, MapPin, CheckCircle2, AlertCircle } from "lucide-react";
+import { MorphButton } from "@/components/motion/Primitives";
 
 const AREA_PRESETS = [
   { label: "Sungai Cikapundung", lat: -6.8858, lng: 107.6085 },
@@ -21,15 +22,38 @@ export function LaporSampahClient() {
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
   function useGps() {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      setLat(pos.coords.latitude.toFixed(5));
-      setLng(pos.coords.longitude.toFixed(5));
-    });
+    setGpsStatus(null);
+    if (!navigator.geolocation) {
+      setGpsStatus("Browser ini tidak mendukung akses GPS.");
+      return;
+    }
+    setGpsStatus("Mencari koordinat GPS...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLat(pos.coords.latitude.toFixed(5));
+        setLng(pos.coords.longitude.toFixed(5));
+        setGpsStatus("Koordinat GPS berhasil diambil.");
+      },
+      (err) => {
+        setGpsStatus(
+          err.code === 1
+            ? "Izin lokasi ditolak. Aktifkan izin lokasi browser atau isi koordinat manual."
+            : "Gagal membaca lokasi GPS. Gunakan preset area atau isi manual."
+        );
+      },
+      { timeout: 10000 }
+    );
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -176,12 +200,17 @@ export function LaporSampahClient() {
         <button
           type="button"
           onClick={useGps}
-          className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-[#1D5C53] px-3 text-sm font-semibold text-[#1D5C53] hover:bg-[#E6F2EF]"
+          className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-[#1D5C53] px-3 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
         >
           <MapPin className="h-4 w-4" aria-hidden="true" />
           <span>Pakai GPS Saya</span>
         </button>
       </div>
+      {gpsStatus && (
+        <p role="status" className="text-xs font-medium text-[#4B5E5B]">
+          {gpsStatus}
+        </p>
+      )}
 
       <div>
         <label htmlFor="report-desc" className="mb-1 block text-sm font-medium text-[#1B2A28]">
@@ -212,7 +241,10 @@ export function LaporSampahClient() {
           onChange={(e) => {
             const f = e.target.files?.[0] ?? null;
             setPhoto(f);
-            setPreviewUrl(f ? URL.createObjectURL(f) : null);
+            setPreviewUrl((prev) => {
+              if (prev) URL.revokeObjectURL(prev);
+              return f ? URL.createObjectURL(f) : null;
+            });
           }}
           className="min-h-[48px] w-full rounded-lg border border-dashed border-[#1D5C53] bg-[#F9FBF9] p-3 text-sm"
         />
@@ -226,13 +258,13 @@ export function LaporSampahClient() {
         )}
       </div>
 
-      <button
+      <MorphButton
         type="submit"
-        disabled={submitting}
-        className="min-h-[48px] w-full rounded-lg bg-[#D97706] px-5 py-3 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#B45309] disabled:opacity-60"
-      >
-        {submitting ? "Mengirim Laporan..." : "Kirim Laporan Titik Sampah"}
-      </button>
+        state={submitting ? "loading" : "idle"}
+        idleLabel="Kirim Laporan Titik Sampah"
+        loadingLabel="Mengirim Laporan..."
+        className="w-full"
+      />
     </form>
   );
 }

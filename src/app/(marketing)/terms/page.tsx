@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Ketentuan Layanan | BandungBersih GIS (GeoSirkul)",
+  title: "Ketentuan Layanan",
   description:
-    "Ketentuan penggunaan platform geospasial pengelolaan sampah BandungBersih GIS / GeoSirkul.",
+    "Ketentuan penggunaan platform geospasial pengelolaan sampah GeoSirkul.",
 };
 
 export default function TermsPage() {
@@ -12,10 +12,10 @@ export default function TermsPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#D1DDD9] pb-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1D5C53]">
+          <p className="text-xs font-semibold text-[#1D5C53]">
             Legal &amp; Layanan
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#1B2A28]">
+          <h1 className="mt-1 text-balance text-3xl font-bold tracking-tight text-[#1B2A28]">
             Ketentuan Layanan
           </h1>
         </div>
@@ -33,7 +33,7 @@ export default function TermsPage() {
             1. Tujuan Platform
           </h2>
           <p className="mt-1.5">
-            <strong className="text-[#1B2A28]">BandungBersih GIS (GeoSirkul)</strong>{" "}
+            <strong className="text-[#1B2A28]">GeoSirkul</strong>{" "}
             menyediakan pemantauan kapasitas TPS, pemetaan kelurahan, pelaporan titik
             sampah liar, penjadwalan angkutan TPA, serta rekomendasi daur ulang untuk
             mendukung pengelolaan sampah di wilayah Bandung Raya.

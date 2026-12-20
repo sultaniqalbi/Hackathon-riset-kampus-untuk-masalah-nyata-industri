@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { LaporanClient } from "@/features/reports/LaporanClient";
+
+export const metadata: Metadata = {
+  title: "Laporan & Peringkat TPS",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +25,8 @@ export default async function LaporanPage() {
             Halaman peringkat kinerja TPS, ekspor PDF/CSV, dan pengelolaan laporan masuk hanya untuk petugas berwenang.
           </p>
           <Link
-            href="/?login=1"
-            className="mt-6 inline-flex min-h-[48px] items-center rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#B45309]"
+            href="/?login=1&next=/laporan"
+            className="mt-6 inline-flex min-h-[48px] items-center rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#B45309]"
           >
             Masuk Sekarang
           </Link>
@@ -62,10 +67,10 @@ export default async function LaporanPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
       <div>
-        <span className="inline-block rounded-full bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
-          Fitur 5 · Laporan &amp; Tindak Lanjut
+        <span className="inline-block rounded-md bg-[#E6F2EF] px-3 py-1 text-xs font-semibold text-[#1D5C53]">
+          Laporan &amp; Evaluasi Kinerja
         </span>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1B2A28]">
+        <h1 className="mt-2 text-balance text-3xl font-extrabold tracking-tight text-[#1B2A28]">
           Peringkat Kinerja TPS, Ekspor Laporan &amp; Terima Laporan Warga
         </h1>
       </div>

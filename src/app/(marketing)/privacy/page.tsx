@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Kebijakan Privasi | BandungBersih GIS (GeoSirkul)",
+  title: "Kebijakan Privasi",
   description:
-    "Kebijakan privasi pengelolaan data akun, laporan warga, dan data geospasial pada BandungBersih GIS / GeoSirkul.",
+    "Kebijakan privasi pengelolaan data akun, laporan warga, dan data geospasial pada GeoSirkul.",
 };
 
 export default function PrivacyPage() {
@@ -12,10 +12,10 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#D1DDD9] pb-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1D5C53]">
+          <p className="text-xs font-semibold text-[#1D5C53]">
             Legal &amp; Privasi
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#1B2A28]">
+          <h1 className="mt-1 text-balance text-3xl font-bold tracking-tight text-[#1B2A28]">
             Kebijakan Privasi
           </h1>
         </div>
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           </h2>
           <p className="mt-1.5">
             Saat Anda masuk menggunakan email atau Google OAuth pada{" "}
-            <strong className="text-[#1B2A28]">BandungBersih GIS (GeoSirkul)</strong>,
+            <strong className="text-[#1B2A28]">GeoSirkul</strong>,
             sistem hanya menyimpan nama, alamat email, dan pengenal akun Google untuk
             keperluan autentikasi sesi dan penentuan hak akses peran (Warga, Admin TPS,
             Pemantau DLH/KLHK, atau Super Admin).
