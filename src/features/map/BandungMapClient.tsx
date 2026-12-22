@@ -180,10 +180,12 @@ export function BandungMapClient({
   userRole,
   assignedTpsId = null,
   initialTab = "tps",
+  inDashboardShell = false,
 }: {
   userRole: Role | null;
   assignedTpsId?: string | null;
   initialTab?: MapTab;
+  inDashboardShell?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -828,7 +830,13 @@ export function BandungMapClient({
   const activeTpsKelCount = selectedTps ? kelCountByTpsCode.get(selectedTps.code) ?? 0 : 0;
 
   return (
-    <div className="relative h-[calc(100dvh-68px)] w-full overflow-hidden bg-[#E6F2EF]">
+    <div
+      className={
+        inDashboardShell
+          ? "relative h-[calc(100dvh-128px)] w-full overflow-hidden bg-[#E6F2EF] lg:h-[calc(100dvh-68px)]"
+          : "relative h-[calc(100dvh-68px)] w-full overflow-hidden bg-[#E6F2EF]"
+      }
+    >
       {/* Full-Screen MapLibre Canvas */}
       <div
         ref={containerRef}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 import { BandungMapClient } from "@/features/map/BandungMapClient";
 
 export const metadata: Metadata = {
@@ -28,11 +29,29 @@ export default async function PetaPage({
     role === Role.ADMIN_TPS || role === Role.PEMANTAU || role === Role.SUPER_ADMIN;
   const initialTab = resolveTab(sp.tab, canViewTrucks);
 
-  return (
+  const mapNode = (
     <BandungMapClient
       userRole={role}
       assignedTpsId={session?.user?.assignedTpsId ?? null}
       initialTab={initialTab}
+      inDashboardShell={Boolean(session?.user)}
     />
   );
+
+  if (session?.user && role) {
+    return (
+      <DashboardShell
+        fullBleed
+        user={{
+          name: session.user.name || "Pengguna",
+          email: session.user.email || "",
+          role,
+        }}
+      >
+        {mapNode}
+      </DashboardShell>
+    );
+  }
+
+  return mapNode;
 }

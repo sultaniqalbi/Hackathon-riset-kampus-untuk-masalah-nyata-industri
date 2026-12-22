@@ -62,13 +62,15 @@ export function ForbiddenCard({
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
 
-            <Link
-              href="/"
-              className="btn-tactile inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-5 py-3 text-sm font-bold text-[#1B2A28] hover:border-[#1D5C53] hover:bg-[#E6F2EF] sm:w-auto"
-            >
-              <Home className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-              <span>Ke Beranda</span>
-            </Link>
+            {isGuest && (
+              <Link
+                href="/"
+                className="btn-tactile inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-5 py-3 text-sm font-bold text-[#1B2A28] hover:border-[#1D5C53] hover:bg-[#E6F2EF] sm:w-auto"
+              >
+                <Home className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+                <span>Ke Beranda</span>
+              </Link>
+            )}
           </div>
 
           <div className="border-t border-[#D1DDD9] pt-4 text-xs text-[#4B5E5B]">

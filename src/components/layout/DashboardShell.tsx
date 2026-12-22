@@ -52,9 +52,11 @@ function getInitials(name: string) {
 
 export function DashboardShell({
   user,
+  fullBleed = false,
   children,
 }: {
   user: DashboardShellUser;
+  fullBleed?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -260,7 +262,11 @@ export function DashboardShell({
           initial={prefersReduced ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-24 lg:px-6 lg:py-7 lg:pb-10"
+          className={
+            fullBleed
+              ? "min-w-0 flex-1 pb-16 lg:pb-0"
+              : "mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-24 lg:px-6 lg:py-7 lg:pb-10"
+          }
         >
           {children}
         </motion.main>

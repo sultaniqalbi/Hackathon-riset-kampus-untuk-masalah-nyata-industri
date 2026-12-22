@@ -24,7 +24,16 @@ const AUTH_NAV_ITEMS = [
   { href: "/faq", label: "FAQ" },
 ] as const;
 
-const DASHBOARD_SHELL_PREFIXES = ["/dashboard", "/input-data", "/laporan", "/histori-truk"];
+const DASHBOARD_SHELL_PREFIXES = [
+  "/dashboard",
+  "/peta",
+  "/input-data",
+  "/laporan",
+  "/histori-truk",
+  "/lapor-sampah",
+  "/rekomendasi-ai",
+  "/faq",
+];
 
 export function Navbar() {
   const pathname = usePathname();

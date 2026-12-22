@@ -5,7 +5,17 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ExternalLink } from "lucide-react";
 
-const HIDDEN_PREFIXES = ["/peta", "/dashboard", "/input-data", "/laporan", "/histori-truk", "/lacak-truk"];
+const HIDDEN_PREFIXES = [
+  "/peta",
+  "/dashboard",
+  "/input-data",
+  "/laporan",
+  "/histori-truk",
+  "/lacak-truk",
+  "/lapor-sampah",
+  "/rekomendasi-ai",
+  "/faq",
+];
 
 const TRANSPARENCY_LINKS = [
   {

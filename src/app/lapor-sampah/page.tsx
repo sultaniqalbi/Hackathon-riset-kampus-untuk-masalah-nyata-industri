@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 import { LaporSampahClient } from "@/features/reports/LaporSampahClient";
 
 export const metadata: Metadata = {
@@ -54,11 +55,19 @@ export default async function LaporSampahPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:py-10">
-      <LaporSampahClient
-        defaultReporterName={dbUser?.name || session.user.name || ""}
-        initialUserNumber={dbUser?.userNumber ?? session.user.userNumber ?? null}
-      />
-    </div>
+    <DashboardShell
+      user={{
+        name: dbUser?.name || session.user.name || "Warga",
+        email: session.user.email || "",
+        role: session.user.role,
+      }}
+    >
+      <div className="mx-auto max-w-3xl">
+        <LaporSampahClient
+          defaultReporterName={dbUser?.name || session.user.name || ""}
+          initialUserNumber={dbUser?.userNumber ?? session.user.userNumber ?? null}
+        />
+      </div>
+    </DashboardShell>
   );
 }

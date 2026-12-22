@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import { ExternalLink, Map, AlertTriangle } from "lucide-react";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { LANDING_FAQ_FIVE } from "@/features/chatbot/faq-data";
 import {
@@ -60,6 +62,11 @@ const PIN_COORDS = [
 ];
 
 export default async function LandingPage() {
+  const session = await auth();
+  if (session?.user) {
+    redirect("/dashboard");
+  }
+
   const [tpsCount, kelurahanCount, sampleTps] = await Promise.all([
     prisma.tps.count(),
     prisma.kelurahan.count(),

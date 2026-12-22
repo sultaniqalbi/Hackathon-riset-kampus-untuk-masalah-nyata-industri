@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { auth } from "@/lib/auth";
+import { DashboardShell } from "@/components/layout/DashboardShell";
 import { FAQ_ITEMS } from "@/features/chatbot/faq-data";
 import { HoverFaqList } from "@/features/home/HoverFaqList";
 import { DataSourceTag } from "@/components/ui/DataSourceTag";
@@ -10,11 +12,14 @@ export const metadata: Metadata = {
     "Panduan lengkap penggunaan Dashboard, Peta Geospasial, Pelaporan Warga, QR Truk, dan AI Daur Ulang GeoSirkul.",
 };
 
-export default function FaqPage() {
+export const dynamic = "force-dynamic";
+
+export default async function FaqPage() {
+  const session = await auth();
   const categories = [...new Set(FAQ_ITEMS.map((i) => i.category))];
 
-  return (
-    <div className="mx-auto max-w-[1040px] space-y-10 px-4 py-10 sm:px-6 lg:py-14">
+  const content = (
+    <div className={session?.user ? "space-y-8" : "mx-auto max-w-[1040px] space-y-10 px-4 py-10 sm:px-6 lg:py-14"}>
       <header className="space-y-3 border-b border-[#D1DDD9] pb-6">
         <p className="text-xs font-semibold text-[#1D5C53]">Pusat Bantuan &amp; FAQ</p>
         <h1 className="section-title text-[#1B2A28]">
@@ -31,7 +36,7 @@ export default function FaqPage() {
         />
       </header>
 
-      <div className="space-y-10">
+      <div className="space-y-8">
         {categories.map((cat) => (
           <section key={cat} className="space-y-3">
             <h2 className="text-lg font-extrabold tracking-tight text-[#1B2A28]">{cat}</h2>
@@ -64,4 +69,20 @@ export default function FaqPage() {
       </div>
     </div>
   );
+
+  if (session?.user) {
+    return (
+      <DashboardShell
+        user={{
+          name: session.user.name || "Pengguna",
+          email: session.user.email || "",
+          role: session.user.role,
+        }}
+      >
+        {content}
+      </DashboardShell>
+    );
+  }
+
+  return content;
 }
