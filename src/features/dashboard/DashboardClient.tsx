@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
 import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
-import { AnimatedBar, RollingNumber } from "@/components/motion/Primitives";
+import { AnimatedBar, RollingNumber, StaggerGroup, StaggerItem } from "@/components/motion/Primitives";
 
 export interface DashboardTpsRow {
   id: string;
@@ -377,32 +377,33 @@ export function DashboardClient({
       </section>
 
       {/* Desktop 3-Col Quick Action Grid */}
-      <section aria-label="Aksi cepat sesuai peran" className="hidden gap-4 lg:grid lg:grid-cols-3">
+      <StaggerGroup className="hidden gap-4 lg:grid lg:grid-cols-3">
         {quickActions.map((item) => {
           const Icon = item.icon;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group flex flex-col justify-between rounded-2xl border border-[#D1DDD9] bg-white p-5 transition hover:border-[#1D5C53] hover:shadow-sm"
-            >
-              <div className="space-y-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F2EF] text-[#1D5C53] transition group-hover:bg-[#1D5C53] group-hover:text-white">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-base font-bold text-[#1B2A28]">{item.title}</h2>
-                  <p className="mt-1 text-sm leading-relaxed text-[#4B5E5B]">{item.desc}</p>
+            <StaggerItem key={item.href}>
+              <Link
+                href={item.href}
+                className="group flex h-full flex-col justify-between rounded-2xl border border-[#D1DDD9] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D5C53] hover:shadow-md"
+              >
+                <div className="space-y-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F2EF] text-[#1D5C53] transition group-hover:bg-[#1D5C53] group-hover:text-white">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold text-[#1B2A28]">{item.title}</h2>
+                    <p className="mt-1 text-sm leading-relaxed text-[#4B5E5B]">{item.desc}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#1D5C53]">
-                <span>Buka Modul</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </div>
-            </Link>
+                <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#1D5C53]">
+                  <span>Buka Modul</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </div>
+              </Link>
+            </StaggerItem>
           );
         })}
-      </section>
+      </StaggerGroup>
 
       {/* Mobile Operational Summary + Quick Contacts */}
       <div className="grid gap-3 lg:hidden">

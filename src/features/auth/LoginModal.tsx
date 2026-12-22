@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import { signIn } from "next-auth/react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -81,6 +82,7 @@ export function LoginModal({
 }: LoginModalProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const prefersReduced = useReducedMotion();
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const forgotEmailRef = useRef<HTMLInputElement | null>(null);

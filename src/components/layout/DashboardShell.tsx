@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Role } from "@prisma/client";
+import { SharedPill } from "@/components/motion/Primitives";
 import {
   LayoutDashboard,
   Map,
@@ -55,6 +57,7 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
   const [searchValue, setSearchValue] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -111,12 +114,13 @@ export function DashboardShell({
                 href={item.href}
                 className={
                   active
-                    ? "flex min-h-[44px] items-center gap-3 rounded-lg bg-white px-3.5 py-2.5 text-sm font-bold text-[#1D5C53] shadow-sm transition-colors"
-                    : "flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                    ? "relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-bold text-[#1D5C53] shadow-sm transition-colors"
+                    : "relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
                 }
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
+                {active && <SharedPill layoutId="dash-sidebar-pill" className="bg-white" />}
+                <Icon className="relative z-10 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}
@@ -177,30 +181,38 @@ export function DashboardShell({
               <ChevronDown className="h-4 w-4 text-[#4B5E5B]" aria-hidden="true" />
             </button>
 
-            {profileOpen && (
-              <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[#D1DDD9] bg-white p-2 shadow-lg">
-                <div className="border-b border-[#D1DDD9] px-3 py-2">
-                  <p className="truncate text-xs font-bold text-[#1B2A28]">{user.name}</p>
-                  <p className="truncate text-[11px] text-[#4B5E5B]">{user.email}</p>
-                </div>
-                <Link
-                  href="/peta"
-                  onClick={() => setProfileOpen(false)}
-                  className="mt-1 flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-xs font-semibold text-[#1B2A28] hover:bg-[#E6F2EF]"
+            <AnimatePresence>
+              {profileOpen && (
+                <motion.div
+                  initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.97 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute right-0 mt-2 w-56 origin-top-right rounded-xl border border-[#D1DDD9] bg-white p-2 shadow-lg"
                 >
-                  <Map className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-                  <span>Buka Peta Geospasial</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => signOut({ callbackUrl: "/" })}
-                  className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 text-xs font-bold text-[#B91C1C] hover:bg-[#FEF2F2]"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span>Keluar dari Akun</span>
-                </button>
-              </div>
-            )}
+                  <div className="border-b border-[#D1DDD9] px-3 py-2">
+                    <p className="truncate text-xs font-bold text-[#1B2A28]">{user.name}</p>
+                    <p className="truncate text-[11px] text-[#4B5E5B]">{user.email}</p>
+                  </div>
+                  <Link
+                    href="/peta"
+                    onClick={() => setProfileOpen(false)}
+                    className="mt-1 flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-xs font-semibold text-[#1B2A28] hover:bg-[#E6F2EF]"
+                  >
+                    <Map className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+                    <span>Buka Peta Geospasial</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => signOut({ callbackUrl: "/" })}
+                    className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 text-xs font-bold text-[#B91C1C] hover:bg-[#FEF2F2]"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Keluar dari Akun</span>
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </header>
 
@@ -226,9 +238,15 @@ export function DashboardShell({
         </header>
 
         {/* Page Content */}
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-24 lg:px-6 lg:py-7 lg:pb-10">
+        <motion.main
+          key={pathname}
+          initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-24 lg:px-6 lg:py-7 lg:pb-10"
+        >
           {children}
-        </main>
+        </motion.main>
 
         {/* Mobile Fixed Bottom Navigation Bar */}
         <nav
@@ -249,14 +267,9 @@ export function DashboardShell({
                     : "flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#4B5E5B]"
                 }
               >
-                <span
-                  className={
-                    active
-                      ? "flex h-7 w-12 items-center justify-center rounded-full bg-[#E6F2EF]"
-                      : "flex h-7 w-12 items-center justify-center"
-                  }
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                <span className="relative flex h-7 w-12 items-center justify-center">
+                  {active && <SharedPill layoutId="dash-mobile-pill" className="rounded-full bg-[#E6F2EF]" />}
+                  <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
                 </span>
                 <span>{item.shortLabel}</span>
               </Link>

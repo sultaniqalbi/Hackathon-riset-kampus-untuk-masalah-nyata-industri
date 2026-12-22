@@ -49,6 +49,7 @@ html {
   background-color: var(--bg-main);
   color: var(--text-primary);
   color-scheme: light;
+  scroll-behavior: smooth;
   /* Prevent sticky navbar from obscuring keyboard-focused controls (WCAG 2.2 AA) */
   scroll-padding-top: 88px;
 }
@@ -75,6 +76,40 @@ button:not(:disabled),
 a[href],
 summary {
   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled),
+  a[href],
+  summary,
+  [role="tab"] {
+    transition:
+      transform 140ms var(--ease-standard),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 180ms var(--ease-standard),
+      opacity 160ms ease;
+  }
+
+  button:not(:disabled):active,
+  a[href]:active,
+  summary:active,
+  [role="tab"]:active {
+    transform: scale(0.975);
+  }
+}
+
+/* Smooth horizontal touch-swipe strip on mobile */
+.swipe-strip {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.swipe-strip::-webkit-scrollbar {
+  display: none;
 }
 
 /* Focus visible kontras tinggi (WCAG 2.2 AA/AAA + Modern Web Guidance) */
