@@ -136,15 +136,15 @@ export function ChatbotWidget() {
           <motion.section
             key="chat-panel"
             aria-label="Asisten FAQ GeoSirkul"
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+            style={{ transformOrigin: "bottom right" }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.72, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={
               prefersReduced
                 ? { opacity: 0, transition: { duration: 0.1 } }
-                : { opacity: 0, scale: 0.95, y: 8, transition: { duration: 0.15, ease: "easeIn" } }
+                : { opacity: 0, scale: 0.76, y: 14, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }
             }
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: "bottom right" }}
             className="flex h-[540px] w-[356px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] shadow-2xl"
           >
             <header className="surface-dark flex items-center justify-between bg-[#1D5C53] px-4 py-3 text-[#FFFFFF]">

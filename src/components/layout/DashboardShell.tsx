@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -18,7 +19,6 @@ import {
   LogOut,
   Search,
   ChevronDown,
-  MapPin,
 } from "lucide-react";
 
 export interface DashboardShellUser {
@@ -94,9 +94,24 @@ export function DashboardShell({
       {/* Desktop Sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:bg-[#1D5C53] lg:text-white">
         <div className="border-b border-white/15 px-5 py-5">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-white">
-              <MapPin className="h-5 w-5" aria-hidden="true" />
+          <Link
+            href="/dashboard"
+            onClick={(e) => {
+              if (window.scrollY > 40) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+              }
+            }}
+            className="flex items-center gap-2.5"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+              <Image
+                src="/images/geosirkul-icon.png"
+                alt=""
+                width={32}
+                height={32}
+                className="h-7 w-7 object-contain"
+              />
             </span>
             <span className="text-lg font-extrabold tracking-tight text-white">GeoSirkul</span>
           </Link>
@@ -115,7 +130,7 @@ export function DashboardShell({
                 className={
                   active
                     ? "relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-bold text-[#1D5C53] shadow-sm transition-colors"
-                    : "relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                    : "relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-[#86EFAC]"
                 }
               >
                 {active && <SharedPill layoutId="dash-sidebar-pill" className="bg-white" />}

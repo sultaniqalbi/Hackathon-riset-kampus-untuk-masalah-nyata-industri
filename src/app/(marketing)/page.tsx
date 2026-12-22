@@ -1,11 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   Map,
   Truck,
   Sparkles,
   ChevronRight,
   ArrowUpRight,
-  ChevronDown,
   ClipboardCheck,
   Recycle,
   Route,
@@ -19,6 +19,7 @@ import {
 } from "@/components/motion/Primitives";
 import { LANDING_FAQ_FIVE } from "@/features/chatbot/faq-data";
 import { LiveAlertMapPreview } from "@/features/home/LiveAlertMapPreview";
+import { HoverFaqList } from "@/features/home/HoverFaqList";
 
 const PROCESS_STEPS = [
   {
@@ -56,13 +57,13 @@ export default function LandingPage() {
     <div className="bg-[#F9FBF9] text-[#1B2A28]">
       {/* 1. Full-bleed Photographic Hero */}
       <section className="surface-dark relative isolate overflow-hidden bg-[#113530]">
-        <img
+        <Image
           src="/images/hero-bandung-waste.jpg"
           alt="Aktivitas pengelolaan dan pemilahan sampah perkotaan di Bandung Raya"
-          width={1600}
-          height={900}
-          fetchPriority="high"
-          decoding="async"
+          fill
+          priority
+          sizes="100vw"
+          quality={78}
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />
         <div
@@ -151,13 +152,13 @@ export default function LandingPage() {
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6">
             <figure className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
-              <img
+              <Image
                 src="/images/about-tps3r-sorting.jpg"
                 alt="Pemilahan sampah organik dan material daur ulang di fasilitas TPS 3R Bandung"
                 width={1200}
                 height={900}
-                loading="lazy"
-                decoding="async"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                quality={78}
                 className="aspect-[4/3] w-full object-cover"
               />
               <figcaption className="flex items-center justify-between border-t border-[#D1DDD9] px-4 py-2.5 text-xs text-[#4B5E5B]">
@@ -406,23 +407,7 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <div className="mt-8 divide-y divide-[#D1DDD9] overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
-          {LANDING_FAQ_FIVE.map((item) => (
-            <details key={item.id} className="group">
-              <summary className="flex min-h-[56px] list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-semibold text-[#1B2A28] transition-colors hover:bg-[#F9FBF9]">
-                <span>{item.question}</span>
-                <ChevronDown
-                  className="size-5 shrink-0 text-[#1D5C53] transition-transform duration-200 group-open:rotate-180"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-              </summary>
-              <p className="border-t border-[#D1DDD9] bg-[#F9FBF9] px-5 py-4 text-sm leading-relaxed text-[#4B5E5B]">
-                {item.answer}
-              </p>
-            </details>
-          ))}
-        </div>
+        <HoverFaqList items={LANDING_FAQ_FIVE} />
       </section>
     </div>
   );

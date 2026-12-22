@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ShieldCheck } from "lucide-react";
@@ -37,9 +38,20 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 className="text-lg font-bold tracking-[-0.02em] text-white">
-              GeoSirkul
-            </h2>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+                <Image
+                  src="/images/geosirkul-icon.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="h-7 w-7 object-contain"
+                />
+              </span>
+              <h2 className="text-lg font-bold tracking-[-0.02em] text-white">
+                GeoSirkul
+              </h2>
+            </div>
             <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[#E6F2EF]">
               Sistem informasi geospasial pengelolaan sampah untuk warga, petugas TPS/TPA,
               dan pemerintah di wilayah Kota dan Kabupaten Bandung.

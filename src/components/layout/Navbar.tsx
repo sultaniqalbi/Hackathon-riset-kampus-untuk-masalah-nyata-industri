@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Menu, X, MapPin, LayoutDashboard } from "lucide-react";
+import { Menu, X, LayoutDashboard } from "lucide-react";
 import { useLoginModal } from "@/components/providers/LoginModalContext";
 import { SharedPill } from "@/components/motion/Primitives";
 
@@ -50,7 +51,7 @@ export function Navbar() {
 
   function handleBrandClick(e: React.MouseEvent<HTMLAnchorElement>) {
     setMobileOpen(false);
-    if (pathname === "/" && window.scrollY > 40) {
+    if (window.scrollY > 40) {
       e.preventDefault();
       window.scrollTo({
         top: 0,
@@ -69,8 +70,15 @@ export function Navbar() {
             onClick={handleBrandClick}
             className="flex shrink-0 items-center gap-2.5 text-base font-extrabold tracking-tight text-[#FFFFFF] transition-opacity hover:opacity-90"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
-              <MapPin className="h-5 w-5" aria-hidden="true" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+              <Image
+                src="/images/geosirkul-icon.png"
+                alt=""
+                width={32}
+                height={32}
+                priority
+                className="h-7 w-7 object-contain"
+              />
             </span>
             <span>GeoSirkul</span>
           </Link>
@@ -91,7 +99,7 @@ export function Navbar() {
                     className={
                       active
                         ? "relative rounded-lg px-3.5 py-2 text-sm font-bold text-[#FFFFFF]"
-                        : "relative rounded-lg px-3.5 py-2 text-sm font-medium text-[#E6F2EF] transition-colors duration-150 hover:bg-white/10 hover:text-[#FFFFFF]"
+                        : "relative rounded-lg px-3.5 py-2 text-sm font-medium text-[#E6F2EF] transition-colors duration-150 hover:bg-white/10 hover:text-[#86EFAC]"
                     }
                   >
                     {active && <SharedPill layoutId="nav-active-pill" className="bg-white/15" />}

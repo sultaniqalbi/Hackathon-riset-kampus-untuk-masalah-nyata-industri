@@ -59,6 +59,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-host-grotesk), system-ui, -apple-system, sans-serif;
   line-height: 1.55;
+  overscroll-behavior-y: contain;
   text-rendering: optimizeLegibility;
 }
 
@@ -290,7 +291,7 @@ dialog[open] {
     transform: translateY(0) scale(1);
 
     @starting-style {
-      transform: translateY(8px) scale(0.975);
+      transform: translateY(14px) scale(0.92);
     }
   }
 }

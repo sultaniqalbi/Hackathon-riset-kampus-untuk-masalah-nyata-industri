@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { signIn } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -11,7 +12,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  ImageIcon,
   KeyRound,
   Mail,
   RefreshCw,
@@ -576,22 +576,29 @@ export function LoginModal({
               />
             </svg>
 
-            {/* Dummy Logo Slot — siap diganti dengan <Image src="/logo-geosirkul.svg" ... /> */}
+            {/* Brand Logo GeoSirkul */}
             <div className="relative z-10 flex items-center gap-3.5 md:flex-col md:gap-4 md:text-center">
-              <div
-                aria-label="Slot logo GeoSirkul"
-                className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-white/35 bg-white/[0.06] text-[#E6F2EF]/80 md:h-36 md:w-36 md:rounded-2xl"
-              >
-                <ImageIcon className="h-5 w-5 md:h-8 md:w-8" strokeWidth={1.5} aria-hidden="true" />
-                <span className="mt-2 hidden text-xs font-medium tracking-wide text-[#E6F2EF]/85 md:block">
-                  Slot Logo
-                </span>
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-md md:h-28 md:w-56 md:rounded-2xl md:p-3">
+                <Image
+                  src="/images/geosirkul-icon.png"
+                  alt="Logo GeoSirkul"
+                  width={44}
+                  height={44}
+                  className="h-9 w-9 object-contain md:hidden"
+                />
+                <Image
+                  src="/images/geosirkul-logo.jpg"
+                  alt="Logo GeoSirkul"
+                  width={208}
+                  height={72}
+                  className="hidden h-auto w-full object-contain md:block"
+                />
               </div>
               <div className="md:space-y-0.5">
-                <div className="text-base font-bold tracking-tight text-white md:text-lg">
+                <div className="text-base font-bold tracking-tight text-white md:hidden">
                   GeoSirkul
                 </div>
-                <div className="text-xs text-[#E6F2EF]/80">geosirkul.web.id</div>
+                <div className="text-xs text-[#E6F2EF]/85">geosirkul.web.id</div>
               </div>
             </div>
           </aside>
