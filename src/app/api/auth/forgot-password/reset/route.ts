@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { hashPassword } from "@/lib/password";
+import { hashPassword, validateStrongPassword } from "@/lib/password";
 import { verifyOtpHash } from "@/lib/mailer";
 
 const MAX_ATTEMPTS = 5;
@@ -28,6 +28,11 @@ export async function POST(req: Request) {
 
     const email = parsed.data.email.toLowerCase();
     const { otp, newPassword } = parsed.data;
+
+    const pwError = validateStrongPassword(newPassword);
+    if (pwError) {
+      return NextResponse.json({ error: pwError }, { status: 400 });
+    }
 
     const record = await prisma.passwordResetOtp.findFirst({
       where: {
@@ -92,7 +97,12 @@ export async function POST(req: Request) {
 
       await tx.user.update({
         where: { id: user.id },
-        data: { passwordHash: newPasswordHash },
+        data: {
+          passwordHash: newPasswordHash,
+          failedLoginAttempts: 0,
+          lockoutLevel: 0,
+          lockedUntil: null,
+        },
       });
       return true;
     });

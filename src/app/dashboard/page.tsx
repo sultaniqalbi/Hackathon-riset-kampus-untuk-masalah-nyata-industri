@@ -46,7 +46,7 @@ export default async function DashboardPage({
   const [kelurahanCount, reportRows, activeTrucks] = await Promise.all([
     prisma.kelurahan.count(),
     prisma.illegalDumpReport.findMany({
-      select: { status: true, reporterId: true },
+      select: { status: true, reporterId: true, createdAt: true },
     }),
     prisma.truckTicket.count({
       where: { status: { in: [TicketStatus.BOOKED, TicketStatus.ON_THE_WAY, TicketStatus.AT_TPA] } },
@@ -54,14 +54,19 @@ export default async function DashboardPage({
   ]);
 
   let pendingReports = 0;
+  let overdueSlaReports = 0;
   let inProgressReports = 0;
   let doneReports = 0;
   let myReportsTotal = 0;
   let myReportsInProgress = 0;
   let myReportsDone = 0;
+  const slaCutoffMs = Date.now() - 48 * 60 * 60 * 1000;
 
   for (const r of reportRows) {
-    if (r.status === ReportStatus.BARU) pendingReports++;
+    if (r.status === ReportStatus.BARU) {
+      pendingReports++;
+      if (r.createdAt.getTime() < slaCutoffMs) overdueSlaReports++;
+    }
     else if (r.status === ReportStatus.DIPROSES) inProgressReports++;
     else if (r.status === ReportStatus.SELESAI) doneReports++;
 
@@ -83,6 +88,7 @@ export default async function DashboardPage({
         metrics={{
           totalReports: reportRows.length,
           pendingReports,
+          overdueSlaReports,
           inProgressReports,
           doneReports,
           activeTrucks,

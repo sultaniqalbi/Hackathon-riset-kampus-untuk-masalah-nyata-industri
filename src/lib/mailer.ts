@@ -85,3 +85,35 @@ export async function sendOtpEmail(toEmail: string, code: string): Promise<OtpDe
 
   return { delivered: true, mode: "email" };
 }
+
+export async function sendAdminReportAlertEmail(params: {
+  recipients: string[];
+  title: string;
+  locationName: string;
+  reporterName: string;
+}): Promise<void> {
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+  if (!host || !user || !pass || params.recipients.length === 0) return;
+
+  try {
+    const port = Number(process.env.SMTP_PORT || 587);
+    const from = process.env.SMTP_FROM?.trim() || `GeoSirkul <${user}>`;
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass },
+    });
+
+    await transporter.sendMail({
+      from,
+      to: params.recipients.join(", "),
+      subject: `[GeoSirkul] Laporan Sampah Baru: ${params.title}`,
+      text: `Laporan baru dari ${params.reporterName} di ${params.locationName}. Wajib ditindaklanjuti dalam 2x24 jam di https://geosirkul.web.id/laporan`,
+    });
+  } catch (err) {
+    console.warn("[mailer] admin report alert skipped:", err);
+  }
+}

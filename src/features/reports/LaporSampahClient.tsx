@@ -13,20 +13,51 @@ const AREA_PRESETS = [
   { label: "Pinggir Jalan / Lahan Kosong", lat: -6.9175, lng: 107.6191 },
 ];
 
-export function LaporSampahClient() {
+interface MyReportRow {
+  id: string;
+  title: string;
+  locationName: string;
+  status: "BARU" | "DIPROSES" | "SELESAI";
+  createdAt: string;
+  handledBy?: { name: string } | null;
+}
+
+export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporterName?: string }) {
   const [title, setTitle] = useState("");
   const [riverOrArea, setRiverOrArea] = useState(AREA_PRESETS[0].label);
   const [locationName, setLocationName] = useState("");
   const [lat, setLat] = useState(String(AREA_PRESETS[0].lat));
   const [lng, setLng] = useState(String(AREA_PRESETS[0].lng));
   const [description, setDescription] = useState("");
-  const [reporterName, setReporterName] = useState("");
+  const [reporterName, setReporterName] = useState(defaultReporterName);
   const [reporterPhone, setReporterPhone] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [myReports, setMyReports] = useState<MyReportRow[]>([]);
+  const [todayCount, setTodayCount] = useState(0);
+  const [dailyLimit, setDailyLimit] = useState(5);
+  const [hasPendingPreviousDay, setHasPendingPreviousDay] = useState(false);
+
+  async function loadMyReports() {
+    try {
+      const res = await fetch("/api/illegal-dumps?mine=1", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      setMyReports(data.reports || []);
+      setTodayCount(Number(data.todayCount ?? 0));
+      setDailyLimit(Number(data.dailyLimit ?? 5));
+      setHasPendingPreviousDay(Boolean(data.hasPendingPreviousDay));
+    } catch {
+      // ignore
+    }
+  }
+
+  useEffect(() => {
+    void loadMyReports();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -97,9 +128,10 @@ export function LaporSampahClient() {
       setTitle("");
       setLocationName("");
       setDescription("");
-      setReporterName("");
+      setReporterName(defaultReporterName);
       setReporterPhone("");
       handlePhotoSelect(null);
+      await loadMyReports();
     } catch (err) {
       setResult({ ok: false, text: err instanceof Error ? err.message : "Terjadi kesalahan." });
     } finally {
@@ -117,10 +149,20 @@ export function LaporSampahClient() {
             Formulir Pelaporan Titik Sampah
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#4B5E5B]">
-            Laporkan tumpukan sampah liar atau sampah di aliran sungai Bandung Raya tanpa perlu
-            login. Laporan otomatis diteruskan ke petugas TPS dan pemerintah.
+            Laporkan tumpukan sampah liar atau sampah di aliran sungai Bandung Raya. Maksimal{" "}
+            <strong className="text-[#1B2A28]">{dailyLimit} laporan/hari</strong> dan wajib ditangani petugas dalam 2×24 jam.
           </p>
-          <p className="mt-3 text-xs font-medium text-[#B91C1C]">* Wajib diisi</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-md bg-[#E6F2EF] px-2.5 py-1 font-bold text-[#1D5C53] tabular-nums">
+              Kuota Hari Ini: {todayCount} / {dailyLimit}
+            </span>
+            <span className="font-medium text-[#B91C1C]">* Wajib diisi</span>
+          </div>
+          {hasPendingPreviousDay && (
+            <p className="mt-3 rounded-lg border border-[#B91C1C] bg-[#FEF2F2] p-3 text-xs font-semibold text-[#B91C1C]">
+              Laporan Anda dari hari sebelumnya masih berstatus BARU (belum ditanggapi petugas). Anda dapat mengirim laporan baru setelah petugas memprosesnya.
+            </p>
+          )}
         </div>
       </div>
 
@@ -364,11 +406,48 @@ export function LaporSampahClient() {
 
       <MorphButton
         type="submit"
+        disabled={hasPendingPreviousDay || todayCount >= dailyLimit}
         state={submitting ? "loading" : "idle"}
         idleLabel="Kirim Laporan Sekarang"
         loadingLabel="Mengirim Laporan..."
         className="w-full"
       />
+
+      {/* Riwayat & Status Tindak Lanjut Laporan User */}
+      <section className="space-y-3 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-[#1B2A28]">Riwayat &amp; Status Laporan Saya</h2>
+          <span className="text-xs text-[#4B5E5B] tabular-nums">{myReports.length} laporan</span>
+        </div>
+        {myReports.length === 0 ? (
+          <p className="text-sm text-[#4B5E5B]">Belum ada laporan yang Anda kirim.</p>
+        ) : (
+          <div className="divide-y divide-[#D1DDD9]">
+            {myReports.map((item) => (
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-[#1B2A28]">{item.title}</p>
+                  <p className="truncate text-xs text-[#4B5E5B]">
+                    {item.locationName} · {new Date(item.createdAt).toLocaleDateString("id-ID")}
+                    {item.handledBy?.name ? ` · Ditangani: ${item.handledBy.name}` : ""}
+                  </p>
+                </div>
+                <span
+                  className={
+                    item.status === "SELESAI"
+                      ? "rounded-full bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]"
+                      : item.status === "DIPROSES"
+                        ? "rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#B45309]"
+                        : "rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-bold text-[#B91C1C]"
+                  }
+                >
+                  {item.status === "BARU" ? "Menunggu (SLA 48j)" : item.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </form>
   );
 }

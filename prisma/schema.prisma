@@ -53,9 +53,12 @@ model User {
   passwordHash  String?
   role          Role     @default(WARGA)
   googleId      String?  @unique
-  assignedTpsId String?
-  assignedTps   Tps?     @relation("AssignedAdmin", fields: [assignedTpsId], references: [id])
-  createdAt     DateTime @default(now())
+  assignedTpsId       String?
+  assignedTps         Tps?      @relation("AssignedAdmin", fields: [assignedTpsId], references: [id])
+  failedLoginAttempts Int       @default(0)
+  lockoutLevel        Int       @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime  @default(now())
   updatedAt     DateTime @updatedAt
 
   deposits         WasteDeposit[]

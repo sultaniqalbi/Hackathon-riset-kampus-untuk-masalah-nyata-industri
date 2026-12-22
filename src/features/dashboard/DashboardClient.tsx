@@ -41,6 +41,7 @@ export interface DashboardTpsRow {
 export interface DashboardMetrics {
   totalReports: number;
   pendingReports: number;
+  overdueSlaReports: number;
   inProgressReports: number;
   doneReports: number;
   activeTrucks: number;
@@ -199,6 +200,27 @@ export function DashboardClient({
 
   return (
     <div className="space-y-5 lg:space-y-6">
+      {/* Peringatan SLA > 2x24 Jam untuk Admin & Pemerintah */}
+      {!isWarga && metrics.overdueSlaReports > 0 && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B91C1C] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="font-bold">
+              Peringatan SLA (2×24 Jam): {metrics.overdueSlaReports} laporan warga melewati batas 48 jam dan belum ditanggapi!
+            </span>
+          </div>
+          <Link
+            href="/laporan"
+            className="inline-flex min-h-[38px] items-center rounded-lg bg-[#B91C1C] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#991B1B]"
+          >
+            Tindak Lanjuti Sekarang
+          </Link>
+        </div>
+      )}
+
       {/* Real-Time Notification Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D97706]/30 bg-[#FEF3C7]/60 px-4 py-3 text-sm text-[#1B2A28]">
         <div className="flex items-center gap-2.5">

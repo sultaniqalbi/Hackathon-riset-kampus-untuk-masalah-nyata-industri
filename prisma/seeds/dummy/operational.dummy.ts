@@ -5,32 +5,34 @@ import { DataSource, ReportStatus, Role, TicketStatus } from "@prisma/client";
  * Semua data operasional demo, akun uji coba, laporan warga, tiket truk,
  * dan produk marketplace berasal dari file ini.
  */
+const SEED_PW = process.env.SEED_DEMO_PASSWORD || "GeoSirkul#2026!Bd9";
+
 export const DEMO_USERS = [
   {
-    email: "superadmin@bandungbersih.id",
+    email: "ops.ctrl-741@geosirkul.web.id",
     name: "Raka Pratama (Super Admin)",
-    password: "Password123!",
+    password: SEED_PW,
     role: Role.SUPER_ADMIN,
     tpsCode: null,
   },
   {
-    email: "admintps@bandungbersih.id",
+    email: "tps.orari-309@geosirkul.web.id",
     name: "Dedi Kurniawan (Admin TPS ORARI)",
-    password: "Password123!",
+    password: SEED_PW,
     role: Role.ADMIN_TPS,
     tpsCode: "TU001",
   },
   {
-    email: "pemantau@dlh.bandung.go.id",
+    email: "dlh.mon-582@geosirkul.web.id",
     name: "Siti Rahmawati (Pemantau DLH/KLHK)",
-    password: "Password123!",
+    password: SEED_PW,
     role: Role.PEMANTAU,
     tpsCode: null,
   },
   {
     email: "warga@bandungbersih.id",
     name: "Budi Santoso (Warga Sukasari)",
-    password: "Password123!",
+    password: SEED_PW,
     role: Role.WARGA,
     tpsCode: null,
   },

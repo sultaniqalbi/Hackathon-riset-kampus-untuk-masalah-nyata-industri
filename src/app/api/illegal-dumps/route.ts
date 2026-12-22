@@ -5,8 +5,19 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
 import { uploadReportPhoto } from "@/lib/storage";
+import { sendAdminReportAlertEmail } from "@/lib/mailer";
 
 export const dynamic = "force-dynamic";
+
+const DAILY_REPORT_LIMIT = 5;
+
+function getJakartaStartOfToday(): Date {
+  const now = new Date();
+  const jakartaMs = now.getTime() + 7 * 60 * 60 * 1000;
+  const jakartaDate = new Date(jakartaMs);
+  jakartaDate.setUTCHours(0, 0, 0, 0);
+  return new Date(jakartaDate.getTime() - 7 * 60 * 60 * 1000);
+}
 
 const createReportSchema = z.object({
   title: z.string().trim().min(4, "Judul minimal 4 karakter.").max(120),
@@ -27,7 +38,43 @@ const patchStatusSchema = z.object({
   status: z.nativeEnum(ReportStatus),
 });
 
-export async function GET() {
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const mineOnly = searchParams.get("mine") === "1";
+
+  if (mineOnly) {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+    }
+    const startOfToday = getJakartaStartOfToday();
+    const myReports = await prisma.illegalDumpReport.findMany({
+      where: { reporterId: session.user.id },
+      take: 30,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        locationName: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        handledBy: { select: { name: true } },
+      },
+    });
+    const todayCount = myReports.filter((r) => r.createdAt >= startOfToday).length;
+    const hasPendingPreviousDay = myReports.some(
+      (r) => r.status === ReportStatus.BARU && r.createdAt < startOfToday
+    );
+
+    return NextResponse.json({
+      reports: myReports,
+      todayCount,
+      dailyLimit: DAILY_REPORT_LIMIT,
+      hasPendingPreviousDay,
+    });
+  }
+
   const reports = await prisma.illegalDumpReport.findMany({
     take: 100,
     orderBy: { createdAt: "desc" },
@@ -39,9 +86,51 @@ export async function GET() {
   return NextResponse.json({ reports });
 }
 
-// Form Pelaporan Warga dapat diakses PUBLIK tanpa login
+// Semua input laporan wajib akun login & tunduk pada kuota harian + blokir laporan sebelumnya yang belum ditanggapi
 export async function POST(req: Request) {
   const session = await auth();
+  if (!session?.user) {
+    return NextResponse.json(
+      { error: "Wajib masuk ke akun terlebih dahulu untuk mengirim laporan." },
+      { status: 401 }
+    );
+  }
+
+  const startOfToday = getJakartaStartOfToday();
+  const [todayCount, pendingPrevious] = await Promise.all([
+    prisma.illegalDumpReport.count({
+      where: {
+        reporterId: session.user.id,
+        createdAt: { gte: startOfToday },
+      },
+    }),
+    prisma.illegalDumpReport.findFirst({
+      where: {
+        reporterId: session.user.id,
+        status: ReportStatus.BARU,
+        createdAt: { lt: startOfToday },
+      },
+      select: { id: true, title: true },
+    }),
+  ]);
+
+  if (pendingPrevious) {
+    return NextResponse.json(
+      {
+        error: `Laporan Anda sebelumnya ("${pendingPrevious.title}") belum ditanggapi petugas. Tunggu tindak lanjut sebelum mengirim laporan baru.`,
+      },
+      { status: 403 }
+    );
+  }
+
+  if (todayCount >= DAILY_REPORT_LIMIT) {
+    return NextResponse.json(
+      {
+        error: `Batas maksimal ${DAILY_REPORT_LIMIT} laporan per hari telah tercapai. Coba lagi besok.`,
+      },
+      { status: 429 }
+    );
+  }
 
   let formData: FormData;
   try {
@@ -57,7 +146,7 @@ export async function POST(req: Request) {
     riverOrArea: formData.get("riverOrArea") || "Bandung Raya",
     lat: formData.get("lat"),
     lng: formData.get("lng"),
-    reporterName: formData.get("reporterName") || session?.user?.name || "",
+    reporterName: formData.get("reporterName") || session.user.name || "",
     reporterPhone: formData.get("reporterPhone") || "",
   });
 
@@ -85,10 +174,27 @@ export async function POST(req: Request) {
     data: {
       ...parsed.data,
       photoUrl: uploaded.url ?? null,
-      reporterId: session?.user?.id ?? null,
+      reporterId: session.user.id,
+      status: ReportStatus.BARU,
       dataSource: DataSource.REAL_OPEN_DATA,
     },
   });
+
+  // Notifikasi email ke Admin/Pemantau (non-blocking)
+  prisma.user
+    .findMany({
+      where: { role: { in: [Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN] } },
+      select: { email: true },
+    })
+    .then((admins) =>
+      sendAdminReportAlertEmail({
+        recipients: admins.map((a) => a.email),
+        title: report.title,
+        locationName: report.locationName,
+        reporterName: parsed.data.reporterName,
+      })
+    )
+    .catch(() => {});
 
   return NextResponse.json({ report }, { status: 201 });
 }

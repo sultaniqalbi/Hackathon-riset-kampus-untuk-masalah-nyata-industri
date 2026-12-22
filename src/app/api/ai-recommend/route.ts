@@ -11,13 +11,21 @@ const inputSchema = z.object({
 });
 
 export async function POST(req: Request) {
+  const session = await auth();
+  if (!session?.user) {
+    return NextResponse.json(
+      { error: "Masuk ke akun Anda terlebih dahulu untuk menggunakan fitur AI Daur Ulang." },
+      { status: 401 }
+    );
+  }
+
   const body = await req.json().catch(() => null);
   const parsed = inputSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Pilih minimal 1 jenis sampah dan berat > 0 kg." }, { status: 400 });
   }
 
-  const [session, rules] = await Promise.all([auth(), prisma.recyclingRule.findMany()]);
+  const rules = await prisma.recyclingRule.findMany();
   const isSuperAdmin = session?.user?.role === Role.SUPER_ADMIN;
   const { recommendations, modelMeta } = runRecyclingInference(
     parsed.data.wasteTypes,

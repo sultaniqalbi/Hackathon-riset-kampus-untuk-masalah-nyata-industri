@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { Role } from "@prisma/client";
@@ -6,6 +6,15 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
 import { verifyRecaptchaToken } from "@/lib/recaptcha";
+
+const MAX_FAILED_ATTEMPTS = 5;
+
+class CustomAuthError extends CredentialsSignin {
+  constructor(code: string) {
+    super();
+    this.code = code;
+  }
+}
 
 const loginSchema = z.object({
   email: z.string().email().max(254),
@@ -27,16 +36,60 @@ const providers = [
     },
     async authorize(raw) {
       const parsed = loginSchema.safeParse(raw);
-      if (!parsed.success) return null;
+      if (!parsed.success) {
+        throw new CustomAuthError("invalid_format");
+      }
 
       const captcha = await verifyRecaptchaToken(parsed.data.recaptchaToken);
-      if (!captcha.ok) return null;
+      if (!captcha.ok) {
+        throw new CustomAuthError("captcha_failed");
+      }
 
+      const normalizedEmail = parsed.data.email.toLowerCase().trim();
       const user = await prisma.user.findUnique({
-        where: { email: parsed.data.email.toLowerCase().trim() },
+        where: { email: normalizedEmail },
       });
-      if (!user || !user.passwordHash) return null;
-      if (!(await verifyPassword(parsed.data.password, user.passwordHash))) return null;
+      if (!user || !user.passwordHash) {
+        throw new CustomAuthError("bad_credentials");
+      }
+
+      const now = new Date();
+      if (user.lockedUntil && user.lockedUntil > now) {
+        const minsLeft = Math.max(1, Math.ceil((user.lockedUntil.getTime() - now.getTime()) / 60_000));
+        throw new CustomAuthError(`locked:${minsLeft}`);
+      }
+
+      const valid = await verifyPassword(parsed.data.password, user.passwordHash);
+      if (!valid) {
+        const nextAttempts = user.failedLoginAttempts + 1;
+        if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
+          const nextLevel = user.lockoutLevel + 1;
+          const lockMinutes = nextLevel * 5;
+          await prisma.user.update({
+            where: { id: user.id },
+            data: {
+              failedLoginAttempts: 0,
+              lockoutLevel: nextLevel,
+              lockedUntil: new Date(Date.now() + lockMinutes * 60_000),
+            },
+          });
+          throw new CustomAuthError(`locked:${lockMinutes}`);
+        }
+
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { failedLoginAttempts: nextAttempts },
+        });
+        const remaining = MAX_FAILED_ATTEMPTS - nextAttempts;
+        throw new CustomAuthError(`bad_creds:${remaining}`);
+      }
+
+      if (user.failedLoginAttempts > 0 || user.lockoutLevel > 0 || user.lockedUntil) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { failedLoginAttempts: 0, lockoutLevel: 0, lockedUntil: null },
+        });
+      }
 
       return {
         id: user.id,
@@ -59,7 +112,7 @@ const providers = [
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
   pages: { signIn: "/?login=1" },
   trustHost: true,
   callbacks: {

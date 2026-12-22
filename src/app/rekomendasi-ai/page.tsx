@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { AiRecommenderClient } from "@/features/ai/AiRecommenderClient";
 
 export const metadata: Metadata = {
@@ -7,7 +9,12 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function AiRecommenderPage() {
+export default async function AiRecommenderPage() {
+  const session = await auth();
+  if (!session?.user) {
+    redirect("/?login=1&next=/rekomendasi-ai");
+  }
+
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
       <div>

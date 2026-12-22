@@ -109,8 +109,10 @@ async function main() {
   });
 
   console.log("4/4 Seeding DATA SIMULASI: Setoran 14 hari, Laporan Liar, Tiket Truk, Marketplace...");
-  const adminId = userByEmail.get("admintps@bandungbersih.id")!;
-  const wargaId = userByEmail.get("warga@bandungbersih.id")!;
+  const adminId =
+    userByEmail.get("tps.orari-309@geosirkul.web.id") ??
+    userByEmail.values().next().value!;
+  const wargaId = userByEmail.get("warga@bandungbersih.id") ?? adminId;
 
   const existingDeposits = await prisma.wasteDeposit.count();
   if (existingDeposits === 0) {
