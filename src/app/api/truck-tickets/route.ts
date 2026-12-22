@@ -31,6 +31,9 @@ const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
 };
 
 export async function GET(req: Request) {
+  const { error } = await requireApiRole([Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN]);
+  if (error) return error;
+
   const { searchParams } = new URL(req.url);
   const slotDate = searchParams.get("date") || getJakartaDateIso();
 
@@ -70,15 +73,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Data booking truk tidak valid." }, { status: 400 });
   }
 
-  if (
-    session!.user.role === Role.ADMIN_TPS &&
-    session!.user.assignedTpsId &&
-    parsed.data.tpsId !== session!.user.assignedTpsId
-  ) {
-    return NextResponse.json(
-      { error: "Admin TPS hanya dapat memesan slot truk untuk TPS miliknya." },
-      { status: 403 }
-    );
+  if (session!.user.role === Role.ADMIN_TPS) {
+    if (!session!.user.assignedTpsId) {
+      return NextResponse.json(
+        { error: "Akun Admin TPS belum ditautkan ke TPS mana pun." },
+        { status: 403 }
+      );
+    }
+    if (parsed.data.tpsId !== session!.user.assignedTpsId) {
+      return NextResponse.json(
+        { error: "Admin TPS hanya dapat memesan slot truk untuk TPS miliknya." },
+        { status: 403 }
+      );
+    }
   }
 
   const tps = await prisma.tps.findUnique({ where: { id: parsed.data.tpsId } });
@@ -157,8 +164,7 @@ export async function PATCH(req: Request) {
 
   if (
     session!.user.role === Role.ADMIN_TPS &&
-    session!.user.assignedTpsId &&
-    existing.tpsId !== session!.user.assignedTpsId
+    (!session!.user.assignedTpsId || existing.tpsId !== session!.user.assignedTpsId)
   ) {
     return NextResponse.json(
       { error: "Admin TPS hanya dapat memperbarui tiket milik TPS-nya." },

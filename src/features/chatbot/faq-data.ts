@@ -14,7 +14,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     featuredOnLanding: true,
     question: "Apa fungsi utama GeoSirkul?",
     answer:
-      "GeoSirkul memantau kapasitas seluruh TPS di Kota dan Kabupaten Bandung secara real-time, memetakan relasi kelurahan ke TPS terdekat, mengatur tiket antrean truk menuju TPA Sarimukti, menerima laporan sampah liar warga tanpa login, dan memberi rekomendasi daur ulang lokal.",
+      "GeoSirkul memantau kapasitas TPS di Kota dan Kabupaten Bandung secara real-time, memetakan kelurahan ke TPS terdekat, mengatur antrean truk ke TPA Sarimukti, menampung laporan sampah berfoto dari pengguna terdaftar, serta memberi rekomendasi daur ulang lokal.",
     keywords: "fungsi geosirkul dashboard tujuan bandung",
   },
   {
@@ -23,7 +23,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     featuredOnLanding: true,
     question: "Apa perbedaan hak akses Warga, Admin TPS, dan Pemerintah (DLH/KLHK)?",
     answer:
-      "Warga dapat melihat peta/status TPS, mengirim laporan titik sampah liar berfoto, serta memakai AI Daur Ulang. Admin TPS memverifikasi laporan masuk di wilayahnya, mencatat setoran harian/CSV, dan memesan slot truk TPA. Pemerintah (Pemantau DLH/KLHK) memantau statistik agregat, SLA penanganan, peringkat kinerja, dan ekspor PDF/CSV.",
+      "Warga dapat memantau peta/TPS, mengirim laporan sampah berfoto (maksimal 5/hari), dan memakai AI Daur Ulang. Admin TPS memverifikasi laporan masuk, mencatat setoran harian/CSV, dan memesan slot truk TPA. Pemerintah (DLH/KLHK) memantau statistik, SLA penanganan 2×24 jam, peringkat TPS, dan ekspor PDF/CSV.",
     keywords: "role akses warga admin tps pemerintah dlh klhk super admin",
   },
   {
@@ -32,7 +32,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     featuredOnLanding: true,
     question: "Bagaimana cara membaca status warna wilayah dan persen kapasitas TPS?",
     answer:
-      "Setiap poligon kelurahan terhubung ke TPS terdekat yang menaunginya. Saat pertama dibuka, poligon belum berwarna. Klik titik TPS tertentu atau aktifkan tombol Lihat Semua Data untuk menyalakan warna status: Hijau (Aman <70%), Kuning (Waspada 70–89%), dan Merah (Kritis >=90%) lengkap dengan persentase kapasitas.",
+      "Klik satu titik TPS atau aktifkan tombol Lihat Semua Data untuk mewarnai poligon kelurahan: Hijau berarti Aman (<70%), Kuning berarti Waspada (70–89%), dan Merah berarti Kritis (≥90%), lengkap dengan persentase kapasitas terkini.",
     keywords: "warna merah kuning hijau persen kapasitas lihat semua data poligon",
   },
   {
@@ -41,7 +41,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     featuredOnLanding: true,
     question: "Bagaimana cara kerja peta peringatan sampah liar dan sungai?",
     answer:
-      "Titik sungai atau lokasi rawan yang dilaporkan warga muncul dengan ikon peringatan di peta. Klik ikon tersebut untuk membuka pop-up infografis berisi foto bukti, deskripsi masalah, waktu pelaporan, dan status verifikasi petugas.",
+      "Laporan warga yang masuk muncul sebagai ikon peringatan di peta. Klik ikon tersebut untuk melihat foto bukti, keterangan lokasi, waktu lapor, serta status penanganannya (Menunggu, Diproses, atau Selesai).",
     keywords: "sampah liar sungai ikon peringatan pop up foto status",
   },
   {
@@ -50,7 +50,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     featuredOnLanding: true,
     question: "Bagaimana cara kerja tiket antrean truk ke TPA Sarimukti dan rute landai?",
     answer:
-      "Kapasitas bongkar TPA Sarimukti dibagi dalam slot waktu 30 menit. Admin TPS memesan slot sebelum armada berangkat. Sistem memprioritaskan rute jalan paling landai berdasarkan kontur elevasi dan tombol Google Maps mengirim koordinat asal serta tujuan akurat sesuai rute di layar.",
+      "Jadwal bongkar TPA Sarimukti dibagi per slot 30 menit agar truk tidak menumpuk. Petugas memilih slot sebelum berangkat, lalu sistem menyiapkan rute paling landai yang bisa langsung dibuka di Google Maps.",
     keywords: "truk tpa sarimukti slot booking rute landai google maps",
   },
   {
@@ -58,23 +58,23 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Pelaporan",
     question: "Apakah warga perlu login untuk mengirim laporan titik sampah liar?",
     answer:
-      "Tidak. Warga bisa langsung membuka menu Pelaporan dari navbar, mengunggah atau mengambil foto dari kamera HP, mengisi lokasi (GPS otomatis atau alamat), nama lengkap, dan nomor WhatsApp aktif agar petugas bisa menindaklanjuti.",
-    keywords: "lapor pelaporan warga tanpa login foto kamera whatsapp gps",
+      "Tidak perlu login. Anda dapat langsung membuka menu Pelaporan, mengunggah foto bukti dari kamera/galeri, serta mengisi lokasi dan nomor WhatsApp aktif. Demi mencegah spam, pengiriman dibatasi maksimal 5 laporan per hari dan laporan ditindaklanjuti petugas maksimal 2×24 jam.",
+    keywords: "lapor pelaporan warga tanpa login foto kamera whatsapp gps batas kuota",
   },
   {
     id: "faq-7",
     category: "AI Daur Ulang",
     question: "Bagaimana cara kerja AI Daur Ulang tanpa API eksternal?",
     answer:
-      "Anda dapat mengunggah foto/mengambil gambar sampah atau memilih jenis sampah secara langsung. Sistem menganalisis karakteristik warna/kategori secara lokal di browser dan basis pengetahuan internal untuk menghasilkan rekomendasi produk olahan bernilai ekonomi.",
-    keywords: "ai daur ulang foto gambar kamera lokal tanpa api rekomendasi",
+      "Menu AI Daur Ulang dapat langsung dipakai tanpa login. Unggah foto sampah atau pilih kategorinya, lalu sistem memproses gambar secara lokal di perangkat Anda dan mencocokkannya dengan basis pengetahuan internal untuk merekomendasikan produk olahan bernilai ekonomi.",
+    keywords: "ai daur ulang foto gambar kamera lokal tanpa api rekomendasi tanpa login",
   },
   {
     id: "faq-8",
     category: "Pelaporan",
     question: "Format CSV seperti apa yang didukung pada halaman Input Data Admin TPS?",
     answer:
-      "Gunakan kolom header: tpsCode,date,volumeKg,wasteType,notes (contoh: TU001,2026-12-20,450,Organik,Setoran pagi). Sistem memvalidasi setiap baris sebelum menyimpan batch ke database.",
+      "Gunakan header: tpsCode,date,volumeKg,wasteType,notes (contoh: TU001,2026-12-20,450,Organik,Setoran pagi). Setiap baris divalidasi otomatis sebelum disimpan ke database.",
     keywords: "csv input data setoran bulk import format admin tps",
   },
   {
@@ -82,16 +82,16 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Pelaporan",
     question: "Apakah laporan kinerja TPS bisa diunduh dalam format PDF dan CSV?",
     answer:
-      "Ya. Pemerintah (Pemantau DLH/KLHK), Admin TPS, dan Super Admin dapat membuka menu Laporan/Rekap untuk melihat peringkat kinerja seluruh TPS serta mengunduhnya sebagai CSV atau PDF.",
+      "Ya. Pemerintah (DLH/KLHK), Admin TPS, dan Super Admin dapat mengunduh peringkat serta rekap kinerja seluruh TPS dalam format PDF maupun CSV dari menu Laporan.",
     keywords: "ekspor pdf csv laporan peringkat kinerja dlh",
   },
   {
     id: "faq-10",
     category: "Umum",
-    question: "Bagaimana cara kerja verifikasi lupa kata sandi OTP dan keamanan login?",
+    question: "Bagaimana aturan keamanan akun, lupa kata sandi OTP, dan daftar akun?",
     answer:
-      "Login dilindungi verifikasi Google reCAPTCHA v2 manual. Untuk lupa kata sandi, masukkan email terdaftar, validasi kode OTP 6 digit pada tahap kedua, lalu masukkan kata sandi baru dua kali untuk konfirmasi.",
-    keywords: "login lupa sandi otp email recaptcha captcha keamanan",
+      "Semua akses masuk dan daftar akun dilindungi Google reCAPTCHA v2. Sandi baru minimal 8 karakter (kombinasi huruf, angka, dan simbol). Salah sandi 5 kali membekukan akun bertahap (5, 10, 15 menit, dst.), dan sesi keluar otomatis jika tidak aktif atau offline lebih dari 5 menit. Untuk lupa sandi, masukkan email, verifikasi OTP 6 digit dari inbox, lalu buat sandi baru.",
+    keywords: "login lupa sandi otp email recaptcha captcha keamanan daftar register beku logout",
   },
 ];
 

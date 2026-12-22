@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getKelurahanStatus, haversineKm } from "@/lib/geo/bandung-math";
+import kabBandungTpsDesa from "@/lib/data/kab-bandung-tps-desa.json";
 
 export const dynamic = "force-dynamic";
+
+const desaTpsByKode = new Map(
+  kabBandungTpsDesa.items.map((item) => [item.kode, item])
+);
 
 export async function GET() {
   const [kelurahanList, tpsList] = await Promise.all([
@@ -41,13 +46,17 @@ export async function GET() {
       .sort((a, b) => (a.canFit === b.canFit ? a.distanceKm - b.distanceKm : a.canFit ? -1 : 1));
 
     const recommendedTps = rankedTps[0] ?? null;
+    const officialDesaTps = desaTpsByKode.get(kel.kode) ?? null;
 
     return {
       ...kel,
       status,
+      officialTpsAvailability: officialDesaTps
+        ? { status: officialDesaTps.status, year: officialDesaTps.tahun }
+        : null,
       recommendedTps,
       recommendationText: recommendedTps
-        ? `${kel.name} ${Math.round(kel.dailyVolumeKg).toLocaleString("id-ID")} kg, kirim ke ${recommendedTps.name} (${recommendedTps.distanceKm} km, sisa ${recommendedTps.remainingKg.toLocaleString("id-ID")} kg)`
+        ? `${kel.name} dinaungi ${recommendedTps.name} (${recommendedTps.distanceKm} km, sisa ${recommendedTps.remainingKg.toLocaleString("id-ID")} kg)`
         : "Belum ada TPS tersedia.",
     };
   });

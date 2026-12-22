@@ -1,0 +1,896 @@
+{
+  "code": 200,
+  "message": "Success",
+  "data": [
+    {
+      "id": 1,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "SISA MAKANAN",
+      "produksi_sampah": 712.16,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 2,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAYU, RANTING, DAUN",
+      "produksi_sampah": 63.68,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 3,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KERTAS",
+      "produksi_sampah": 209.92,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 4,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "PLASTIK",
+      "produksi_sampah": 298.72,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 5,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LOGAM",
+      "produksi_sampah": 14.4,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 6,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAIN",
+      "produksi_sampah": 76,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 7,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KARET DAN KULIT",
+      "produksi_sampah": 38,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 8,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LIMBAH B3",
+      "produksi_sampah": 121.28,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 9,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LAINNYA",
+      "produksi_sampah": 65.76,
+      "satuan": "TON/HARI",
+      "tahun": 2018
+    },
+    {
+      "id": 10,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "SISA MAKANAN",
+      "produksi_sampah": 780.08,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 11,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAYU, RANTING, DAUN",
+      "produksi_sampah": 69.75,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 12,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KERTAS",
+      "produksi_sampah": 229.94,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 13,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "PLASTIK",
+      "produksi_sampah": 327.21,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 14,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LOGAM",
+      "produksi_sampah": 15.95,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 15,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAIN",
+      "produksi_sampah": 83.25,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 16,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KARET DAN KULIT",
+      "produksi_sampah": 41.71,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 17,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LIMBAH B3",
+      "produksi_sampah": 132.67,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 18,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LAINNYA",
+      "produksi_sampah": 72.03,
+      "satuan": "TON/HARI",
+      "tahun": 2019
+    },
+    {
+      "id": 19,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "SISA MAKANAN DAN DAUN",
+      "produksi_sampah": 772.69,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 20,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAYU DAN RANTING",
+      "produksi_sampah": 69.09,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 21,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KERTAS",
+      "produksi_sampah": 227.76,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 22,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "PLASTIK",
+      "produksi_sampah": 324.28,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 23,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LOGAM",
+      "produksi_sampah": 15.62,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 24,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAIN",
+      "produksi_sampah": 82.46,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 25,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KARET DAN KULIT",
+      "produksi_sampah": 41.32,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 26,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LIMBAH B3",
+      "produksi_sampah": 131.42,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 27,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LAINNYA",
+      "produksi_sampah": 71.35,
+      "satuan": "TON/HARI",
+      "tahun": 2020
+    },
+    {
+      "id": 28,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "SISA MAKANAN DAN DAUN",
+      "produksi_sampah": 736.76,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 29,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAYU DAN RANTING",
+      "produksi_sampah": 65.88,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 30,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KERTAS",
+      "produksi_sampah": 217.17,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 31,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "PLASTIK",
+      "produksi_sampah": 276.43,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 32,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LOGAM",
+      "produksi_sampah": 14.9,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 33,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAIN",
+      "produksi_sampah": 78.63,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 34,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KARET DAN KULIT",
+      "produksi_sampah": 39.4,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 35,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LIMBAH B3",
+      "produksi_sampah": 30.13,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 36,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LAINNYA",
+      "produksi_sampah": 195.98,
+      "satuan": "TON/HARI",
+      "tahun": 2021
+    },
+    {
+      "id": 37,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "SISA MAKANAN DAN DAUN",
+      "produksi_sampah": 709.73,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 38,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAYU DAN RANTING",
+      "produksi_sampah": 63.45,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 39,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KERTAS",
+      "produksi_sampah": 209.16,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 40,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "PLASTIK",
+      "produksi_sampah": 266.23,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 41,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LOGAM",
+      "produksi_sampah": 14.35,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 42,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAIN",
+      "produksi_sampah": 75.72,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 43,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KARET DAN KULIT",
+      "produksi_sampah": 37.94,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 44,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LIMBAH B3",
+      "produksi_sampah": 29.01,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 45,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LAINNYA",
+      "produksi_sampah": 188.59,
+      "satuan": "TON/HARI",
+      "tahun": 2022
+    },
+    {
+      "id": 46,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "SISA MAKANAN DAN DAUN",
+      "produksi_sampah": 716.51,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 47,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAYU DAN RANTING",
+      "produksi_sampah": 64.07,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 48,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KERTAS",
+      "produksi_sampah": 211.2,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 49,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "PLASTIK",
+      "produksi_sampah": 268.83,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 50,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LOGAM",
+      "produksi_sampah": 14.49,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 51,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAIN",
+      "produksi_sampah": 76.46,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 52,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KARET DAN KULIT",
+      "produksi_sampah": 38.31,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 53,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LIMBAH B3",
+      "produksi_sampah": 92.56,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 54,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LAINNYA",
+      "produksi_sampah": 127.33,
+      "satuan": "TON/HARI",
+      "tahun": 2023
+    },
+    {
+      "id": 55,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "SISA MAKANAN DAN DAUN",
+      "produksi_sampah": 664.24,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 56,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAYU DAN RANTING",
+      "produksi_sampah": 59.38,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 57,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KERTAS",
+      "produksi_sampah": 195.75,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 58,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "PLASTIK",
+      "produksi_sampah": 249.16,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 59,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LOGAM",
+      "produksi_sampah": 13.43,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 60,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAIN",
+      "produksi_sampah": 70.87,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 61,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KARET DAN KULIT",
+      "produksi_sampah": 35.51,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 62,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LIMBAH B3",
+      "produksi_sampah": 27.15,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 63,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LAINNYA",
+      "produksi_sampah": 176.5,
+      "satuan": "TON/HARI",
+      "tahun": 2024
+    },
+    {
+      "id": 64,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "SISA MAKANAN",
+      "produksi_sampah": 382.99389999999994,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    },
+    {
+      "id": 65,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAYU,RANTING DAN DAUN",
+      "produksi_sampah": 230.70105,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    },
+    {
+      "id": 66,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KERTAS",
+      "produksi_sampah": 221.65394999999998,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    },
+    {
+      "id": 67,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "PLASTIK",
+      "produksi_sampah": 286.4915,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    },
+    {
+      "id": 68,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LOGAM",
+      "produksi_sampah": 16.58635,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    },
+    {
+      "id": 69,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KAIN",
+      "produksi_sampah": 6.0314,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    },
+    {
+      "id": 70,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "KARET DAN KULIT",
+      "produksi_sampah": 3.0157,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    },
+    {
+      "id": 71,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LIMBAH B3",
+      "produksi_sampah": 16.58635,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    },
+    {
+      "id": 72,
+      "kode_provinsi": 32,
+      "nama_provinsi": "JAWA BARAT",
+      "bps_kode_kabupaten_kota": 3273,
+      "bps_nama_kabupaten_kota": "KOTA BANDUNG",
+      "jenis_sampah": "LAINNYA",
+      "produksi_sampah": 343.78979999999996,
+      "satuan": "TON/HARI",
+      "tahun": 2025
+    }
+  ],
+  "error": {},
+  "pagination": {
+    "page": 1,
+    "per_page": 100,
+    "total_page": 1,
+    "total_data": 72,
+    "has_next": false,
+    "has_previous": false
+  },
+  "source": {
+    "rows": 72,
+    "cols": 9
+  },
+  "metadata": [
+    "id",
+    "kode_provinsi",
+    "nama_provinsi",
+    "bps_kode_kabupaten_kota",
+    "bps_nama_kabupaten_kota",
+    "jenis_sampah",
+    "produksi_sampah",
+    "satuan",
+    "tahun"
+  ],
+  "metadata_filter": [
+    {
+      "key": "kode_provinsi",
+      "type": "select",
+      "value": [
+        "32"
+      ]
+    },
+    {
+      "key": "nama_provinsi",
+      "type": "select",
+      "value": [
+        "JAWA BARAT"
+      ]
+    },
+    {
+      "key": "bps_kode_kabupaten_kota",
+      "type": "select",
+      "value": [
+        "3273"
+      ]
+    },
+    {
+      "key": "bps_nama_kabupaten_kota",
+      "type": "select",
+      "value": [
+        "KOTA BANDUNG"
+      ]
+    },
+    {
+      "key": "jenis_sampah",
+      "type": "select",
+      "value": [
+        "KAIN",
+        "KARET DAN KULIT",
+        "KAYU DAN RANTING",
+        "KAYU, RANTING, DAUN",
+        "KAYU,RANTING DAN DAUN",
+        "KERTAS",
+        "LAINNYA",
+        "LIMBAH B3",
+        "LOGAM",
+        "PLASTIK",
+        "SISA MAKANAN",
+        "SISA MAKANAN DAN DAUN"
+      ]
+    },
+    {
+      "key": "produksi_sampah",
+      "type": "free text",
+      "value": []
+    },
+    {
+      "key": "satuan",
+      "type": "select",
+      "value": [
+        "TON/HARI"
+      ]
+    },
+    {
+      "key": "tahun",
+      "type": "select",
+      "value": [
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1909 @@
+{
+  "source": "Open Data / Galura Jabar — Ketersediaan TPS per Desa/Kelurahan (BPS 32.04)",
+  "pagination": {
+    "page": 3,
+    "per_page": 500,
+    "total_page": 3,
+    "total_data": 1350,
+    "has_next": false,
+    "has_previous": true
+  },
+  "desaCount": 270,
+  "ada": 210,
+  "tidakAda": 60,
+  "yearsIncluded": [
+    2023
+  ],
+  "items": [
+    {
+      "kode": "32.04.05.2001",
+      "desa": "CILEUNYI KULON",
+      "kecamatan": "CILEUNYI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.05.2002",
+      "desa": "CILEUNYI WETAN",
+      "kecamatan": "CILEUNYI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.05.2003",
+      "desa": "CIMEKAR",
+      "kecamatan": "CILEUNYI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.05.2004",
+      "desa": "CINUNUK",
+      "kecamatan": "CILEUNYI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.05.2005",
+      "desa": "CIBIRU HILIR",
+      "kecamatan": "CILEUNYI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.05.2006",
+      "desa": "CIBIRU WETAN",
+      "kecamatan": "CILEUNYI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.06.2003",
+      "desa": "CIMENYAN",
+      "kecamatan": "CIMENYAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.06.2004",
+      "desa": "MANDALAMEKAR",
+      "kecamatan": "CIMENYAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.06.2005",
+      "desa": "CIKADUT",
+      "kecamatan": "CIMENYAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.06.2006",
+      "desa": "CIBURIAL",
+      "kecamatan": "CIMENYAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.06.2007",
+      "desa": "SINDANGLAYA",
+      "kecamatan": "CIMENYAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.06.2008",
+      "desa": "MEKARSALUYU",
+      "kecamatan": "CIMENYAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.06.2009",
+      "desa": "MEKARMANIK",
+      "kecamatan": "CIMENYAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.07.2001",
+      "desa": "JATIENDAH",
+      "kecamatan": "CILENGKRANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.07.2002",
+      "desa": "CILENGKRANG",
+      "kecamatan": "CILENGKRANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.07.2003",
+      "desa": "CIPANJALU",
+      "kecamatan": "CILENGKRANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.07.2004",
+      "desa": "MELATIWANGI",
+      "kecamatan": "CILENGKRANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.07.2005",
+      "desa": "CIPOREAT",
+      "kecamatan": "CILENGKRANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.07.2006",
+      "desa": "GIRIMEKAR",
+      "kecamatan": "CILENGKRANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.08.2001",
+      "desa": "LENGKONG",
+      "kecamatan": "BOJONGSOANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.08.2002",
+      "desa": "BOJONGSOANG",
+      "kecamatan": "BOJONGSOANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.08.2003",
+      "desa": "BUAHBATU",
+      "kecamatan": "BOJONGSOANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.08.2004",
+      "desa": "CIPAGALO",
+      "kecamatan": "BOJONGSOANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.08.2005",
+      "desa": "BOJONGSARI",
+      "kecamatan": "BOJONGSOANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.08.2006",
+      "desa": "TEGALLUAR",
+      "kecamatan": "BOJONGSOANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.09.2001",
+      "desa": "MARGAHAYU TENGAH",
+      "kecamatan": "MARGAHAYU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.09.2002",
+      "desa": "MARGAHAYU SELATAN",
+      "kecamatan": "MARGAHAYU",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.09.2003",
+      "desa": "SUKAMENAK",
+      "kecamatan": "MARGAHAYU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.09.2005",
+      "desa": "SAYATI",
+      "kecamatan": "MARGAHAYU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.10.2001",
+      "desa": "MARGAASIH",
+      "kecamatan": "MARGAASIH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.10.2002",
+      "desa": "LAGADAR",
+      "kecamatan": "MARGAASIH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.10.2003",
+      "desa": "NANJUNG",
+      "kecamatan": "MARGAASIH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.10.2004",
+      "desa": "MEKARRAHAYU",
+      "kecamatan": "MARGAASIH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.10.2005",
+      "desa": "RAHAYU",
+      "kecamatan": "MARGAASIH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.10.2006",
+      "desa": "CIGONDEWAH HILIR",
+      "kecamatan": "MARGAASIH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.11.2001",
+      "desa": "SANGKANHURIP",
+      "kecamatan": "KATAPANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.11.2002",
+      "desa": "KATAPANG",
+      "kecamatan": "KATAPANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.11.2004",
+      "desa": "GANDASARI",
+      "kecamatan": "KATAPANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.11.2006",
+      "desa": "SUKAMUKTI",
+      "kecamatan": "KATAPANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.11.2007",
+      "desa": "CILAMPENI",
+      "kecamatan": "KATAPANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.11.2008",
+      "desa": "PANGAUBAN",
+      "kecamatan": "KATAPANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.11.2009",
+      "desa": "BANYUSARI",
+      "kecamatan": "KATAPANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.12.2002",
+      "desa": "DAYEUHKOLOT",
+      "kecamatan": "DAYEUHKOLOT",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.12.2003",
+      "desa": "CANGKUANG WETAN",
+      "kecamatan": "DAYEUHKOLOT",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.12.2004",
+      "desa": "CANGKUANG KULON",
+      "kecamatan": "DAYEUHKOLOT",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.12.2005",
+      "desa": "SUKAPURA",
+      "kecamatan": "DAYEUHKOLOT",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.12.2006",
+      "desa": "CITEUREUP",
+      "kecamatan": "DAYEUHKOLOT",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2001",
+      "desa": "KAMASAN",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2002",
+      "desa": "BANJARAN WETAN",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2003",
+      "desa": "BANJARAN KULON",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2005",
+      "desa": "CIAPUS",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2006",
+      "desa": "SINDANGPANON",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2007",
+      "desa": "KIANGROKE",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2008",
+      "desa": "TARAJUSARI",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2012",
+      "desa": "MEKARJAYA",
+      "kecamatan": "BANJARAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2013",
+      "desa": "MARGAHURIP",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2016",
+      "desa": "NEGLASARI",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.13.2018",
+      "desa": "PASIRMULYA",
+      "kecamatan": "BANJARAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.14.2001",
+      "desa": "SUKASARI",
+      "kecamatan": "PAMEUNGPEUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.14.2002",
+      "desa": "BOJONGMANGGU",
+      "kecamatan": "PAMEUNGPEUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.14.2003",
+      "desa": "RANCATUNGKU",
+      "kecamatan": "PAMEUNGPEUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.14.2004",
+      "desa": "BOJONGKUNCI",
+      "kecamatan": "PAMEUNGPEUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.14.2005",
+      "desa": "RANCAMULYA",
+      "kecamatan": "PAMEUNGPEUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.14.2006",
+      "desa": "LANGONSARI",
+      "kecamatan": "PAMEUNGPEUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2001",
+      "desa": "PANGALENGAN",
+      "kecamatan": "PANGALENGAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2002",
+      "desa": "MARGALUYU",
+      "kecamatan": "PANGALENGAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2003",
+      "desa": "WARNASARI",
+      "kecamatan": "PANGALENGAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2004",
+      "desa": "SUKAMANAH",
+      "kecamatan": "PANGALENGAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2005",
+      "desa": "LAMAJANG",
+      "kecamatan": "PANGALENGAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2006",
+      "desa": "MARGAMUKTI",
+      "kecamatan": "PANGALENGAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2007",
+      "desa": "MARGAMULYA",
+      "kecamatan": "PANGALENGAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2008",
+      "desa": "BANJARSARI",
+      "kecamatan": "PANGALENGAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2009",
+      "desa": "SUKALUYU",
+      "kecamatan": "PANGALENGAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2010",
+      "desa": "TRIBAKTIMULYA",
+      "kecamatan": "PANGALENGAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2011",
+      "desa": "PULOSARI",
+      "kecamatan": "PANGALENGAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2012",
+      "desa": "WANASUKA",
+      "kecamatan": "PANGALENGAN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.15.2013",
+      "desa": "MARGAMEKAR",
+      "kecamatan": "PANGALENGAN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2001",
+      "desa": "ARJASARI",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2002",
+      "desa": "LEBAKWANGI",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2003",
+      "desa": "BATUKARUT",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2004",
+      "desa": "ANCOLMEKAR",
+      "kecamatan": "ARJASARI",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2005",
+      "desa": "BAROS",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2006",
+      "desa": "MANGUNJAYA",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2007",
+      "desa": "MEKARJAYA",
+      "kecamatan": "ARJASARI",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2008",
+      "desa": "PINGGIRSARI",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2009",
+      "desa": "PATROLSARI",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2010",
+      "desa": "RANCAKOLE",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.16.2011",
+      "desa": "WARGALUYU",
+      "kecamatan": "ARJASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2001",
+      "desa": "CIMAUNG",
+      "kecamatan": "CIMAUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2002",
+      "desa": "JAGABAYA",
+      "kecamatan": "CIMAUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2003",
+      "desa": "PASIRHUNI",
+      "kecamatan": "CIMAUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2004",
+      "desa": "CAMPAKAMULYA",
+      "kecamatan": "CIMAUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2005",
+      "desa": "CIPINANG",
+      "kecamatan": "CIMAUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2006",
+      "desa": "MEKARSARI",
+      "kecamatan": "CIMAUNG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2007",
+      "desa": "SUKAMAJU",
+      "kecamatan": "CIMAUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2008",
+      "desa": "CIKALONG",
+      "kecamatan": "CIMAUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2009",
+      "desa": "MALASARI",
+      "kecamatan": "CIMAUNG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.17.2010",
+      "desa": "WARJABAKTI",
+      "kecamatan": "CIMAUNG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2001",
+      "desa": "CICALENGKA KULON",
+      "kecamatan": "CICALENGKA",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2002",
+      "desa": "CICALENGKA WETAN",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2003",
+      "desa": "BABAKAN PEUTEUY",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2004",
+      "desa": "CIKUYA",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2005",
+      "desa": "DAMPIT",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2006",
+      "desa": "MARGAASIH",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2007",
+      "desa": "NARAWITA",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2008",
+      "desa": "PANENJOAN",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2009",
+      "desa": "TANJUNGWANGI",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2010",
+      "desa": "TENJOLAYA",
+      "kecamatan": "CICALENGKA",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2011",
+      "desa": "WALUYA",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.25.2012",
+      "desa": "NAGROG",
+      "kecamatan": "CICALENGKA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.26.2001",
+      "desa": "NAGREG",
+      "kecamatan": "NAGREG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.26.2002",
+      "desa": "BOJONG",
+      "kecamatan": "NAGREG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.26.2003",
+      "desa": "CIARO",
+      "kecamatan": "NAGREG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.26.2004",
+      "desa": "CIHERANG",
+      "kecamatan": "NAGREG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.26.2005",
+      "desa": "CITAMAN",
+      "kecamatan": "NAGREG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.26.2006",
+      "desa": "MANDALAWANGI",
+      "kecamatan": "NAGREG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.26.2007",
+      "desa": "NAGREG KENDAN",
+      "kecamatan": "NAGREG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.26.2008",
+      "desa": "GANJAR SABAR",
+      "kecamatan": "NAGREG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2001",
+      "desa": "MANDALASARI",
+      "kecamatan": "CIKANCUNG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2002",
+      "desa": "CIKANCUNG",
+      "kecamatan": "CIKANCUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2003",
+      "desa": "CIKASUNGKA",
+      "kecamatan": "CIKANCUNG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2004",
+      "desa": "CIHANYIR",
+      "kecamatan": "CIKANCUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2005",
+      "desa": "CILULUK",
+      "kecamatan": "CIKANCUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2006",
+      "desa": "HEGARMANAH",
+      "kecamatan": "CIKANCUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2007",
+      "desa": "MEKARLAKSANA",
+      "kecamatan": "CIKANCUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2008",
+      "desa": "TANJUNGLAYA",
+      "kecamatan": "CIKANCUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.27.2009",
+      "desa": "SRIRAHAYU",
+      "kecamatan": "CIKANCUNG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2001",
+      "desa": "RANCAEKEK WETAN",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2002",
+      "desa": "RANCAEKEK KULON",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2003",
+      "desa": "BOJONGSALAM",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2004",
+      "desa": "BOJONGLOA",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2005",
+      "desa": "JELEGONG",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2006",
+      "desa": "LINGGAR",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2007",
+      "desa": "CANGKUANG",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2008",
+      "desa": "HAURPUGUR",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2009",
+      "desa": "SUKAMANAH",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2010",
+      "desa": "SUKAMULYA",
+      "kecamatan": "RANCAEKEK",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2011",
+      "desa": "TEGAL SUMEDANG",
+      "kecamatan": "RANCAEKEK",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2012",
+      "desa": "SANGIANG",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.28.2013",
+      "desa": "NANJUNG MEKAR",
+      "kecamatan": "RANCAEKEK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2001",
+      "desa": "CIPARAY",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2002",
+      "desa": "GUNUNGLEUTIK",
+      "kecamatan": "CIPARAY",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2003",
+      "desa": "MEKARSARI",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2004",
+      "desa": "CIKONENG",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2005",
+      "desa": "CIHEULANG",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2006",
+      "desa": "PAKUTANDANG",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2007",
+      "desa": "SUMBERSARI",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2008",
+      "desa": "MANGUNHARJA",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2009",
+      "desa": "SAGARACIPTA",
+      "kecamatan": "CIPARAY",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2010",
+      "desa": "SARIMAHI",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2011",
+      "desa": "SERANGMEKAR",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2012",
+      "desa": "BABAKAN",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2013",
+      "desa": "BUMIWANGI",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.29.2014",
+      "desa": "MEKARLAKSANA",
+      "kecamatan": "CIPARAY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2001",
+      "desa": "CIPEUJEUH",
+      "kecamatan": "PACET",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2002",
+      "desa": "CIKITU",
+      "kecamatan": "PACET",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2003",
+      "desa": "CANANGGELA",
+      "kecamatan": "PACET",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2004",
+      "desa": "MARUYUNG",
+      "kecamatan": "PACET",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2005",
+      "desa": "SUKARAME",
+      "kecamatan": "PACET",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2006",
+      "desa": "NAGRAK",
+      "kecamatan": "PACET",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2007",
+      "desa": "CIKAWAO",
+      "kecamatan": "PACET",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2008",
+      "desa": "MEKARJAYA",
+      "kecamatan": "PACET",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2009",
+      "desa": "PANGAUBAN",
+      "kecamatan": "PACET",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2010",
+      "desa": "MANDALAHAJI",
+      "kecamatan": "PACET",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2011",
+      "desa": "GIRIMULYA",
+      "kecamatan": "PACET",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2012",
+      "desa": "TANJUNGWANGI",
+      "kecamatan": "PACET",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.30.2013",
+      "desa": "MEKARSARI",
+      "kecamatan": "PACET",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.31.2001",
+      "desa": "SUKAPURA",
+      "kecamatan": "KERTASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.31.2002",
+      "desa": "CIBEUREUM",
+      "kecamatan": "KERTASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.31.2003",
+      "desa": "SANTOSA",
+      "kecamatan": "KERTASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.31.2004",
+      "desa": "TARUMAJAYA",
+      "kecamatan": "KERTASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.31.2005",
+      "desa": "NEGLAWANGI",
+      "kecamatan": "KERTASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.31.2006",
+      "desa": "CIHAWUK",
+      "kecamatan": "KERTASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.31.2007",
+      "desa": "CIKEMBANG",
+      "kecamatan": "KERTASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.31.2008",
+      "desa": "RESMI TINGAL",
+      "kecamatan": "KERTASARI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.32.2005",
+      "desa": "BOJONGMALAKA",
+      "kecamatan": "BALEENDAH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.32.2006",
+      "desa": "RANCAMANYAR",
+      "kecamatan": "BALEENDAH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.32.2007",
+      "desa": "MALAKASARI",
+      "kecamatan": "BALEENDAH",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2001",
+      "desa": "MAJALAYA",
+      "kecamatan": "MAJALAYA",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2002",
+      "desa": "WANGISAGARA",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2003",
+      "desa": "BIRU",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2004",
+      "desa": "PADAMULYA",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2005",
+      "desa": "BOJONG",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2006",
+      "desa": "MAJASETRA",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2007",
+      "desa": "MAJAKERTA",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2008",
+      "desa": "SUKAMAJU",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2009",
+      "desa": "PADAULUN",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2010",
+      "desa": "NEGLASARI",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.33.2011",
+      "desa": "SUKAMUKTI",
+      "kecamatan": "MAJALAYA",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.34.2001",
+      "desa": "RANCAKASUMBA",
+      "kecamatan": "SOLOKANJERUK",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.34.2002",
+      "desa": "SOLOKANJERUK",
+      "kecamatan": "SOLOKANJERUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.34.2003",
+      "desa": "CIBODAS",
+      "kecamatan": "SOLOKANJERUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.34.2004",
+      "desa": "PANYADAP",
+      "kecamatan": "SOLOKANJERUK",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.34.2005",
+      "desa": "BOJONGEMAS",
+      "kecamatan": "SOLOKANJERUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.34.2006",
+      "desa": "PADAMUKTI",
+      "kecamatan": "SOLOKANJERUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.34.2007",
+      "desa": "LANGENSARI",
+      "kecamatan": "SOLOKANJERUK",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2001",
+      "desa": "CIGENTUR",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2002",
+      "desa": "CIPEDES",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2003",
+      "desa": "LOA",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2004",
+      "desa": "CIJAGRA",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2005",
+      "desa": "CIPAKU",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2006",
+      "desa": "SINDANGSARI",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2007",
+      "desa": "DRAWATI",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2008",
+      "desa": "SUKAMANAH",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2009",
+      "desa": "SUKAMANTRI",
+      "kecamatan": "PASEH",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2010",
+      "desa": "KARANGTUNGGAL",
+      "kecamatan": "PASEH",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2011",
+      "desa": "MEKARPAWITAN",
+      "kecamatan": "PASEH",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.35.2012",
+      "desa": "TANGSIMEKAR",
+      "kecamatan": "PASEH",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2001",
+      "desa": "IBUN",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2002",
+      "desa": "LAKSANA",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2003",
+      "desa": "DUKUH",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2004",
+      "desa": "TALUN",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2005",
+      "desa": "PANGGUH",
+      "kecamatan": "IBUN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2006",
+      "desa": "LAMPEGAN",
+      "kecamatan": "IBUN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2007",
+      "desa": "NEGLASARI",
+      "kecamatan": "IBUN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2008",
+      "desa": "MEKARWANGI",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2009",
+      "desa": "SUDI",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2010",
+      "desa": "TANGULUN",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2011",
+      "desa": "CIBEET",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.36.2012",
+      "desa": "KARYALAKSANA",
+      "kecamatan": "IBUN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2001",
+      "desa": "SOREANG",
+      "kecamatan": "SOREANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2002",
+      "desa": "SADU",
+      "kecamatan": "SOREANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2004",
+      "desa": "PANYIRAPAN",
+      "kecamatan": "SOREANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2010",
+      "desa": "SUKAJADI",
+      "kecamatan": "SOREANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2011",
+      "desa": "PAMEKARAN",
+      "kecamatan": "SOREANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2017",
+      "desa": "KARAMATMULYA",
+      "kecamatan": "SOREANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2018",
+      "desa": "SUKANAGARA",
+      "kecamatan": "SOREANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2019",
+      "desa": "CINGCIN",
+      "kecamatan": "SOREANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2020",
+      "desa": "PARUNGSERAB",
+      "kecamatan": "SOREANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.37.2021",
+      "desa": "SEKARWANGI",
+      "kecamatan": "SOREANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2001",
+      "desa": "PASIRJAMBU",
+      "kecamatan": "PASIRJAMBU",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2002",
+      "desa": "CIBODAS",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2003",
+      "desa": "CIKONENG",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2004",
+      "desa": "CUKANGGENTENG",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2005",
+      "desa": "CISONDARI",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2006",
+      "desa": "MARGAMULYA",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2007",
+      "desa": "MEKARSARI",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2008",
+      "desa": "MEKARMAJU",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2009",
+      "desa": "SUGIHMUKTI",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.38.2010",
+      "desa": "TENJOLAYA",
+      "kecamatan": "PASIRJAMBU",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.39.2001",
+      "desa": "LEBAKMUNCANG",
+      "kecamatan": "CIWIDEY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.39.2002",
+      "desa": "CIWIDEY",
+      "kecamatan": "CIWIDEY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.39.2003",
+      "desa": "NENGKELAN",
+      "kecamatan": "CIWIDEY",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.39.2004",
+      "desa": "PANUNDAAN",
+      "kecamatan": "CIWIDEY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.39.2005",
+      "desa": "PANYOCOKAN",
+      "kecamatan": "CIWIDEY",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.39.2006",
+      "desa": "RAWABOGO",
+      "kecamatan": "CIWIDEY",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.39.2007",
+      "desa": "SUKAWENING",
+      "kecamatan": "CIWIDEY",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.40.2001",
+      "desa": "PATENGAN",
+      "kecamatan": "RANCABALI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.40.2002",
+      "desa": "SUKARESMI",
+      "kecamatan": "RANCABALI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.40.2003",
+      "desa": "INDRAGIRI",
+      "kecamatan": "RANCABALI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.40.2004",
+      "desa": "CIPELAH",
+      "kecamatan": "RANCABALI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.40.2005",
+      "desa": "ALAMENDAH",
+      "kecamatan": "RANCABALI",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.44.2001",
+      "desa": "CANGKUANG",
+      "kecamatan": "CANGKUANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.44.2002",
+      "desa": "CILUNCAT",
+      "kecamatan": "CANGKUANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.44.2003",
+      "desa": "NAGRAK",
+      "kecamatan": "CANGKUANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.44.2004",
+      "desa": "BANDASARI",
+      "kecamatan": "CANGKUANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.44.2005",
+      "desa": "PANANJUNG",
+      "kecamatan": "CANGKUANG",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.44.2006",
+      "desa": "JATISARI",
+      "kecamatan": "CANGKUANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.44.2007",
+      "desa": "TANJUNGSARI",
+      "kecamatan": "CANGKUANG",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2001",
+      "desa": "JELEGONG",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2002",
+      "desa": "JATISARI",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2003",
+      "desa": "PAMEUNTASAN",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2004",
+      "desa": "KOPO",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2005",
+      "desa": "CIBODAS",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2006",
+      "desa": "KUTAWARINGIN",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2007",
+      "desa": "SUKAMULYA",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2008",
+      "desa": "PADASUKA",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2009",
+      "desa": "BUNINAGARA",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "TIDAK ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2010",
+      "desa": "GAJAH MEKAR",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "ADA",
+      "tahun": 2023
+    },
+    {
+      "kode": "32.04.46.2011",
+      "desa": "CILAME",
+      "kecamatan": "KUTAWARINGIN",
+      "status": "ADA",
+      "tahun": 2023
+    }
+  ]
+}

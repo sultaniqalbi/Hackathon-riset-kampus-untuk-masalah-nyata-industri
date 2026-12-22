@@ -26,7 +26,13 @@ export default async function DashboardPage({
   const userEmail = session.user.email || "";
   const { q = "" } = await searchParams;
 
+  const isAdminTps = role === Role.ADMIN_TPS;
+  const tpsWhere = isAdminTps
+    ? { id: session.user.assignedTpsId ?? "__unassigned__" }
+    : undefined;
+
   const tpsRows = await prisma.tps.findMany({
+    where: tpsWhere,
     orderBy: { code: "asc" },
     select: {
       id: true,
@@ -49,7 +55,10 @@ export default async function DashboardPage({
       select: { status: true, reporterId: true, createdAt: true },
     }),
     prisma.truckTicket.count({
-      where: { status: { in: [TicketStatus.BOOKED, TicketStatus.ON_THE_WAY, TicketStatus.AT_TPA] } },
+      where: {
+        status: { in: [TicketStatus.BOOKED, TicketStatus.ON_THE_WAY, TicketStatus.AT_TPA] },
+        ...(isAdminTps ? { tpsId: session.user.assignedTpsId ?? "__unassigned__" } : {}),
+      },
     }),
   ]);
 

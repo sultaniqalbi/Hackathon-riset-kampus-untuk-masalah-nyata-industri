@@ -56,7 +56,10 @@ async function run() {
   assert.ok(dist > 0.5 && dist < 1.2, `Expected ~0.7 km, got ${dist}`);
 
   const fc = forecastTps30Days(8000, 10000, [500, 600, 550]);
-  assert.ok(fc.daysToFull > 0 && fc.willOverflow30d);
+  assert.ok(fc.hasDepositData && fc.daysToFull !== null && fc.daysToFull > 0 && fc.willOverflow30d);
+  const fcEmpty = forecastTps30Days(0, 10000, []);
+  assert.equal(fcEmpty.hasDepositData, false);
+  assert.equal(fcEmpty.daysToFull, null);
 
   // 3. ML local recommender
   const rules = REAL_RECYCLING_RULES.map((r, i) => ({

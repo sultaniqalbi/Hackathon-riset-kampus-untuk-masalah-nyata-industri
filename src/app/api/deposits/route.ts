@@ -26,8 +26,8 @@ export async function GET() {
   if (error) return error;
 
   const where =
-    session!.user.role === Role.ADMIN_TPS && session!.user.assignedTpsId
-      ? { tpsId: session!.user.assignedTpsId }
+    session!.user.role === Role.ADMIN_TPS
+      ? { tpsId: session!.user.assignedTpsId ?? "__unassigned__" }
       : undefined;
 
   const deposits = await prisma.wasteDeposit.findMany({
@@ -64,7 +64,13 @@ export async function POST(req: Request) {
     );
   }
 
-  if (session!.user.role === Role.ADMIN_TPS && session!.user.assignedTpsId) {
+  if (session!.user.role === Role.ADMIN_TPS) {
+    if (!session!.user.assignedTpsId) {
+      return NextResponse.json(
+        { error: "Akun Admin TPS belum ditautkan ke TPS mana pun." },
+        { status: 403 }
+      );
+    }
     const unauthorized = tpsRows.some((t) => t.id !== session!.user.assignedTpsId);
     if (unauthorized) {
       return NextResponse.json(

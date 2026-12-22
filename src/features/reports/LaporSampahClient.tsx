@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Camera, MapPin, CheckCircle2, AlertCircle, Upload } from "lucide-react";
 import { MorphButton } from "@/components/motion/Primitives";
+import { DataSourceTag, formatUserCode } from "@/components/ui/DataSourceTag";
 
 const AREA_PRESETS = [
   { label: "Sungai Cikapundung", lat: -6.8858, lng: 107.6085 },
@@ -22,7 +23,13 @@ interface MyReportRow {
   handledBy?: { name: string } | null;
 }
 
-export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporterName?: string }) {
+export function LaporSampahClient({
+  defaultReporterName = "",
+  initialUserNumber = null,
+}: {
+  defaultReporterName?: string;
+  initialUserNumber?: number | null;
+}) {
   const [title, setTitle] = useState("");
   const [riverOrArea, setRiverOrArea] = useState(AREA_PRESETS[0].label);
   const [locationName, setLocationName] = useState("");
@@ -37,6 +44,8 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [myReports, setMyReports] = useState<MyReportRow[]>([]);
+  const [userNumber, setUserNumber] = useState<number | null>(initialUserNumber);
+  const [isNewUser, setIsNewUser] = useState(false);
   const [todayCount, setTodayCount] = useState(0);
   const [dailyLimit, setDailyLimit] = useState(5);
   const [hasPendingPreviousDay, setHasPendingPreviousDay] = useState(false);
@@ -47,6 +56,8 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
       if (!res.ok) return;
       const data = await res.json();
       setMyReports(data.reports || []);
+      if (typeof data.userNumber === "number") setUserNumber(data.userNumber);
+      setIsNewUser(Boolean(data.isNewUser));
       setTodayCount(Number(data.todayCount ?? 0));
       setDailyLimit(Number(data.dailyLimit ?? 5));
       setHasPendingPreviousDay(Boolean(data.hasPendingPreviousDay));
@@ -141,25 +152,38 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Header card bergaya Google Form bersih */}
-      <div className="overflow-hidden rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF]">
-        <div className="h-2.5 w-full bg-[#1D5C53]" />
-        <div className="p-6">
+      <div className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
+        <div className="h-2 w-full bg-[#1D5C53]" />
+        <div className="space-y-3 p-6">
           <h1 className="text-balance text-2xl font-extrabold tracking-tight text-[#1B2A28] sm:text-3xl">
             Formulir Pelaporan Titik Sampah
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#4B5E5B]">
+          <p className="text-sm leading-relaxed text-[#4B5E5B]">
             Laporkan tumpukan sampah liar atau sampah di aliran sungai Bandung Raya. Maksimal{" "}
-            <strong className="text-[#1B2A28]">{dailyLimit} laporan/hari</strong> dan wajib ditangani petugas dalam 2×24 jam.
+            <strong className="text-[#1B2A28]">{dailyLimit} laporan/hari</strong> per akun (reset
+            harian 00:00 UTC) dan wajib ditangani petugas dalam 2×24 jam.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-md bg-[#E6F2EF] px-2.5 py-1 font-bold text-[#1D5C53] tabular-nums">
-              Kuota Hari Ini: {todayCount} / {dailyLimit}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-md border border-[#1D5C53]/25 bg-[#E6F2EF] px-2.5 py-1 font-mono font-bold text-[#1D5C53]">
+              ID Akun: {formatUserCode(userNumber)}
             </span>
+            <span className="rounded-md border border-[#D1DDD9] bg-[#F9FBF9] px-2.5 py-1 font-bold text-[#1B2A28] tabular-nums">
+              Sisa Kuota Hari Ini: {Math.max(0, dailyLimit - todayCount)} / {dailyLimit}
+            </span>
+            {isNewUser && (
+              <span className="rounded-md border border-[#1D5C53]/25 bg-[#E6F2EF] px-2.5 py-1 font-semibold text-[#1D5C53]">
+                Pelapor Baru
+              </span>
+            )}
             <span className="font-medium text-[#B91C1C]">* Wajib diisi</span>
           </div>
+          <DataSourceTag
+            source="Laporan Warga Terverifikasi Akun GeoSirkul"
+            date="Real-time DB"
+            kind="REAL_OPEN_DATA"
+          />
           {hasPendingPreviousDay && (
-            <p className="mt-3 rounded-lg border border-[#B91C1C] bg-[#FEF2F2] p-3 text-xs font-semibold text-[#B91C1C]">
+            <p className="rounded-lg border border-[#B91C1C] bg-[#FEF2F2] p-3 text-xs font-semibold text-[#B91C1C]">
               Laporan Anda dari hari sebelumnya masih berstatus BARU (belum ditanggapi petugas). Anda dapat mengirim laporan baru setelah petugas memprosesnya.
             </p>
           )}
@@ -192,7 +216,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
       )}
 
       {/* 1. Bukti Foto (Wajib) */}
-      <section className="space-y-3 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-3 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
         <label className="block text-sm font-bold text-[#1B2A28]">
           1. Bukti Foto Lokasi <span className="text-[#B91C1C]">*</span>
         </label>
@@ -237,7 +261,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
       </section>
 
       {/* 2. Judul & Deskripsi */}
-      <section className="space-y-4 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
         <div>
           <label htmlFor="report-title" className="mb-1.5 block text-sm font-bold text-[#1B2A28]">
             2. Judul Pelaporan <span className="text-[#B91C1C]">*</span>
@@ -252,7 +276,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
             placeholder="Contoh: Tumpukan sampah plastik di bantaran Sungai Cikapundung"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3.5 text-base text-[#1B2A28] focus:border-[#1D5C53] focus:outline-none"
+            className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3.5 text-base text-[#1B2A28] focus:border-[#1D5C53]"
           />
         </div>
 
@@ -270,13 +294,13 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
             placeholder="Jelaskan jenis sampah (plastik, rumah tangga, puing), perkiraan volume, dan akses kendaraan..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-lg border border-[#D1DDD9] p-3.5 text-base text-[#1B2A28] focus:border-[#1D5C53] focus:outline-none"
+            className="w-full rounded-lg border border-[#D1DDD9] p-3.5 text-base text-[#1B2A28] focus:border-[#1D5C53]"
           />
         </div>
       </section>
 
       {/* 3. Lokasi */}
-      <section className="space-y-4 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-[#1B2A28]">
             4. Lokasi Kejadian <span className="text-[#B91C1C]">*</span>
@@ -284,7 +308,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
           <button
             type="button"
             onClick={useGps}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1D5C53] px-3 text-xs font-bold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1D5C53] px-3 text-xs font-bold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
           >
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Ambil Koordinat GPS</span>
@@ -309,7 +333,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
                   setLng(String(chosen.lng));
                 }
               }}
-              className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
+              className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
             >
               {AREA_PRESETS.map((p) => (
                 <option key={p.label} value={p.label}>{p.label}</option>
@@ -329,7 +353,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
               placeholder="Misal: Dekat Jembatan Babakan Siliwangi"
               value={locationName}
               onChange={(e) => setLocationName(e.target.value)}
-              className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
+              className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
             />
           </div>
         </div>
@@ -344,7 +368,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
               required
               value={lat}
               onChange={(e) => setLat(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums"
+              className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums"
             />
           </div>
           <div>
@@ -356,14 +380,14 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
               required
               value={lng}
               onChange={(e) => setLng(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums"
+              className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums"
             />
           </div>
         </div>
       </section>
 
       {/* 4. Data Pelapor */}
-      <section className="space-y-4 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
         <h2 className="text-sm font-bold text-[#1B2A28]">
           5. Data Pelapor <span className="text-[#B91C1C]">*</span>
         </h2>
@@ -382,7 +406,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
               placeholder="Nama Anda"
               value={reporterName}
               onChange={(e) => setReporterName(e.target.value)}
-              className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
+              className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm text-[#1B2A28]"
             />
           </div>
           <div>
@@ -398,7 +422,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
               placeholder="0812xxxxxxxx"
               value={reporterPhone}
               onChange={(e) => setReporterPhone(e.target.value)}
-              className="min-h-[46px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums text-[#1B2A28]"
+              className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] px-3 text-sm tabular-nums text-[#1B2A28]"
             />
           </div>
         </div>
@@ -414,7 +438,7 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
       />
 
       {/* Riwayat & Status Tindak Lanjut Laporan User */}
-      <section className="space-y-3 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-3 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-[#1B2A28]">Riwayat &amp; Status Laporan Saya</h2>
           <span className="text-xs text-[#4B5E5B] tabular-nums">{myReports.length} laporan</span>
@@ -435,10 +459,10 @@ export function LaporSampahClient({ defaultReporterName = "" }: { defaultReporte
                 <span
                   className={
                     item.status === "SELESAI"
-                      ? "rounded-full bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]"
+                      ? "rounded-md bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]"
                       : item.status === "DIPROSES"
-                        ? "rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#B45309]"
-                        : "rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-bold text-[#B91C1C]"
+                        ? "rounded-md bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#B45309]"
+                        : "rounded-md bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-bold text-[#B91C1C]"
                   }
                 >
                   {item.status === "BARU" ? "Menunggu (SLA 48j)" : item.status}

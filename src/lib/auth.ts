@@ -93,6 +93,7 @@ const providers = [
 
       return {
         id: user.id,
+        userNumber: user.userNumber,
         email: user.email,
         name: user.name,
         role: user.role,
@@ -154,6 +155,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             });
 
         user.id = dbUser.id;
+        (user as { userNumber?: number }).userNumber = dbUser.userNumber;
         (user as { role?: Role }).role = dbUser.role;
         (user as { assignedTpsId?: string | null }).assignedTpsId = dbUser.assignedTpsId;
       }
@@ -162,14 +164,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
+        token.userNumber = (user as { userNumber?: number }).userNumber ?? null;
         token.role = (user as { role?: Role }).role ?? Role.WARGA;
         token.assignedTpsId = (user as { assignedTpsId?: string | null }).assignedTpsId ?? null;
+      } else if (token.id && token.userNumber == null) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: String(token.id) },
+          select: { userNumber: true },
+        });
+        if (dbUser) {
+          token.userNumber = dbUser.userNumber;
+        }
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = String(token.id ?? "");
+        session.user.userNumber = typeof token.userNumber === "number" ? token.userNumber : null;
         session.user.role = (token.role as Role) ?? Role.WARGA;
         session.user.assignedTpsId = (token.assignedTpsId as string | null) ?? null;
       }

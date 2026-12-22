@@ -10,12 +10,57 @@ import {
 } from "framer-motion";
 import { Check, Loader2 } from "lucide-react";
 
-const EASE_STANDARD: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const EASE_STANDARD: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export function ScrollReveal({
+  children,
+  className = "",
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const prefersReduced = useReducedMotion();
+  return (
+    <motion.div
+      initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration: prefersReduced ? 0 : 0.35, delay, ease: EASE_STANDARD }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function ImageReveal({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  return (
+    <div className={`overflow-hidden ${className}`.trim()}>
+      <motion.div
+        initial={prefersReduced ? false : { scale: 1.04, opacity: 0.92 }}
+        whileInView={{ scale: 1, opacity: 1 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: prefersReduced ? 0 : 0.48, ease: "easeOut" }}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
 
 export function StaggerGroup({
   children,
   className = "",
-  stagger = 0.04,
+  stagger = 0.06,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -25,9 +70,8 @@ export function StaggerGroup({
   return (
     <motion.div
       initial={prefersReduced ? false : "hidden"}
-      animate={prefersReduced ? "visible" : undefined}
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 0.12 }}
       variants={{
         hidden: {},
         visible: {
@@ -48,14 +92,15 @@ export function StaggerItem({
   children: React.ReactNode;
   className?: string;
 }) {
+  const prefersReduced = useReducedMotion();
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 12 },
+        hidden: prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.34, ease: EASE_STANDARD },
+          transition: { duration: prefersReduced ? 0 : 0.32, ease: EASE_STANDARD },
         },
       }}
       className={`stagger-item ${className}`.trim()}
@@ -69,11 +114,13 @@ export function RollingNumber({
   value,
   suffix = "",
   prefix = "",
+  decimals = 0,
   className = "",
 }: {
   value: number;
   suffix?: string;
   prefix?: string;
+  decimals?: number;
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
@@ -86,27 +133,33 @@ export function RollingNumber({
       setDisplay(value);
       return;
     }
-    const duration = 520;
+    const duration = 450;
     const start = performance.now();
-    const from = Math.round(value * 0.65);
+    const from = value * 0.7;
     let rafId = 0;
 
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(Math.round(from + (value - from) * eased));
+      const current = from + (value - from) * eased;
+      setDisplay(decimals > 0 ? Number(current.toFixed(decimals)) : Math.round(current));
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
+      } else {
+        setDisplay(value);
       }
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [inView, value, prefersReduced]);
+  }, [inView, value, decimals, prefersReduced]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`.trim()}>
       {prefix}
-      {display.toLocaleString("id-ID")}
+      {display.toLocaleString("id-ID", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })}
       {suffix}
     </span>
   );
@@ -126,8 +179,8 @@ export function SharedPill({
       aria-hidden="true"
       transition={
         prefersReduced
-          ? { duration: 0.1 }
-          : { type: "spring", stiffness: 420, damping: 32 }
+          ? { duration: 0.08 }
+          : { type: "spring", stiffness: 420, damping: 34 }
       }
       className={`pointer-events-none absolute inset-0 rounded-lg ${className}`.trim()}
     />
@@ -151,7 +204,7 @@ export function AnimatedBar({
       initial={prefersReduced ? { scaleX: ratio } : { scaleX: 0 }}
       whileInView={{ scaleX: ratio }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: prefersReduced ? 0 : 0.45, ease: EASE_STANDARD }}
+      transition={{ duration: prefersReduced ? 0 : 0.4, ease: EASE_STANDARD }}
       style={{ transformOrigin: "left center", backgroundColor: color }}
       className={`h-full w-full ${className}`.trim()}
     />
@@ -183,10 +236,10 @@ export function MorphButton({
       layout
       disabled={disabled || isLoading}
       aria-busy={isLoading}
-      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60 ${
         isSuccess
-          ? "bg-[#1D5C53] hover:bg-[#15453E]"
-          : "bg-[#D97706] hover:bg-[#B45309]"
+          ? "bg-[#1D5C53] text-white hover:bg-[#15453E]"
+          : "bg-[#D97706] text-[#1B2A28] hover:bg-[#C76C06]"
       } ${className}`.trim()}
       {...rest}
     >
@@ -194,9 +247,9 @@ export function MorphButton({
         {isLoading ? (
           <motion.span
             key="loading"
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.92 }}
+            exit={{ opacity: 0, scale: 0.94 }}
             transition={{ duration: 0.14 }}
             className="inline-flex items-center gap-2"
           >
@@ -206,9 +259,9 @@ export function MorphButton({
         ) : isSuccess ? (
           <motion.span
             key="success"
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.92 }}
+            exit={{ opacity: 0, scale: 0.94 }}
             transition={{ duration: 0.16 }}
             className="inline-flex items-center gap-2"
           >

@@ -6,17 +6,16 @@ import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
 import { uploadReportPhoto } from "@/lib/storage";
 import { sendAdminReportAlertEmail } from "@/lib/mailer";
+import { assertSafeText, checkRateLimit, getClientIp } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
 
 const DAILY_REPORT_LIMIT = 5;
 
-function getJakartaStartOfToday(): Date {
+function getUtcStartOfToday(): Date {
   const now = new Date();
-  const jakartaMs = now.getTime() + 7 * 60 * 60 * 1000;
-  const jakartaDate = new Date(jakartaMs);
-  jakartaDate.setUTCHours(0, 0, 0, 0);
-  return new Date(jakartaDate.getTime() - 7 * 60 * 60 * 1000);
+  now.setUTCHours(0, 0, 0, 0);
+  return now;
 }
 
 const createReportSchema = z.object({
@@ -45,23 +44,42 @@ export async function GET(req: Request) {
   if (mineOnly) {
     const session = await auth();
     if (!session?.user) {
-      return NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+      return NextResponse.json({
+        reports: [],
+        userNumber: null,
+        userName: null,
+        isNewUser: false,
+        totalEverCount: 0,
+        todayCount: 0,
+        remainingToday: DAILY_REPORT_LIMIT,
+        dailyLimit: DAILY_REPORT_LIMIT,
+        hasPendingPreviousDay: false,
+      });
     }
-    const startOfToday = getJakartaStartOfToday();
-    const myReports = await prisma.illegalDumpReport.findMany({
-      where: { reporterId: session.user.id },
-      take: 30,
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        title: true,
-        locationName: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        handledBy: { select: { name: true } },
-      },
-    });
+    const startOfToday = getUtcStartOfToday();
+    const [dbUser, myReports, totalEverCount] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { userNumber: true, name: true },
+      }),
+      prisma.illegalDumpReport.findMany({
+        where: { reporterId: session.user.id },
+        take: 30,
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          locationName: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          handledBy: { select: { name: true } },
+        },
+      }),
+      prisma.illegalDumpReport.count({
+        where: { reporterId: session.user.id },
+      }),
+    ]);
     const todayCount = myReports.filter((r) => r.createdAt >= startOfToday).length;
     const hasPendingPreviousDay = myReports.some(
       (r) => r.status === ReportStatus.BARU && r.createdAt < startOfToday
@@ -69,7 +87,12 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       reports: myReports,
+      userNumber: dbUser?.userNumber ?? session.user.userNumber ?? null,
+      userName: dbUser?.name ?? session.user.name ?? "",
+      isNewUser: totalEverCount === 0,
+      totalEverCount,
       todayCount,
+      remainingToday: Math.max(0, DAILY_REPORT_LIMIT - todayCount),
       dailyLimit: DAILY_REPORT_LIMIT,
       hasPendingPreviousDay,
     });
@@ -86,30 +109,73 @@ export async function GET(req: Request) {
   return NextResponse.json({ reports });
 }
 
-// Semua input laporan wajib akun login & tunduk pada kuota harian + blokir laporan sebelumnya yang belum ditanggapi
+// Pelaporan warga wajib login, dilindungi kuota 5x/hari per user.id (reset UTC) + burst anti-spam + filter anti-XSS
 export async function POST(req: Request) {
   const session = await auth();
-  if (!session?.user) {
+  if (!session?.user?.id) {
     return NextResponse.json(
-      { error: "Wajib masuk ke akun terlebih dahulu untuk mengirim laporan." },
+      { error: "Silakan masuk terlebih dahulu untuk mengirim laporan." },
       { status: 401 }
     );
   }
 
-  const startOfToday = getJakartaStartOfToday();
+  const burstLimit = checkRateLimit(`report_burst:${session.user.id}`, 1, 15_000);
+  if (!burstLimit.allowed) {
+    return NextResponse.json(
+      { error: `Tunggu ${burstLimit.retryAfterSec} detik sebelum mengirim laporan berikutnya.` },
+      { status: 429 }
+    );
+  }
+
+  const startOfToday = getUtcStartOfToday();
+
+  let formData: FormData;
+  try {
+    formData = await req.formData();
+  } catch {
+    return NextResponse.json({ error: "Format form tidak valid." }, { status: 400 });
+  }
+
+  const parsed = createReportSchema.safeParse({
+    title: formData.get("title"),
+    description: formData.get("description"),
+    locationName: formData.get("locationName"),
+    riverOrArea: formData.get("riverOrArea") || "Bandung Raya",
+    lat: formData.get("lat"),
+    lng: formData.get("lng"),
+    reporterName: formData.get("reporterName") || session?.user?.name || "",
+    reporterPhone: formData.get("reporterPhone") || "",
+  });
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Isian laporan belum lengkap." },
+      { status: 400 }
+    );
+  }
+
+  // Blokir script/XSS injection pada seluruh field teks
+  const textChecks = [
+    assertSafeText(parsed.data.title, "judul"),
+    assertSafeText(parsed.data.description, "deskripsi"),
+    assertSafeText(parsed.data.locationName, "lokasi"),
+    assertSafeText(parsed.data.riverOrArea, "area"),
+    assertSafeText(parsed.data.reporterName, "nama pelapor"),
+  ];
+  const xssErr = textChecks.find(Boolean);
+  if (xssErr) {
+    return NextResponse.json({ error: xssErr }, { status: 400 });
+  }
+
+  // Cek kuota harian ketat per user.id di DB (reset UTC) agar user baru tidak salah terkena limit
+  const ownerFilter = { reporterId: session.user.id };
+
   const [todayCount, pendingPrevious] = await Promise.all([
     prisma.illegalDumpReport.count({
-      where: {
-        reporterId: session.user.id,
-        createdAt: { gte: startOfToday },
-      },
+      where: { ...ownerFilter, createdAt: { gte: startOfToday } },
     }),
     prisma.illegalDumpReport.findFirst({
-      where: {
-        reporterId: session.user.id,
-        status: ReportStatus.BARU,
-        createdAt: { lt: startOfToday },
-      },
+      where: { ...ownerFilter, status: ReportStatus.BARU, createdAt: { lt: startOfToday } },
       select: { id: true, title: true },
     }),
   ]);
@@ -129,31 +195,6 @@ export async function POST(req: Request) {
         error: `Batas maksimal ${DAILY_REPORT_LIMIT} laporan per hari telah tercapai. Coba lagi besok.`,
       },
       { status: 429 }
-    );
-  }
-
-  let formData: FormData;
-  try {
-    formData = await req.formData();
-  } catch {
-    return NextResponse.json({ error: "Format form tidak valid." }, { status: 400 });
-  }
-
-  const parsed = createReportSchema.safeParse({
-    title: formData.get("title"),
-    description: formData.get("description"),
-    locationName: formData.get("locationName"),
-    riverOrArea: formData.get("riverOrArea") || "Bandung Raya",
-    lat: formData.get("lat"),
-    lng: formData.get("lng"),
-    reporterName: formData.get("reporterName") || session.user.name || "",
-    reporterPhone: formData.get("reporterPhone") || "",
-  });
-
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Isian laporan belum lengkap." },
-      { status: 400 }
     );
   }
 
@@ -180,7 +221,6 @@ export async function POST(req: Request) {
     },
   });
 
-  // Notifikasi email ke Admin/Pemantau (non-blocking)
   prisma.user
     .findMany({
       where: { role: { in: [Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN] } },
@@ -222,4 +262,12 @@ export async function PATCH(req: Request) {
     data: { status: parsed.data.status, handledById: session!.user.id },
   });
   return NextResponse.json({ report: updated });
+}
+
+export async function DELETE() {
+  const { error } = await requireApiRole([Role.SUPER_ADMIN]);
+  if (error) return error;
+
+  const deleted = await prisma.illegalDumpReport.deleteMany({});
+  return NextResponse.json({ ok: true, deletedCount: deleted.count });
 }

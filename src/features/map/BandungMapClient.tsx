@@ -20,6 +20,7 @@ import {
 import { formatKg, getSlopeCategory } from "@/lib/geo/bandung-math";
 import { getJakartaDateIso, TRUCK_TIME_SLOTS } from "@/lib/constants";
 import { SkeletonMapPanel } from "@/components/ui/Skeleton";
+import { REGIONAL_TPA_SPECS } from "@/lib/data/official-bandung-waste";
 import { SharedPill } from "@/components/motion/Primitives";
 
 type MapTab = "tps" | "liar" | "truk";
@@ -50,12 +51,13 @@ interface EnrichedTps {
     remainingKg: number;
   };
   forecast: {
+    hasDepositData?: boolean;
     avgDailyInKg: number;
     netGrowthPerDay: number;
     projected30dKg: number;
     willOverflow30d: boolean;
-    daysToFull: number;
-    estFullDateIso: string;
+    daysToFull: number | null;
+    estFullDateIso: string | null;
   };
   diversion: {
     id: string;
@@ -65,6 +67,10 @@ interface EnrichedTps {
     remainingKg: number;
     slopePct: number;
   } | null;
+  admins?: Array<{ name: string }>;
+  tickets?: Array<{ id: string; plateNumber: string; status: string }>;
+  deposits?: Array<{ volumeKg: number; date: string; wasteType: string }>;
+  sourceCitation?: string | null;
 }
 
 interface EnrichedKelurahan {
@@ -73,6 +79,7 @@ interface EnrichedKelurahan {
   kecamatanName: string;
   kabupatenKode: string;
   kabupatenName: string;
+  officialTpsAvailability?: { status: string; year: number } | null;
   lat: number;
   lng: number;
   dailyVolumeKg: number;
@@ -148,6 +155,12 @@ const TPA_SARIMUKTI = {
   slopePct: 12.5,
 };
 
+const TPPAS_LEGOK_NANGKA = {
+  lat: -7.0235,
+  lng: 107.8825,
+  name: "TPPAS Regional Legok Nangka (2029)",
+};
+
 function formatTimestamp(iso: string): string {
   try {
     return new Intl.DateTimeFormat("id-ID", {
@@ -193,9 +206,18 @@ export function BandungMapClient({
   const [isFallbackDate, setIsFallbackDate] = useState(false);
 
   const [selectedTps, setSelectedTps] = useState<EnrichedTps | null>(null);
+  const [selectedTpa, setSelectedTpa] = useState<"SARIMUKTI" | "LEGOK_NANGKA" | null>(null);
   const [selectedKel, setSelectedKel] = useState<EnrichedKelurahan | null>(null);
   const [selectedDump, setSelectedDump] = useState<IllegalDumpItem | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [activeBarIdx, setActiveBarIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 768) {
+      setLegendOpen(true);
+    }
+  }, []);
   const [activeRoute, setActiveRoute] = useState<RouteResult | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
 
@@ -208,6 +230,8 @@ export function BandungMapClient({
   const [estimatedKg, setEstimatedKg] = useState("4500");
   const [truckNotice, setTruckNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
+  const canViewTrucks =
+    userRole === Role.ADMIN_TPS || userRole === Role.PEMANTAU || userRole === Role.SUPER_ADMIN;
   const canManageTpa = userRole === Role.PEMANTAU || userRole === Role.SUPER_ADMIN;
   const canBookTruck = userRole === Role.ADMIN_TPS || userRole === Role.SUPER_ADMIN;
   const lockBookingTps = userRole === Role.ADMIN_TPS && Boolean(assignedTpsId);
@@ -268,8 +292,9 @@ export function BandungMapClient({
   }, [assignedTpsId]);
 
   useEffect(() => {
+    if (!canViewTrucks) return;
     loadTickets(slotDate);
-  }, [slotDate, loadTickets]);
+  }, [slotDate, loadTickets, canViewTrucks]);
 
   // Open side drawer automatically for non-TPS tabs
   useEffect(() => {
@@ -537,6 +562,7 @@ export function BandungMapClient({
             if (!kode) return;
             const found = kelMapRef.current.get(String(kode));
             if (found) {
+              setSelectedTpa(null);
               setSelectedKel(found);
               setDrawerOpen(true);
             }
@@ -586,14 +612,40 @@ export function BandungMapClient({
         else map.flyTo({ center, zoom });
       };
 
-      // Always render TPA Sarimukti marker on TPS & Truk tabs
+      // Always render TPA Sarimukti & TPPAS Legok Nangka markers on TPS & Truk tabs
       if (activeTab === "tps" || activeTab === "truk") {
-        const tpaEl = document.createElement("div");
+        const tpaEl = document.createElement("button");
+        tpaEl.type = "button";
+        tpaEl.setAttribute("aria-label", "TPA Sarimukti");
         tpaEl.style.cssText =
-          "padding:4px 9px;border-radius:8px;background:#1B2A28;color:#fff;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap;";
-        tpaEl.textContent = "TPA Sarimukti";
+          "display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:#1B2A28;color:#fff;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer;";
+        tpaEl.innerHTML = `<img src="/images/icon-tpa.jpg" alt="" style="width:22px;height:22px;border-radius:999px;object-fit:cover;background:#fff;border:1px solid rgba(255,255,255,.6);" /><span>TPA Sarimukti</span>`;
+        tpaEl.addEventListener("click", () => {
+          setSelectedTpa("SARIMUKTI");
+          setSelectedTps(null);
+          setSelectedKel(null);
+          setDrawerOpen(true);
+          moveCamera([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat], 12.5);
+        });
         markersRef.current.push(
           new ml.Marker({ element: tpaEl }).setLngLat([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat]).addTo(map)
+        );
+
+        const legokEl = document.createElement("button");
+        legokEl.type = "button";
+        legokEl.setAttribute("aria-label", "TPPAS Regional Legok Nangka");
+        legokEl.style.cssText =
+          "display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:#134E4A;color:#fff;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer;";
+        legokEl.innerHTML = `<img src="/images/icon-tpa.jpg" alt="" style="width:22px;height:22px;border-radius:999px;object-fit:cover;background:#fff;border:1px solid rgba(255,255,255,.6);" /><span>TPPAS Legok Nangka</span>`;
+        legokEl.addEventListener("click", () => {
+          setSelectedTpa("LEGOK_NANGKA");
+          setSelectedTps(null);
+          setSelectedKel(null);
+          setDrawerOpen(true);
+          moveCamera([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat], 12.5);
+        });
+        markersRef.current.push(
+          new ml.Marker({ element: legokEl }).setLngLat([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat]).addTo(map)
         );
       }
 
@@ -603,9 +655,10 @@ export function BandungMapClient({
           const el = document.createElement("button");
           el.type = "button";
           el.setAttribute("aria-label", `${tps.name} — ${tps.capacity.percent}% (${tps.capacity.label})`);
-          el.style.cssText = `min-width:44px;height:28px;padding:0 7px;border-radius:999px;background:${tps.capacity.color};border:${isSelected ? "3px solid #1B2A28" : "2px solid #FFFFFF"};box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;transform:${isSelected ? "scale(1.12)" : "scale(1)"};`;
-          el.textContent = `${tps.capacity.percent}%`;
+          el.style.cssText = `height:30px;padding:2px 8px 2px 2px;border-radius:999px;background:${tps.capacity.color};border:${isSelected ? "3px solid #1B2A28" : "2px solid #FFFFFF"};box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;gap:5px;color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;transform:${isSelected ? "scale(1.12)" : "scale(1)"};transition:transform 0.15s ease;`;
+          el.innerHTML = `<img src="/images/icon-tps.jpg" alt="" style="width:22px;height:22px;border-radius:999px;object-fit:cover;background:#fff;" /><span>${tps.capacity.percent}%</span>`;
           el.addEventListener("click", () => {
+            setSelectedTpa(null);
             setSelectedTps(tps);
             setSelectedKel(null);
             setDrawerOpen(true);
@@ -621,8 +674,8 @@ export function BandungMapClient({
           const el = document.createElement("button");
           el.type = "button";
           el.setAttribute("aria-label", `Peringatan: ${dump.title}`);
-          el.style.cssText = `width:32px;height:32px;border-radius:8px;background:${color};border:2px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;`;
-          el.innerHTML = `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`;
+          el.style.cssText = `width:36px;height:36px;padding:2px;border-radius:999px;background:${color};border:2px solid #FFFFFF;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;`;
+          el.innerHTML = `<img src="/images/icon-sampah.jpg" alt="" style="width:100%;height:100%;border-radius:999px;object-fit:cover;background:#fff;" />`;
           el.addEventListener("click", () => {
             setSelectedDump(dump);
             setDrawerOpen(true);
@@ -637,8 +690,8 @@ export function BandungMapClient({
           if (tk.currentLat == null || tk.currentLng == null) continue;
           const el = document.createElement("div");
           el.style.cssText =
-            "padding:3px 8px;border-radius:999px;background:#D97706;color:#fff;font-size:10px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;";
-          el.textContent = tk.plateNumber;
+            "display:flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:#D97706;color:#fff;font-size:10px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.32);white-space:nowrap;";
+          el.innerHTML = `<img src="/images/icon-truk.jpg" alt="" style="width:20px;height:20px;border-radius:999px;object-fit:cover;background:#fff;" /><span>${tk.plateNumber}</span>`;
           markersRef.current.push(new ml.Marker({ element: el }).setLngLat([tk.currentLng, tk.currentLat]).addTo(map));
         }
       }
@@ -767,7 +820,7 @@ export function BandungMapClient({
   function canAdvanceTicket(tk: TruckTicketItem): boolean {
     if (userRole === Role.PEMANTAU || userRole === Role.SUPER_ADMIN) return true;
     if (userRole === Role.ADMIN_TPS) {
-      return !assignedTpsId || tk.tpsId === assignedTpsId;
+      return Boolean(assignedTpsId) && tk.tpsId === assignedTpsId;
     }
     return false;
   }
@@ -799,34 +852,36 @@ export function BandungMapClient({
         <div
           role="tablist"
           aria-label="Layer peta"
-          className="flex flex-wrap gap-1 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF]/95 p-1 shadow-md backdrop-blur-sm"
+          className="flex flex-wrap gap-1 rounded-xl border border-[#D1DDD9] bg-white p-1 shadow-sm"
         >
           {[
-            { id: "tps" as const, label: "TPS & Wilayah", icon: MapPin },
-            { id: "liar" as const, label: "Sampah Liar", icon: AlertTriangle },
-            { id: "truk" as const, label: "Tracking Truk", icon: Truck },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={
-                  active
-                    ? "relative inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-[#FFFFFF]"
-                    : "relative inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
-                }
-              >
-                {active && <SharedPill layoutId="map-tab-pill" className="bg-[#1D5C53]" />}
-                <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            );
-          })}
+            { id: "tps" as const, label: "TPS & Wilayah", icon: MapPin, show: true },
+            { id: "liar" as const, label: "Sampah Liar", icon: AlertTriangle, show: true },
+            { id: "truk" as const, label: "Tracking Truk", icon: Truck, show: canViewTrucks },
+          ]
+            .filter((t) => t.show)
+            .map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={
+                    active
+                      ? "relative inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-white"
+                      : "relative inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1D5C53] transition-colors duration-150 hover:bg-[#E6F2EF]"
+                  }
+                >
+                  {active && <SharedPill layoutId="map-tab-pill" className="bg-[#1D5C53]" />}
+                  <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
         </div>
 
         {/* Toggle "Lihat Semua Data" untuk menyalakan warna seluruh poligon serentak */}
@@ -837,8 +892,8 @@ export function BandungMapClient({
             onClick={() => setShowAllData((v) => !v)}
             className={
               showAllData
-                ? "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#1D5C53] px-3.5 py-2 text-xs font-bold text-[#FFFFFF] shadow-md transition-colors hover:bg-[#15453E]"
-                : "inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF]/95 px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-md backdrop-blur-sm transition-colors hover:bg-[#E6F2EF]"
+                ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#1D5C53] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#15453E]"
+                : "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
             }
           >
             {showAllData ? (
@@ -851,15 +906,17 @@ export function BandungMapClient({
         )}
       </div>
 
-      {/* Floating Info Drawer (Right Side — opens on TPS click / alert click / Truk tab) */}
+      {/* Floating Info Drawer (Bottom sheet di HP, Side drawer di tablet/desktop) */}
       {drawerOpen && (
-        <aside className="absolute top-16 right-3 bottom-16 z-20 w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF]/98 p-4 shadow-2xl backdrop-blur-sm">
+        <aside className="absolute right-2 bottom-2 left-2 z-20 max-h-[58vh] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-3.5 shadow-lg md:top-16 md:right-3 md:bottom-4 md:left-auto md:max-h-none md:w-96 md:p-4">
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#D1DDD9] pb-2.5">
             <span className="text-xs font-bold text-[#1D5C53]">
               {activeTab === "tps"
-                ? selectedKel
-                  ? "Detail Kelurahan"
-                  : "Detail TPS"
+                ? selectedTpa
+                  ? "Detail TPA Regional"
+                  : selectedKel
+                    ? "Detail Kelurahan"
+                    : "Detail TPS"
                 : activeTab === "liar"
                   ? "Laporan Sampah Liar & Sungai"
                   : "Tracking Truk & TPA Sarimukti"}
@@ -882,6 +939,89 @@ export function BandungMapClient({
 
           {dataLoading && <SkeletonMapPanel />}
 
+          {!dataLoading && activeTab === "tps" && !selectedTpa && !selectedTps && !selectedKel && (
+            <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-3 text-xs text-[#4B5E5B]">
+              Klik salah satu pin TPS, TPA Regional, atau wilayah kelurahan di peta untuk melihat detail resminya.
+            </div>
+          )}
+
+          {/* DETAIL TPA REGIONAL (saat TPA Sarimukti / TPPAS Legok Nangka diklik) */}
+          {!dataLoading && activeTab === "tps" && selectedTpa && (() => {
+            const spec = REGIONAL_TPA_SPECS.find((t) => t.id === selectedTpa);
+            if (!spec) return null;
+            return (
+              <div className="space-y-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#4B5E5B]">
+                    {spec.id === "SARIMUKTI" ? "TPA Aktif Saat Ini" : "TPA Pengganti (2029)"}
+                  </span>
+                  <span className="rounded-md bg-[#E6F2EF] px-2.5 py-0.5 text-[11px] font-bold text-[#1D5C53]">
+                    {spec.role === "EKSISTING" ? "Aktif" : "Persiapan"}
+                  </span>
+                </div>
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#1B2A28]">{spec.name}</h2>
+                  <p className="text-[#4B5E5B]">{spec.location}</p>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
+                    <div className="text-[#4B5E5B]">Luas Tempat</div>
+                    <div className="mt-0.5 font-bold text-[#1B2A28]">{spec.areaHa}</div>
+                  </div>
+                  <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
+                    <div className="text-[#4B5E5B]">Sampah Masuk tiap Hari</div>
+                    <div className="mt-0.5 font-bold text-[#1B2A28]">{spec.capacityTonPerDay}</div>
+                  </div>
+                  <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
+                    <div className="text-[#4B5E5B]">Cara Mengolah Sampah</div>
+                    <div className="mt-0.5 font-bold text-[#1B2A28]">{spec.technology}</div>
+                  </div>
+                  <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
+                    <div className="text-[#4B5E5B]">Sampai Kapan Dipakai?</div>
+                    <div className="mt-0.5 font-bold text-[#B45309]">{spec.status}</div>
+                  </div>
+                </div>
+                {spec.id === "SARIMUKTI" && tpaStatus && (
+                  <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
+                    <strong className="text-[#1B2A28]">Batas Truk Masuk:</strong>{" "}
+                    Maksimal {tpaStatus.maxTrucksPerSlot} truk tiap jadwal ({tpaStatus.note})
+                  </div>
+                )}
+                <div className="space-y-1.5 rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
+                  <div className="font-bold text-[#1B2A28]">Kota/Kab. yang Buang ke Sini</div>
+                  <div className="flex flex-wrap gap-1">
+                    {spec.serviceAreas.map((area) => (
+                      <span
+                        key={area}
+                        className="rounded-md border border-[#D1DDD9] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#1B2A28]"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spec.lat},${spec.lng}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1D5C53] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#15453E]"
+                  >
+                    <span>Buka di Google Maps</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <Link
+                    href="/lapor-sampah"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#B45309] bg-[#FEF3C7]/50 px-3 py-1.5 text-xs font-bold text-[#B45309] transition-colors hover:bg-[#FEF3C7]"
+                  >
+                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Laporkan Masalah Sampah</span>
+                  </Link>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* DETAIL KELURAHAN (saat poligon diklik) */}
           {!dataLoading && activeTab === "tps" && selectedKel && (
             <div className="space-y-3 text-xs">
@@ -890,6 +1030,18 @@ export function BandungMapClient({
                 <p className="text-[#4B5E5B]">
                   Kec. {selectedKel.kecamatanName}, {selectedKel.kabupatenName}
                 </p>
+                {selectedKel.officialTpsAvailability && (
+                  <p
+                    className={`mt-1.5 inline-block rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                      selectedKel.officialTpsAvailability.status === "ADA"
+                        ? "bg-[#E6F2EF] text-[#1D5C53]"
+                        : "bg-[#FEE2E2] text-[#B91C1C]"
+                    }`}
+                  >
+                    Status TPS Desa ({selectedKel.officialTpsAvailability.year}):{" "}
+                    {selectedKel.officialTpsAvailability.status}
+                  </p>
+                )}
               </div>
               {selectedKel.recommendedTps && (
                 <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-3 space-y-1">
@@ -920,47 +1072,203 @@ export function BandungMapClient({
             </div>
           )}
 
-          {/* DETAIL TPS + % KAPASITAS + RELASI KELURAHAN + RUTE */}
+          {/* DETAIL TPS + % KAPASITAS + INFO LENGKAP + REKOMENDASI */}
           {!dataLoading && activeTab === "tps" && selectedTps && !selectedKel && (
             <div className="space-y-3.5 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[#4B5E5B]">{selectedTps.code}</span>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums ${selectedTps.capacity.badgeClass}`}>
+                <span className="font-mono text-xs text-[#4B5E5B]">
+                  {selectedTps.code} · {selectedTps.kabupatenKode === "32.73" ? "Kota Bandung" : "Kab. Bandung"}
+                </span>
+                <span className={`rounded-md px-2.5 py-0.5 text-xs font-bold tabular-nums ${selectedTps.capacity.badgeClass}`}>
                   {selectedTps.capacity.label} · {selectedTps.capacity.percent}%
                 </span>
               </div>
 
               <div>
                 <h2 className="text-lg font-extrabold text-[#1B2A28]">{selectedTps.name}</h2>
-                <p className="text-xs text-[#4B5E5B]">{selectedTps.address}</p>
+                <p className="text-xs text-[#4B5E5B]">
+                  {selectedTps.address.toLowerCase().includes(selectedTps.kecamatan.toLowerCase())
+                    ? selectedTps.address
+                    : `${selectedTps.address}, Kec. ${selectedTps.kecamatan}`}
+                </p>
+                {/* Progress Bar Kapasitas */}
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-md bg-[#E6F2EF]">
+                  <div
+                    style={{
+                      width: `${Math.min(100, selectedTps.capacity.percent)}%`,
+                      backgroundColor: selectedTps.capacity.color,
+                    }}
+                    className="h-full rounded-md transition-[width] duration-300"
+                  />
+                </div>
               </div>
+
+              {/* 1. Saran TPS Lain Jika Hampir Penuh */}
+              {selectedTps.diversion && (
+                <div className="rounded-xl border border-[#D97706] bg-[#FEF3C7]/70 p-2.5 text-xs text-[#1B2A28]">
+                  <div className="font-bold text-[#B45309]">
+                    TPS Ini Hampir Penuh — Pilih Tempat Lain
+                  </div>
+                  <p className="mt-0.5 text-[#4B5E5B]">
+                    Supaya tidak menumpuk, buang ke{" "}
+                    <strong className="text-[#1B2A28]">{selectedTps.diversion.name}</strong> (jarak{" "}
+                    {selectedTps.diversion.distanceKm.toFixed(1)} km · masih muat{" "}
+                    {formatKg(selectedTps.diversion.remainingKg)}).
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const alt = tpsList.find((t) => t.id === selectedTps.diversion?.id);
+                      if (alt) {
+                        setSelectedTps(alt);
+                        mapRef.current?.flyTo({ center: [alt.lng, alt.lat], zoom: 12.6, duration: 700 });
+                      }
+                    }}
+                    className="mt-1.5 text-[11px] font-bold text-[#1D5C53] underline hover:text-[#134E4A]"
+                  >
+                    Lihat {selectedTps.diversion.name} →
+                  </button>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
-                  <div className="text-[#4B5E5B]">Volume / Kapasitas</div>
+                  <div className="text-[#4B5E5B]">Sudah Terisi</div>
                   <div className="mt-0.5 font-bold tabular-nums text-[#1B2A28]">
-                    {formatKg(selectedTps.currentVolumeKg)} / {formatKg(selectedTps.maxCapacityKg)}
+                    {formatKg(selectedTps.currentVolumeKg)} dari {formatKg(selectedTps.maxCapacityKg)}
                   </div>
                 </div>
                 <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
-                  <div className="text-[#4B5E5B]">Wilayah Dinaungi</div>
+                  <div className="text-[#4B5E5B]">Kapan Penuh?</div>
+                  <div
+                    className={`mt-0.5 font-bold tabular-nums ${
+                      selectedTps.forecast.daysToFull !== null && selectedTps.forecast.daysToFull <= 14
+                        ? "text-[#B91C1C]"
+                        : "text-[#1D5C53]"
+                    }`}
+                  >
+                    {selectedTps.forecast.daysToFull === null
+                      ? "Data setoran belum tersedia"
+                      : selectedTps.forecast.daysToFull <= 1
+                        ? "Besok bisa penuh!"
+                        : `Sekitar ${selectedTps.forecast.daysToFull} hari lagi`}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
+                  <div className="text-[#4B5E5B]">Yang Mengurus</div>
+                  <div className="mt-0.5 font-bold leading-snug text-[#1B2A28]">
+                    {selectedTps.admins?.[0]?.name || `Petugas Kebersihan Kec. ${selectedTps.kecamatan}`}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
+                  <div className="text-[#4B5E5B]">Area Layanan</div>
                   <div className="mt-0.5 font-bold tabular-nums text-[#1D5C53]">
-                    {activeTpsKelCount} kelurahan/desa
+                    {activeTpsKelCount} kelurahan · {selectedTps.tickets?.length ?? 0} truk jalan
                   </div>
                 </div>
                 <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
-                  <div className="text-[#4B5E5B]">Kemiringan Lereng</div>
-                  <div className="mt-0.5 font-bold tabular-nums text-[#1B2A28]">
-                    {selectedTps.slopePct ?? 4}% ({getSlopeCategory(selectedTps.slopePct).label})
+                  <div className="text-[#4B5E5B]">Kendaraan yang Bisa Masuk</div>
+                  <div className="mt-0.5 font-bold text-[#1B2A28]">
+                    {(selectedTps.slopePct ?? 4) <= 8
+                      ? "Truk & mobil bak"
+                      : (selectedTps.slopePct ?? 4) <= 15
+                        ? "Mobil bak & gerobak"
+                        : "Gerobak & motor saja"}
                   </div>
                 </div>
                 <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
-                  <div className="text-[#4B5E5B]">Prediksi Penuh</div>
-                  <div className={`mt-0.5 font-bold tabular-nums ${selectedTps.forecast.daysToFull <= 14 ? "text-[#B91C1C]" : "text-[#1D5C53]"}`}>
-                    {selectedTps.forecast.daysToFull} hari lagi
+                  <div className="text-[#4B5E5B]">Sudah Diolah Lagi</div>
+                  <div className="mt-0.5 font-bold tabular-nums text-[#1D5C53]">
+                    {formatKg(selectedTps.recycledTotalKg)}
                   </div>
                 </div>
               </div>
+
+              {/* 2. Jenis Sampah & Aturan */}
+              <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-2.5 text-xs space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="font-bold text-[#1B2A28]">Boleh Buang Apa Saja?</span>
+                  <span className="text-[10px] font-semibold text-[#1D5C53]">Gratis · Pisahkan basah &amp; kering</span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {selectedTps.acceptedTypes.map((type) => (
+                    <span
+                      key={type}
+                      className="rounded-md border border-[#D1DDD9] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#1B2A28]"
+                    >
+                      {type}
+                    </span>
+                  ))}
+                </div>
+                <div className="text-[11px] text-[#4B5E5B]">
+                  {(() => {
+                    const nearby = dumps.filter(
+                      (d) =>
+                        d.status !== "SELESAI" &&
+                        Math.hypot(d.lat - selectedTps.lat, d.lng - selectedTps.lng) < 0.015
+                    ).length;
+                    return nearby > 0
+                      ? `Ada sampah menumpuk di dekat sini: ${nearby} laporan aktif.`
+                      : "Ada sampah menumpuk di dekat sini? Tidak ada, sekitar bersih.";
+                  })()}
+                </div>
+              </div>
+
+              {/* 3. Statistik Mini Tren Setoran Mingguan */}
+              {selectedTps.deposits && selectedTps.deposits.length > 0 && (
+                <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-2.5 text-xs">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="font-bold text-[#1B2A28]">Tren Volume Terbaru</span>
+                    <span className="text-[10px] text-[#4B5E5B] tabular-nums">
+                      Rata-rata {formatKg(selectedTps.forecast.avgDailyInKg)}/hari
+                    </span>
+                  </div>
+                  <div className="relative flex h-14 items-end gap-1 pt-5">
+                    {(() => {
+                      const items = [...selectedTps.deposits].reverse();
+                      const maxVal = Math.max(...items.map((d) => d.volumeKg), 1);
+                      return items.map((d, i) => {
+                        const isActive = activeBarIdx === i;
+                        const dateLabel = new Date(d.date).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                        });
+                        return (
+                          <button
+                            key={`${d.date}-${i}`}
+                            type="button"
+                            onClick={() => setActiveBarIdx(isActive ? null : i)}
+                            onMouseEnter={() => setActiveBarIdx(i)}
+                            onMouseLeave={() => setActiveBarIdx(null)}
+                            aria-label={`${dateLabel}: ${formatKg(d.volumeKg)}`}
+                            className="group relative flex h-full flex-1 cursor-pointer items-end focus:outline-none"
+                          >
+                            {isActive && (
+                              <span
+                                className={`pointer-events-none absolute -top-5 z-10 whitespace-nowrap rounded-md bg-[#1B2A28] px-1.5 py-0.5 text-[10px] font-bold text-white shadow-md tabular-nums ${
+                                  i === 0
+                                    ? "left-0"
+                                    : i === items.length - 1
+                                      ? "right-0"
+                                      : "left-1/2 -translate-x-1/2"
+                                }`}
+                              >
+                                {dateLabel} · {formatKg(d.volumeKg)}
+                              </span>
+                            )}
+                            <span
+                              style={{ height: `${Math.max(18, Math.round((d.volumeKg / maxVal) * 100))}%` }}
+                              className={`w-full rounded-t transition-colors ${
+                                isActive ? "bg-[#D97706]" : "bg-[#1D5C53]/80 group-hover:bg-[#D97706]"
+                              }`}
+                            />
+                          </button>
+                        );
+                      });
+                    })()}
+                  </div>
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-2">
                 <button
@@ -969,20 +1277,27 @@ export function BandungMapClient({
                   onClick={() =>
                     calculateRoute(selectedTps, TPA_SARIMUKTI, `${selectedTps.name} → TPA Sarimukti`)
                   }
-                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1D5C53] px-3 py-2 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#15453E] disabled:opacity-60"
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1D5C53] px-3 py-2 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#15453E] disabled:opacity-60"
                 >
                   <Navigation className="h-4 w-4" aria-hidden="true" />
-                  <span>{routeLoading ? "Menghitung..." : "Rute Landai ke TPA"}</span>
+                  <span>{routeLoading ? "Mencari jalan..." : "Lihat Jalan ke TPA"}</span>
                 </button>
                 <a
                   href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${selectedTps.lat},${selectedTps.lng}`)}&destination=${encodeURIComponent(`${TPA_SARIMUKTI.lat},${TPA_SARIMUKTI.lng}`)}&travelmode=driving`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-1 rounded-lg border border-[#1D5C53] px-3 py-2 text-xs font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#1D5C53] px-3 py-2 text-xs font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
                 >
                   <span>Google Maps</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
+                <Link
+                  href="/lapor-sampah"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#B45309] bg-[#FEF3C7]/50 px-3 py-1.5 text-xs font-bold text-[#B45309] transition-colors hover:bg-[#FEF3C7]"
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Lapor Kondisi Lapangan / Tumpukan</span>
+                </Link>
               </div>
 
               {activeRoute && (
@@ -998,10 +1313,11 @@ export function BandungMapClient({
                     href={activeRoute.googleMapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-[#D97706] underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#B45309] underline"
                   >
                     Buka rute ini di Google Maps <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
+                  <p className="text-[10px] text-[#4B5E5B]">Sumber: {activeRoute.provider}</p>
                 </div>
               )}
             </div>
@@ -1013,8 +1329,8 @@ export function BandungMapClient({
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-[#1B2A28]">{dumps.length} titik laporan</span>
                 <Link
-                  href="/pelaporan"
-                  className="rounded-lg bg-[#D97706] px-3 py-1.5 font-bold text-[#FFFFFF] transition-colors hover:bg-[#B45309]"
+                  href="/lapor-sampah"
+                  className="inline-flex min-h-[44px] items-center rounded-lg bg-[#D97706] px-3 py-1.5 font-bold text-[#1B2A28] transition-colors duration-150 hover:bg-[#C76C06]"
                 >
                   + Buat Laporan
                 </Link>
@@ -1027,7 +1343,7 @@ export function BandungMapClient({
                     <img
                       src={selectedDump.photoUrl}
                       alt={`Foto laporan ${selectedDump.title}`}
-                      className="h-36 w-full rounded-lg border border-[#D1DDD9] object-cover"
+                      className="h-36 w-full rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] object-contain"
                     />
                   )}
                   <div className="flex items-center justify-between gap-2">
@@ -1036,7 +1352,7 @@ export function BandungMapClient({
                       {formatTimestamp(selectedDump.createdAt)}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold ${
                         selectedDump.status === "SELESAI"
                           ? "bg-[#E6F2EF] text-[#1D5C53]"
                           : "bg-[#FEF2F2] text-[#B91C1C]"
@@ -1076,13 +1392,19 @@ export function BandungMapClient({
             </div>
           )}
 
-          {/* TAB TRACKING TRUK & TPA SARIMUKTI */}
-          {!dataLoading && activeTab === "truk" && (
+          {/* TAB TRACKING TRUK & TPA SARIMUKTI (Khusus Admin & Pemantau) */}
+          {!dataLoading && canViewTrucks && activeTab === "truk" && (
             <div className="space-y-3.5 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] px-3 py-2">
+                <span className="font-semibold text-[#1D5C53]">Log Scan QR Statis Truk</span>
+                <Link href="/histori-truk" className="font-bold text-[#1D5C53] underline">
+                  Buka Histori &amp; QR →
+                </Link>
+              </div>
               <div className="space-y-2 rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-3">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[#1B2A28]">TPA Sarimukti</span>
-                  <span className="rounded-full bg-[#E6F2EF] px-2 py-0.5 font-bold text-[#1D5C53]">
+                  <span className="rounded-md bg-[#E6F2EF] px-2 py-0.5 font-bold text-[#1D5C53]">
                     Maks {maxPerSlot} truk/slot
                   </span>
                 </div>
@@ -1102,8 +1424,8 @@ export function BandungMapClient({
                         onClick={() => updateTpaCondition(opt.cond)}
                         className={
                           tpaStatus?.condition === opt.cond
-                            ? "min-h-[36px] rounded-lg bg-[#D97706] px-3 py-1.5 text-left font-bold text-[#FFFFFF]"
-                            : "min-h-[36px] rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-3 py-1.5 text-left font-medium text-[#1B2A28] hover:bg-[#E6F2EF]"
+                            ? "min-h-[44px] rounded-lg bg-[#D97706] px-3 py-1.5 text-left font-bold text-[#1B2A28]"
+                            : "min-h-[44px] rounded-lg border border-[#D1DDD9] bg-white px-3 py-1.5 text-left font-medium text-[#1B2A28] hover:bg-[#E6F2EF]"
                         }
                       >
                         {opt.label}
@@ -1259,7 +1581,7 @@ export function BandungMapClient({
                         <button
                           type="button"
                           onClick={() => advanceTruckStatus(tk.id, TicketStatus.AT_TPA)}
-                          className="rounded bg-[#D97706] px-2 py-1 text-[11px] font-semibold text-[#FFFFFF]"
+                          className="rounded-md bg-[#D97706] px-2.5 py-1 text-[11px] font-bold text-[#1B2A28]"
                         >
                           Tiba
                         </button>
@@ -1282,28 +1604,134 @@ export function BandungMapClient({
         </aside>
       )}
 
-      {/* Legenda Peta di Bagian Bawah */}
-      <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-10 flex justify-center">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF]/95 px-4 py-2 text-xs font-medium text-[#1B2A28] shadow-md backdrop-blur-sm">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-[#16A34A]" /> Aman (&lt;70%)
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-[#EAB308]" /> Waspada (70–89%)
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-[#DC2626]" /> Krisis (&ge;90%)
-          </span>
-          <span className="hidden h-3.5 w-px bg-[#D1DDD9] sm:inline-block" aria-hidden="true" />
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-sm bg-[#1B2A28]" /> TPA Sarimukti
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 bg-[#1D5C53]" /> Kota Bandung
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 border-t-2 border-dashed border-[#2E6F8E]" /> Kab. Bandung
-          </span>
+      {/* Pop-up Legenda Peta Lengkap di Samping Kiri Bawah (sembunyikan di HP saat drawer terbuka agar tidak tabrakan) */}
+      <div
+        className={`pointer-events-auto absolute bottom-3 left-2.5 z-10 max-w-[calc(100%-1.25rem)] sm:bottom-4 sm:left-4 ${
+          drawerOpen ? "hidden md:block" : ""
+        }`}
+      >
+        <div className="rounded-xl border border-[#D1DDD9] bg-white text-[#1B2A28] shadow-md">
+          <div className="flex items-center justify-between gap-4 border-b border-[#D1DDD9] px-3.5 py-2">
+            <div className="text-left">
+              <div className="text-[11px] font-black tracking-wider text-[#134E4A] uppercase">
+                Legenda Peta
+              </div>
+              <div className="text-[10px] font-medium text-[#4B5E5B]">
+                Bandung Raya · Status &amp; Batas Wilayah
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLegendOpen((v) => !v)}
+              aria-expanded={legendOpen}
+              aria-label={legendOpen ? "Ciutkan legenda peta" : "Buka legenda peta"}
+              className="rounded-md border border-[#D1DDD9] bg-[#F9FBF9] px-2 py-0.5 text-[10px] font-bold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
+            >
+              {legendOpen ? "Tutup" : "Lihat"}
+            </button>
+          </div>
+
+          {legendOpen && (
+            <div className="grid grid-cols-1 gap-3 p-3 text-[11px] sm:grid-cols-3 sm:gap-4">
+              {/* Kolom 1: Status TPS & Warna Poligon (klik untuk buka tab TPS / toggle poligon) */}
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("tps")}
+                  className="flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-[#134E4A] uppercase hover:underline"
+                >
+                  <img src="/images/icon-tps.jpg" alt="" className="h-4 w-4 rounded-full border border-[#D1DDD9] object-cover" />
+                  <span>TPS (%) &amp; Poligon</span>
+                </button>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#1D5C53] text-[8px] font-black text-white">%</span>
+                  <span className="h-3.5 w-3.5 shrink-0 rounded-xs border border-[#1B2A28]/25 bg-[#16A34A]" />
+                  <span className="font-semibold">Aman (&lt;70%)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-[#D97706] text-[8px] font-black text-[#1B2A28]">%</span>
+                  <span className="h-3.5 w-3.5 shrink-0 rounded-xs border border-[#1B2A28]/25 bg-[#EAB308]" />
+                  <span className="font-semibold">Waspada (70–89%)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#B91C1C] text-[8px] font-black text-white">%</span>
+                  <span className="h-3.5 w-3.5 shrink-0 rounded-xs border border-[#1B2A28]/25 bg-[#DC2626]" />
+                  <span className="font-semibold">Krisis (&ge;90%)</span>
+                </div>
+              </div>
+
+              {/* Kolom 2: Ikon Fasilitas & Rute Interaktif (match 100% dengan marker peta) */}
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-bold tracking-wide text-[#4B5E5B] uppercase">
+                  Ikon &amp; Rute (Klik)
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("tps");
+                    setSelectedTpa("SARIMUKTI");
+                    setSelectedTps(null);
+                    setSelectedKel(null);
+                    setDrawerOpen(true);
+                    mapRef.current?.flyTo({
+                      center: [TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat],
+                      zoom: 12.5,
+                      duration: 700,
+                    });
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left font-semibold transition-colors hover:bg-[#E6F2EF]"
+                >
+                  <img src="/images/icon-tpa.jpg" alt="TPA Sarimukti" className="h-5 w-5 shrink-0 rounded-full border border-[#1B2A28] object-cover" />
+                  <span>TPA Sarimukti</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("liar")}
+                  className={`flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left font-semibold transition-colors hover:bg-[#FEE2E2]/60 ${
+                    activeTab === "liar" ? "bg-[#FEE2E2]/70 text-[#B91C1C]" : ""
+                  }`}
+                >
+                  <img src="/images/icon-sampah.jpg" alt="Tumpukan Sampah" className="h-5 w-5 shrink-0 rounded-full border border-[#B91C1C] object-cover" />
+                  <span>Tumpukan Sampah</span>
+                </button>
+                {canViewTrucks && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("truk")}
+                    className={`flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left font-semibold transition-colors hover:bg-[#FEF3C7]/60 ${
+                      activeTab === "truk" ? "bg-[#FEF3C7]/70 text-[#B45309]" : ""
+                    }`}
+                  >
+                    <img src="/images/icon-truk.jpg" alt="Mobil Truk" className="h-5 w-5 shrink-0 rounded-md border border-[#D97706] object-cover" />
+                    <span>Mobil Truk &amp; Rute</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Kolom 3: Batas Administrasi & Toggle Poligon */}
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-bold tracking-wide text-[#4B5E5B] uppercase">
+                  Batas Wilayah
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-0.5 w-5 shrink-0 bg-[#1D5C53]" />
+                  <span className="font-semibold">Batas Kota Bandung</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-0.5 w-5 shrink-0 border-t-2 border-dashed border-[#2E6F8E]" />
+                  <span className="font-semibold">Batas Kab. Bandung</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAllData((v) => !v)}
+                  className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
+                >
+                  <span className="inline-block h-0.5 w-5 shrink-0 bg-[#1B2A28]/50" />
+                  <span>Batas Kel. ({showAllData ? "Warna On" : "Warna Off"})</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

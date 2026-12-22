@@ -8,13 +8,15 @@ import { signOut } from "next-auth/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Role } from "@prisma/client";
 import { SharedPill } from "@/components/motion/Primitives";
+import { smoothScrollToTop } from "@/lib/smooth-scroll";
 import {
   LayoutDashboard,
   Map,
   Upload,
   ClipboardCheck,
   AlertTriangle,
-  Sparkles,
+  Recycle,
+  QrCode,
   HelpCircle,
   LogOut,
   Search,
@@ -70,9 +72,10 @@ export function DashboardShell({
     { href: "/dashboard", label: "Dashboard", shortLabel: "Beranda", icon: LayoutDashboard, show: true, mobileCore: true },
     { href: "/peta", label: "Peta Geospasial", shortLabel: "Peta", icon: Map, show: true, mobileCore: true },
     { href: "/input-data", label: "Input Setoran", shortLabel: "Input", icon: Upload, show: isAdminTps || isSuperAdmin, mobileCore: isAdminTps || isSuperAdmin },
-    { href: "/laporan", label: "Laporan & Peringkat", shortLabel: "Laporan", icon: ClipboardCheck, show: isPemantau || isAdminTps || isSuperAdmin, mobileCore: isPemantau || isAdminTps || isSuperAdmin },
-    { href: "/pelaporan", label: "Kirim Laporan", shortLabel: "Lapor", icon: AlertTriangle, show: isWarga || isSuperAdmin, mobileCore: isWarga },
-    { href: "/rekomendasi-ai", label: "AI Daur Ulang", shortLabel: "AI", icon: Sparkles, show: true, mobileCore: isWarga },
+    { href: "/histori-truk", label: "Histori & QR Truk", shortLabel: "QR Truk", icon: QrCode, show: isAdminTps || isPemantau || isSuperAdmin, mobileCore: isAdminTps || isPemantau },
+    { href: "/laporan", label: "Laporan & Peringkat", shortLabel: "Laporan", icon: ClipboardCheck, show: isPemantau || isAdminTps || isSuperAdmin, mobileCore: isPemantau || isSuperAdmin },
+    { href: "/lapor-sampah", label: "Lapor Sampah", shortLabel: "Lapor", icon: AlertTriangle, show: isWarga || isSuperAdmin, mobileCore: isWarga },
+    { href: "/rekomendasi-ai", label: "AI Daur Ulang", shortLabel: "AI", icon: Recycle, show: true, mobileCore: isWarga },
     { href: "/faq", label: "Pusat FAQ", shortLabel: "FAQ", icon: HelpCircle, show: true, mobileCore: false },
   ].filter((item) => item.show);
 
@@ -97,23 +100,22 @@ export function DashboardShell({
           <Link
             href="/dashboard"
             onClick={(e) => {
-              if (window.scrollY > 40) {
+              if (window.scrollY > 20) {
                 e.preventDefault();
-                window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+                smoothScrollToTop(680);
               }
             }}
             className="flex items-center gap-2.5"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+            <span className="inline-flex items-center rounded-xl bg-white px-2.5 py-1 shadow-sm">
               <Image
-                src="/images/geosirkul-icon.png"
-                alt=""
-                width={32}
-                height={32}
-                className="h-7 w-7 object-contain"
+                src="/images/geosirkul-logo.jpg"
+                alt="GeoSirkul"
+                width={136}
+                height={47}
+                className="h-8 w-auto object-contain"
               />
             </span>
-            <span className="text-lg font-extrabold tracking-tight text-white">GeoSirkul</span>
           </Link>
           <p className="mt-3 text-sm font-semibold text-[#E6F2EF]">{ROLE_GREETING[user.role]}</p>
           <p className="text-xs text-white/70">Bandung Raya · 32.73 &amp; 32.04</p>
@@ -143,7 +145,7 @@ export function DashboardShell({
 
         <div className="border-t border-white/15 p-4">
           <div className="flex items-center gap-3 rounded-xl bg-white/10 p-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D97706] text-xs font-extrabold text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-xs font-extrabold text-[#1B2A28]">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -165,7 +167,7 @@ export function DashboardShell({
       {/* Main Column */}
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col lg:pl-64">
         {/* Desktop Top Bar */}
-        <header className="sticky top-0 z-20 hidden h-16 items-center justify-between gap-4 border-b border-[#D1DDD9] bg-white/95 px-6 backdrop-blur lg:flex">
+        <header className="sticky top-0 z-20 hidden h-[68px] items-center justify-between gap-4 border-b border-[#D1DDD9] bg-[#F8F9FA] px-6 lg:flex">
           <form onSubmit={handleSearchSubmit} className="relative w-full max-w-md">
             <label htmlFor="global-dash-search" className="sr-only">Cari TPS atau wilayah</label>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5E5B]" aria-hidden="true" />
@@ -175,7 +177,7 @@ export function DashboardShell({
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Cari TPS, alamat, atau kecamatan..."
-              className="h-10 w-full rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] pl-9 pr-3 text-sm text-[#1B2A28] outline-none transition focus:border-[#1D5C53] focus:bg-white"
+              className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] bg-white pl-9 pr-3 text-sm text-[#1B2A28] focus:border-[#1D5C53]"
             />
           </form>
 
@@ -186,7 +188,7 @@ export function DashboardShell({
               aria-expanded={profileOpen}
               className="flex items-center gap-2.5 rounded-lg border border-[#D1DDD9] bg-white px-2.5 py-1.5 text-left transition hover:border-[#1D5C53]"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1D5C53] text-xs font-extrabold text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1D5C53] text-xs font-extrabold text-white">
                 {initials}
               </span>
               <span className="hidden xl:block">
@@ -234,7 +236,7 @@ export function DashboardShell({
         {/* Mobile Sticky Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-[#1D5C53] px-4 text-white shadow-sm lg:hidden">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D97706] text-xs font-extrabold text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-xs font-extrabold text-[#1B2A28]">
               {initials}
             </div>
             <div className="min-w-0">
@@ -266,7 +268,7 @@ export function DashboardShell({
         {/* Mobile Fixed Bottom Navigation Bar */}
         <nav
           aria-label="Navigasi Cepat"
-          className="fixed inset-x-0 bottom-0 z-30 grid h-16 border-t border-[#D1DDD9] bg-white/95 backdrop-blur lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid h-16 border-t border-[#D1DDD9] bg-white lg:hidden"
           style={{ gridTemplateColumns: `repeat(${mobileTabs.length}, minmax(0, 1fr))` }}
         >
           {mobileTabs.map((item) => {
@@ -283,7 +285,7 @@ export function DashboardShell({
                 }
               >
                 <span className="relative flex h-7 w-12 items-center justify-center">
-                  {active && <SharedPill layoutId="dash-mobile-pill" className="rounded-full bg-[#E6F2EF]" />}
+                  {active && <SharedPill layoutId="dash-mobile-pill" className="rounded-lg bg-[#E6F2EF]" />}
                   <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
                 </span>
                 <span>{item.shortLabel}</span>

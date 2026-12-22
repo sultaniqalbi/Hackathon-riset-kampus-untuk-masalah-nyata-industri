@@ -12,10 +12,10 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
+  Lock,
   Mail,
   RefreshCw,
-  ShieldCheck,
+  User,
   X,
 } from "lucide-react";
 
@@ -71,7 +71,7 @@ function GoogleIcon() {
 }
 
 const INPUT_CLASS =
-  "min-h-[48px] w-full rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-3.5 text-base text-[#1B2A28] placeholder:text-[#4B5E5B]/65 transition-colors duration-150 hover:border-[#9EB5AE] focus:border-[#1D5C53] focus:outline-none focus:ring-2 focus:ring-[#1D5C53]/15";
+  "min-h-[42px] w-full rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] px-3 py-2 text-sm text-[#1B2A28] placeholder:text-[#4B5E5B]/60 transition-colors duration-150 hover:border-[#9EB5AE] focus:border-[#1D5C53] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1D5C53]/15";
 
 export function LoginModal({
   isOpen,
@@ -91,7 +91,6 @@ export function LoginModal({
   const widgetIdRef = useRef<number | null>(null);
   const pressedOutsideRef = useRef(false);
 
-  const [hasOpened, setHasOpened] = useState(false);
   const [isCompactCaptcha, setIsCompactCaptcha] = useState(false);
   const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
 
@@ -137,7 +136,6 @@ export function LoginModal({
     if (!dialog) return;
 
     if (isOpen) {
-      setHasOpened(true);
       const compact = typeof window !== "undefined" && window.innerWidth < 420;
       setIsCompactCaptcha(compact);
       if (!dialog.open) {
@@ -194,7 +192,7 @@ export function LoginModal({
     });
   }, [isOpen, mode, forgotStep]);
 
-  // Render Google reCAPTCHA v2 checkbox cleanly when modal is open in login/register mode
+  // Render Google reCAPTCHA v2 checkbox cleanly once when modal opens (shared across login & register)
   useEffect(() => {
     if (!isOpen || mode === "forgot" || !recaptchaSiteKey) {
       return;
@@ -202,52 +200,65 @@ export function LoginModal({
     const container = captchaContainerRef.current;
     if (!container) return;
 
-    const grecaptcha = typeof window !== "undefined" ? window.grecaptcha : undefined;
-    if (!scriptLoaded && !grecaptcha) return;
-    if (!grecaptcha) return;
-    if (widgetIdRef.current !== null) return;
+    if (widgetIdRef.current !== null && window.grecaptcha) {
+      try {
+        window.grecaptcha.reset(widgetIdRef.current);
+        setRecaptchaToken("");
+      } catch {
+        // ignore
+      }
+      return;
+    }
 
     let cancelled = false;
-    try {
-      grecaptcha.ready(() => {
-        if (
-          cancelled ||
-          !captchaContainerRef.current ||
-          widgetIdRef.current !== null ||
-          !window.grecaptcha
-        ) {
-          return;
-        }
-        if (captchaContainerRef.current.childElementCount > 0) {
-          captchaContainerRef.current.textContent = "";
-        }
-        widgetIdRef.current = window.grecaptcha.render(captchaContainerRef.current, {
-          sitekey: recaptchaSiteKey,
-          size: isCompactCaptcha ? "compact" : "normal",
-          callback: (token: string) => setRecaptchaToken(token),
-          "expired-callback": () => setRecaptchaToken(""),
+    let pollId: number | null = null;
+
+    const tryRender = () => {
+      const grecaptcha = typeof window !== "undefined" ? window.grecaptcha : undefined;
+      if (!grecaptcha || !captchaContainerRef.current || widgetIdRef.current !== null) return false;
+      try {
+        grecaptcha.ready(() => {
+          if (
+            cancelled ||
+            !captchaContainerRef.current ||
+            widgetIdRef.current !== null ||
+            !window.grecaptcha
+          ) {
+            return;
+          }
+          if (captchaContainerRef.current.childElementCount > 0) {
+            captchaContainerRef.current.textContent = "";
+          }
+          widgetIdRef.current = window.grecaptcha.render(captchaContainerRef.current, {
+            sitekey: recaptchaSiteKey,
+            size: isCompactCaptcha ? "compact" : "normal",
+            callback: (token: string) => setRecaptchaToken(token),
+            "expired-callback": () => setRecaptchaToken(""),
+          });
+          setWidgetMounted(true);
+          setCaptchaFailed(false);
         });
-        setWidgetMounted(true);
-        setCaptchaFailed(false);
-      });
-    } catch {
-      setCaptchaFailed(true);
+        return true;
+      } catch {
+        setCaptchaFailed(true);
+        return true;
+      }
+    };
+
+    if (!tryRender()) {
+      pollId = window.setInterval(() => {
+        if (tryRender() && pollId !== null) {
+          window.clearInterval(pollId);
+          pollId = null;
+        }
+      }, 120);
     }
 
     return () => {
       cancelled = true;
+      if (pollId !== null) window.clearInterval(pollId);
     };
   }, [isOpen, mode, scriptLoaded, recaptchaSiteKey, isCompactCaptcha]);
-
-  // Reset widget ref when switching away from login/register or between them so container re-renders cleanly
-  useEffect(() => {
-    widgetIdRef.current = null;
-    setWidgetMounted(false);
-    setRecaptchaToken("");
-    if (captchaContainerRef.current) {
-      captchaContainerRef.current.textContent = "";
-    }
-  }, [mode]);
 
   function isPointerOutsideDialog(e: React.PointerEvent<HTMLDialogElement>): boolean {
     const dialog = dialogRef.current;
@@ -524,7 +535,7 @@ export function LoginModal({
 
   return (
     <>
-      {hasOpened && recaptchaSiteKey && (
+      {recaptchaSiteKey && (
         <Script
           src="https://www.google.com/recaptcha/api.js?render=explicit&hl=id"
           strategy="afterInteractive"
@@ -542,139 +553,93 @@ export function LoginModal({
         }}
         onPointerDown={handleDialogPointerDown}
         onPointerUp={handleDialogPointerUp}
-        className="m-auto w-[calc(100%-1.5rem)] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border-0 bg-[#FFFFFF] p-0 text-[#1B2A28] shadow-2xl ring-1 ring-[#D1DDD9]/80 md:max-w-3xl"
+        className="m-auto w-[calc(100%-1.25rem)] max-w-[calc(100vw-1.25rem)] overflow-hidden rounded-xl border border-[#D1DDD9] bg-white p-0 text-[#1B2A28] shadow-xl md:max-w-4xl"
       >
-        <div className="grid max-h-[92dvh] overflow-y-auto md:grid-cols-12 md:overflow-hidden">
-          {/* Left Panel: Clean Deep Pine with Dummy Logo Placeholder */}
-          <aside className="surface-dark relative flex items-center justify-center overflow-hidden bg-[#1D5C53] px-6 py-5 text-[#FFFFFF] md:col-span-5 md:flex-col md:p-8">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 360 520"
-              fill="none"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.1]"
-              preserveAspectRatio="xMidYMid slice"
-            >
-              <path
-                d="M-30 95 C 65 45, 145 135, 235 100 C 295 76, 335 40, 395 70"
-                stroke="#E6F2EF"
-                strokeWidth="1.25"
+        <div className="grid max-h-[94dvh] overflow-y-auto md:grid-cols-12">
+          {/* Left Panel: Deep Pine + Custom 3D GeoSirkul Illustration */}
+          <aside className="surface-dark relative hidden flex-col items-center justify-between overflow-hidden bg-[#133B35] p-6 text-center text-[#FFFFFF] md:col-span-5 md:flex">
+            <p className="relative z-10 text-balance text-base font-semibold leading-snug text-[#E6F2EF]">
+              Pantau TPS, lapor sampah, dan kelola daur ulang{" "}
+              <span className="font-bold text-[#FBBF24]">Bandung Raya</span> secara real-time.
+            </p>
+            <div className="relative z-10 my-auto w-full max-w-[260px]">
+              <Image
+                src="/images/login-illustration.jpg"
+                alt="Ilustrasi pengelolaan sampah geospasial GeoSirkul"
+                width={520}
+                height={520}
+                className="h-auto w-full rounded-2xl object-contain"
               />
-              <path
-                d="M-30 175 C 80 125, 170 215, 265 170 C 320 145, 350 120, 395 145"
-                stroke="#E6F2EF"
-                strokeWidth="1.25"
-              />
-              <path
-                d="M-40 325 C 55 275, 135 355, 230 320 C 305 292, 345 255, 395 285"
-                stroke="#E6F2EF"
-                strokeWidth="1.25"
-              />
-              <path
-                d="M-30 435 C 75 395, 170 465, 275 430 C 330 411, 360 390, 395 410"
-                stroke="#E6F2EF"
-                strokeWidth="1.25"
-              />
-            </svg>
-
-            {/* Brand Logo GeoSirkul */}
-            <div className="relative z-10 flex items-center gap-3.5 md:flex-col md:gap-4 md:text-center">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-md md:h-28 md:w-56 md:rounded-2xl md:p-3">
-                <Image
-                  src="/images/geosirkul-icon.png"
-                  alt="Logo GeoSirkul"
-                  width={44}
-                  height={44}
-                  className="h-9 w-9 object-contain md:hidden"
-                />
-                <Image
-                  src="/images/geosirkul-logo.jpg"
-                  alt="Logo GeoSirkul"
-                  width={208}
-                  height={72}
-                  className="hidden h-auto w-full object-contain md:block"
-                />
-              </div>
-              <div className="md:space-y-0.5">
-                <div className="text-base font-bold tracking-tight text-white md:hidden">
-                  GeoSirkul
-                </div>
-                <div className="text-xs text-[#E6F2EF]/85">geosirkul.web.id</div>
-              </div>
             </div>
+            <p className="relative z-10 text-[11px] text-[#E6F2EF]/75">
+              Portal Terintegrasi · Kota &amp; Kab. Bandung
+            </p>
           </aside>
 
-          {/* Right Form Panel */}
-          <div className="min-w-0 bg-[#FFFFFF] p-5 sm:p-8 md:col-span-7 md:max-h-[88dvh] md:overflow-y-auto">
-            <div className="mb-5 flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-[#E6F2EF] px-2.5 py-1 text-xs font-semibold text-[#1D5C53]">
-                  {mode !== "forgot" ? (
+          {/* Right Form Panel: Centered Brand, Clean Icon Inputs */}
+          <div className="relative min-w-0 bg-[#FFFFFF] p-5 sm:p-6 md:col-span-7 md:max-h-[94dvh] md:overflow-y-auto">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup popup masuk"
+              className="btn-tactile absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] text-[#4B5E5B] hover:border-[#1D5C53] hover:bg-[#E6F2EF] hover:text-[#1D5C53]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div className="mb-4 flex flex-col items-center text-center">
+              <Image
+                src="/images/geosirkul-logo.jpg"
+                alt="Logo GeoSirkul"
+                width={150}
+                height={52}
+                className="h-8 w-auto object-contain"
+              />
+              <h1
+                id="login-modal-title"
+                className="mt-2.5 text-balance text-xl font-extrabold tracking-tight text-[#1B2A28]"
+              >
+                {mode === "login"
+                  ? "Hai, selamat datang kembali"
+                  : mode === "register"
+                    ? "Buat Akun Warga"
+                    : "Atur Ulang Kata Sandi"}
+              </h1>
+              {mode !== "forgot" && (
+                <p className="mt-1 text-xs text-[#4B5E5B]">
+                  {mode === "login" ? (
                     <>
-                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Dilindungi Google reCAPTCHA</span>
+                      Belum punya akun?{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("register");
+                          setLoginError(null);
+                          setLoginNotice(null);
+                        }}
+                        className="font-bold text-[#B45309] hover:underline"
+                      >
+                        Daftar gratis
+                      </button>
                     </>
                   ) : (
                     <>
-                      <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Verifikasi OTP Email</span>
+                      Sudah punya akun?{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("login");
+                          setLoginError(null);
+                        }}
+                        className="font-bold text-[#1D5C53] hover:underline"
+                      >
+                        Masuk sekarang
+                      </button>
                     </>
                   )}
-                </span>
-                <h1
-                  id="login-modal-title"
-                  className="mt-2.5 text-balance text-2xl font-extrabold tracking-tight text-[#1B2A28]"
-                >
-                  {mode === "login"
-                    ? "Masuk ke Akun Anda"
-                    : mode === "register"
-                      ? "Daftar Akun Warga"
-                      : "Atur Ulang Kata Sandi"}
-                </h1>
-              </div>
-
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Tutup popup masuk"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] text-[#4B5E5B] transition-colors duration-150 hover:border-[#1D5C53] hover:bg-[#E6F2EF] hover:text-[#1D5C53]"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
+                </p>
+              )}
             </div>
-
-            {mode !== "forgot" && (
-              <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg bg-[#F9FBF9] p-1 border border-[#D1DDD9]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("login");
-                    setLoginError(null);
-                  }}
-                  className={
-                    mode === "login"
-                      ? "min-h-[38px] rounded-md bg-[#1D5C53] text-xs font-bold text-white"
-                      : "min-h-[38px] rounded-md text-xs font-semibold text-[#4B5E5B] hover:text-[#1B2A28]"
-                  }
-                >
-                  Masuk
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("register");
-                    setLoginError(null);
-                    setLoginNotice(null);
-                  }}
-                  className={
-                    mode === "register"
-                      ? "min-h-[38px] rounded-md bg-[#1D5C53] text-xs font-bold text-white"
-                      : "min-h-[38px] rounded-md text-xs font-semibold text-[#4B5E5B] hover:text-[#1B2A28]"
-                  }
-                >
-                  Daftar Akun
-                </button>
-              </div>
-            )}
 
             {mode === "register" ? (
               <div>
@@ -688,97 +653,84 @@ export function LoginModal({
                   </div>
                 )}
 
-                <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
-                  <div>
-                    <label htmlFor="modal-reg-name" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-                      Nama Lengkap <span className="text-[#B91C1C]">*</span>
-                    </label>
-                    <input
-                      id="modal-reg-name"
-                      type="text"
-                      required
-                      minLength={2}
-                      maxLength={80}
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
-                      placeholder="Nama lengkap Anda"
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="modal-reg-email" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-                      Alamat Email <span className="text-[#B91C1C]">*</span>
-                    </label>
-                    <input
-                      id="modal-reg-email"
-                      type="email"
-                      required
-                      maxLength={254}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nama@email.com"
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="modal-reg-password" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-                      Kata Sandi <span className="text-[#B91C1C]">*</span>
-                    </label>
-                    <input
-                      id="modal-reg-password"
-                      type={showPassword ? "text" : "password"}
-                      required
-                      minLength={8}
-                      maxLength={128}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Min. 8 karakter (huruf, angka, simbol)"
-                      className={INPUT_CLASS}
-                    />
-                    <p className="mt-1 text-[11px] text-[#4B5E5B]">
-                      Wajib minimal 8 karakter kombinasi huruf, angka, dan simbol (contoh: !@#$).
-                    </p>
-                  </div>
-                  <div>
-                    <label htmlFor="modal-reg-confirm" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-                      Ulangi Kata Sandi <span className="text-[#B91C1C]">*</span>
-                    </label>
-                    <input
-                      id="modal-reg-confirm"
-                      type={showPassword ? "text" : "password"}
-                      required
-                      minLength={8}
-                      maxLength={128}
-                      value={regConfirmPassword}
-                      onChange={(e) => setRegConfirmPassword(e.target.value)}
-                      placeholder="Ketik ulang kata sandi"
-                      className={INPUT_CLASS}
-                    />
+                <form id="modal-register-form" onSubmit={handleRegisterSubmit} className="space-y-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="modal-reg-name" className="mb-1 block text-xs font-semibold text-[#1B2A28]">
+                        Nama Lengkap <span className="text-[#B91C1C]">*</span>
+                      </label>
+                      <div className="relative">
+                        <User className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4B5E5B]" aria-hidden="true" />
+                        <input
+                          id="modal-reg-name"
+                          type="text"
+                          required
+                          minLength={2}
+                          maxLength={80}
+                          value={regName}
+                          onChange={(e) => setRegName(e.target.value)}
+                          placeholder="Nama lengkap"
+                          className={`${INPUT_CLASS} pl-9`}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="modal-reg-email" className="mb-1 block text-xs font-semibold text-[#1B2A28]">
+                        Alamat Email <span className="text-[#B91C1C]">*</span>
+                      </label>
+                      <div className="relative">
+                        <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4B5E5B]" aria-hidden="true" />
+                        <input
+                          id="modal-reg-email"
+                          type="email"
+                          required
+                          maxLength={254}
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="nama@email.com"
+                          className={`${INPUT_CLASS} pl-9`}
+                        />
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="flex min-h-[84px] w-full flex-col items-center justify-center rounded-lg bg-[#F9FBF9] py-2">
-                    {!widgetMounted && !captchaFailed && recaptchaSiteKey && (
-                      <div
-                        aria-hidden="true"
-                        className={`skeleton-shimmer rounded border border-[#D1DDD9] bg-[#E6F2EF]/60 ${
-                          isCompactCaptcha ? "h-[144px] w-[164px]" : "h-[78px] w-[304px] max-w-full"
-                        }`}
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="modal-reg-password" className="mb-1 block text-xs font-semibold text-[#1B2A28]">
+                        Kata Sandi <span className="text-[#B91C1C]">*</span>
+                      </label>
+                      <input
+                        id="modal-reg-password"
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={8}
+                        maxLength={128}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Min. 8 karakter"
+                        className={INPUT_CLASS}
                       />
-                    )}
-                    <div
-                      ref={captchaContainerRef}
-                      className={widgetMounted ? "flex justify-center" : "sr-only"}
-                    />
+                    </div>
+                    <div>
+                      <label htmlFor="modal-reg-confirm" className="mb-1 block text-xs font-semibold text-[#1B2A28]">
+                        Ulangi Kata Sandi <span className="text-[#B91C1C]">*</span>
+                      </label>
+                      <input
+                        id="modal-reg-confirm"
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={8}
+                        maxLength={128}
+                        value={regConfirmPassword}
+                        onChange={(e) => setRegConfirmPassword(e.target.value)}
+                        placeholder="Ketik ulang sandi"
+                        className={INPUT_CLASS}
+                      />
+                    </div>
                   </div>
-
-                  <button
-                    type="submit"
-                    disabled={loginLoading}
-                    aria-busy={loginLoading}
-                    className="min-h-[48px] w-full rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {loginLoading ? "Mendaftarkan..." : "Daftar Sekarang"}
-                  </button>
+                  <p className="text-[11px] text-[#4B5E5B]">
+                    Wajib min. 8 karakter kombinasi huruf, angka, dan simbol (misal: !@#$).
+                  </p>
                 </form>
               </div>
             ) : mode === "login" ? (
@@ -786,7 +738,7 @@ export function LoginModal({
                 {loginNotice && (
                   <div
                     role="status"
-                    className="mb-4 flex items-start gap-2 rounded-lg border border-[#1D5C53] bg-[#E6F2EF] p-3 text-xs font-medium text-[#1D5C53]"
+                    className="mb-3 flex items-start gap-2 rounded-lg border border-[#1D5C53] bg-[#E6F2EF] p-2.5 text-xs font-medium text-[#1D5C53]"
                   >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{loginNotice}</span>
@@ -796,46 +748,49 @@ export function LoginModal({
                 {loginError && (
                   <div
                     role="alert"
-                    className="mb-4 flex items-start gap-2 rounded-lg border border-[#B91C1C] bg-[#FEF2F2] p-3 text-xs font-medium text-[#B91C1C]"
+                    className="mb-3 flex items-start gap-2 rounded-lg border border-[#B91C1C] bg-[#FEF2F2] p-2.5 text-xs font-medium text-[#B91C1C]"
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{loginError}</span>
                   </div>
                 )}
 
-                <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <form id="modal-login-form" onSubmit={handleLoginSubmit} className="space-y-2.5">
                   <div>
                     <label
                       htmlFor="modal-login-email"
-                      className="mb-1.5 block text-sm font-medium text-[#1B2A28]"
+                      className="mb-1 block text-xs font-semibold text-[#1B2A28]"
                     >
                       Alamat Email{" "}
                       <span aria-hidden="true" className="text-[#B91C1C]">
                         *
                       </span>
                     </label>
-                    <input
-                      ref={emailInputRef}
-                      id="modal-login-email"
-                      name="email"
-                      type="email"
-                      required
-                      maxLength={254}
-                      autoComplete="username"
-                      spellCheck={false}
-                      enterKeyHint="next"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nama@geosirkul.web.id"
-                      className={INPUT_CLASS}
-                    />
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4B5E5B]" aria-hidden="true" />
+                      <input
+                        ref={emailInputRef}
+                        id="modal-login-email"
+                        name="email"
+                        type="email"
+                        required
+                        maxLength={254}
+                        autoComplete="username"
+                        spellCheck={false}
+                        enterKeyHint="next"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="nama@geosirkul.web.id"
+                        className={`${INPUT_CLASS} pl-9`}
+                      />
+                    </div>
                   </div>
 
                   <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <div className="mb-1 flex items-center justify-between gap-2">
                       <label
                         htmlFor="modal-login-password"
-                        className="text-sm font-medium text-[#1B2A28]"
+                        className="text-xs font-semibold text-[#1B2A28]"
                       >
                         Kata Sandi{" "}
                         <span aria-hidden="true" className="text-[#B91C1C]">
@@ -845,12 +800,13 @@ export function LoginModal({
                       <button
                         type="button"
                         onClick={openForgotMode}
-                        className="rounded px-1 py-0.5 text-xs font-semibold text-[#D97706] transition-colors duration-150 hover:text-[#B45309] hover:underline"
+                        className="rounded px-1 py-0.5 text-xs font-semibold text-[#B45309] transition-colors duration-150 hover:text-[#B45309] hover:underline"
                       >
                         Lupa kata sandi?
                       </button>
                     </div>
                     <div className="relative">
+                      <Lock className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4B5E5B]" aria-hidden="true" />
                       <input
                         id="modal-login-password"
                         name="password"
@@ -863,14 +819,14 @@ export function LoginModal({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Masukkan kata sandi"
-                        className={`${INPUT_CLASS} pr-12`}
+                        className={`${INPUT_CLASS} pl-9 pr-11`}
                       />
                       <button
                         type="button"
                         aria-pressed={showPassword}
                         aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                         onClick={() => setShowPassword((v) => !v)}
-                        className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-[#4B5E5B] transition-colors duration-150 hover:bg-[#E6F2EF] hover:text-[#1D5C53]"
+                        className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#4B5E5B] transition-colors duration-150 hover:bg-[#E6F2EF] hover:text-[#1D5C53]"
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -880,88 +836,108 @@ export function LoginModal({
                       </button>
                     </div>
                   </div>
-
-                  {/* Google reCAPTCHA v2 — single clean centered container with zero-CLS skeleton */}
-                  <div className="flex min-h-[84px] w-full flex-col items-center justify-center rounded-lg bg-[#F9FBF9] py-2">
-                    {!widgetMounted && !captchaFailed && recaptchaSiteKey && (
-                      <div
-                        aria-hidden="true"
-                        className={`skeleton-shimmer rounded border border-[#D1DDD9] bg-[#E6F2EF]/60 ${
-                          isCompactCaptcha ? "h-[144px] w-[164px]" : "h-[78px] w-[304px] max-w-full"
-                        }`}
-                      />
-                    )}
-                    <div
-                      ref={captchaContainerRef}
-                      className={widgetMounted ? "flex justify-center" : "sr-only"}
-                    />
-                    {!recaptchaSiteKey && (
-                      <p className="text-center text-xs text-[#B91C1C]">
-                        Konfigurasi Google reCAPTCHA belum aktif pada server.
-                      </p>
-                    )}
-                    {captchaFailed && IS_DEV && (
-                      <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs font-medium text-[#1B2A28]">
-                        <input
-                          type="checkbox"
-                          checked={recaptchaToken === "dev-recaptcha-bypass"}
-                          onChange={(e) =>
-                            setRecaptchaToken(e.target.checked ? "dev-recaptcha-bypass" : "")
-                          }
-                          className="h-4 w-4 accent-[#D97706]"
-                        />
-                        <span>Verifikasi anti-bot (mode dev lokal offline)</span>
-                      </label>
-                    )}
-                    {captchaFailed && !IS_DEV && (
-                      <div className="flex flex-col items-center gap-2 py-1 text-center text-xs text-[#B91C1C]">
-                        <span>Widget Google reCAPTCHA gagal dimuat. Periksa koneksi Anda.</span>
-                        <button
-                          type="button"
-                          onClick={() => window.location.reload()}
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#D1DDD9] bg-white px-3 py-1 font-semibold text-[#1D5C53] hover:bg-[#E6F2EF]"
-                        >
-                          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Muat Ulang</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loginLoading}
-                    aria-busy={loginLoading}
-                    className="min-h-[48px] w-full rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {loginLoading ? "Memverifikasi..." : "Masuk Sekarang"}
-                  </button>
                 </form>
+              </div>
+            ) : null}
 
-                {/* Google OAuth */}
-                <div className="my-4 flex items-center gap-3 text-xs text-[#4B5E5B]">
-                  <span className="h-px flex-1 bg-[#D1DDD9]" />
-                  <span>atau</span>
-                  <span className="h-px flex-1 bg-[#D1DDD9]" />
+            {/* Shared reCAPTCHA + Action Buttons for Login & Register (never unmounts between tabs!) */}
+            {mode !== "forgot" && (
+              <div className="mt-2.5 space-y-2.5">
+                <div className="relative flex min-h-[78px] w-full flex-col items-center justify-center rounded-lg bg-[#F9FBF9] py-1">
+                  {!widgetMounted && !captchaFailed && recaptchaSiteKey && (
+                    <div
+                      aria-hidden="true"
+                      className={`skeleton-shimmer rounded border border-[#D1DDD9] bg-[#E6F2EF]/60 ${
+                        isCompactCaptcha ? "h-[144px] w-[164px]" : "h-[78px] w-[304px] max-w-full"
+                      }`}
+                    />
+                  )}
+                  <div
+                    ref={captchaContainerRef}
+                    className={widgetMounted ? "flex justify-center" : "flex h-0 overflow-hidden justify-center"}
+                  />
+                  {!recaptchaSiteKey && (
+                    <p className="text-center text-xs text-[#B91C1C]">
+                      Konfigurasi Google reCAPTCHA belum aktif pada server.
+                    </p>
+                  )}
+                  {captchaFailed && IS_DEV && (
+                    <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs font-medium text-[#1B2A28]">
+                      <input
+                        type="checkbox"
+                        checked={recaptchaToken === "dev-recaptcha-bypass"}
+                        onChange={(e) =>
+                          setRecaptchaToken(e.target.checked ? "dev-recaptcha-bypass" : "")
+                        }
+                        className="h-4 w-4 accent-[#D97706]"
+                      />
+                      <span>Verifikasi anti-bot (mode dev lokal offline)</span>
+                    </label>
+                  )}
+                  {captchaFailed && !IS_DEV && (
+                    <div className="flex flex-col items-center gap-2 py-1 text-center text-xs text-[#B91C1C]">
+                      <span>Widget Google reCAPTCHA gagal dimuat. Periksa koneksi Anda.</span>
+                      <button
+                        type="button"
+                        onClick={() => window.location.reload()}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#D1DDD9] bg-white px-3 py-1 font-semibold text-[#1D5C53] hover:bg-[#E6F2EF]"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Muat Ulang</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
-                <button
-                  type="button"
-                  disabled={!googleEnabled}
-                  onClick={() => signIn("google", { callbackUrl: nextPath || "/dashboard" })}
-                  className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-lg border border-[#D1DDD9] bg-[#FFFFFF] px-4 py-2.5 text-sm font-semibold text-[#1B2A28] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-colors duration-150 hover:border-[#1D5C53] hover:bg-[#F9FBF9] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <GoogleIcon />
-                  <span>Masuk dengan Google</span>
-                </button>
-                {!googleEnabled && (
-                  <p className="mt-1.5 text-center text-[11px] text-[#4B5E5B]">
-                    Isi <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> di{" "}
-                    <code>.env</code> untuk mengaktifkan OAuth Google.
-                  </p>
+                {mode === "register" ? (
+                  <button
+                    type="submit"
+                    form="modal-register-form"
+                    disabled={loginLoading}
+                    aria-busy={loginLoading}
+                    className="btn-tactile min-h-[44px] w-full rounded-full bg-[#D97706] px-5 py-2 text-sm font-bold text-[#FFFFFF] shadow-sm hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {loginLoading ? "Mendaftarkan..." : "Daftar Sekarang"}
+                  </button>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <button
+                      type="submit"
+                      form="modal-login-form"
+                      disabled={loginLoading}
+                      aria-busy={loginLoading}
+                      className="btn-tactile min-h-[44px] w-full rounded-full bg-[#D97706] px-4 py-2 text-sm font-bold text-[#FFFFFF] shadow-sm hover:bg-[#B45309] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {loginLoading ? "Memverifikasi..." : "Masuk"}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={!googleEnabled}
+                      onClick={() => signIn("google", { callbackUrl: nextPath || "/dashboard" })}
+                      className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#D1DDD9] bg-[#FFFFFF] px-3 py-2 text-sm font-semibold text-[#1B2A28] hover:border-[#1D5C53] hover:bg-[#F9FBF9] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <GoogleIcon />
+                      <span>Masuk Google</span>
+                    </button>
+                  </div>
                 )}
+
+                <p className="border-t border-[#D1DDD9] pt-2 text-center text-[11px] text-[#4B5E5B]">
+                  Dengan masuk, Anda menyetujui{" "}
+                  <a href="/terms" className="font-semibold text-[#1D5C53] underline">
+                    Ketentuan
+                  </a>{" "}
+                  &amp;{" "}
+                  <a href="/privacy" className="font-semibold text-[#1D5C53] underline">
+                    Privasi Data
+                  </a>{" "}
+                  GeoSirkul.
+                </p>
               </div>
-            ) : (
+            )}
+
+            {mode === "forgot" && (
               <div>
                 {forgotError && (
                   <div

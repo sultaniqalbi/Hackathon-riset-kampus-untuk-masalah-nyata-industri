@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardShell } from "@/components/layout/DashboardShell";
+import { ForbiddenCard } from "@/components/status/ForbiddenCard";
 import { LaporanClient } from "@/features/reports/LaporanClient";
 
 export const metadata: Metadata = {
@@ -21,20 +21,12 @@ export default async function LaporanPage() {
 
   if (!allowed || !session?.user || !role) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16">
-        <div className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-8 text-center">
-          <h1 className="text-2xl font-extrabold text-[#1B2A28]">Akses Khusus Pemantau, Admin TPS &amp; Super Admin</h1>
-          <p className="mt-2 text-sm text-[#4B5E5B]">
-            Halaman peringkat kinerja TPS, ekspor PDF/CSV, dan pengelolaan laporan masuk hanya untuk petugas berwenang.
-          </p>
-          <Link
-            href="/?login=1&next=/laporan"
-            className="mt-6 inline-flex min-h-[48px] items-center rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#B45309]"
-          >
-            Masuk Sekarang
-          </Link>
-        </div>
-      </div>
+      <ForbiddenCard
+        isGuest={!session?.user}
+        userRole={role ?? null}
+        requiredRoleLabel="Pemantau DLH / Admin TPS"
+        nextPath="/laporan"
+      />
     );
   }
 
@@ -86,6 +78,7 @@ export default async function LaporanPage() {
         </div>
 
         <LaporanClient
+          role={role}
           rankedTps={rankedTps}
           initialReports={reports.map((r) => ({
             id: r.id,

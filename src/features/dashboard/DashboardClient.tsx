@@ -8,7 +8,7 @@ import {
   Upload,
   ClipboardCheck,
   AlertTriangle,
-  Sparkles,
+  QrCode,
   Search,
   ArrowUpDown,
   Bell,
@@ -21,8 +21,9 @@ import {
   Recycle,
 } from "lucide-react";
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
-import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
 import { AnimatedBar, RollingNumber, StaggerGroup, StaggerItem } from "@/components/motion/Primitives";
+import { DataSourceTag } from "@/components/ui/DataSourceTag";
+import { OfficialDataSection } from "./OfficialDataSection";
 
 export interface DashboardTpsRow {
   id: string;
@@ -149,7 +150,7 @@ export function DashboardClient({
     ? { href: "/input-data", label: "+ Catat Data Setoran" }
     : isPemantau
       ? { href: "/peta", label: "Lihat Peta Geospasial" }
-      : { href: "/pelaporan", label: "+ Buat Laporan" };
+      : { href: "/lapor-sampah", label: "+ Buat Laporan" };
 
   const quickActions = [
     {
@@ -167,6 +168,13 @@ export function DashboardClient({
       show: isAdminTps || isSuperAdmin,
     },
     {
+      href: "/histori-truk",
+      title: "Histori & QR Truk",
+      desc: "Cetak QR statis lokasi dan pantau log akumulatif scan sopir truk.",
+      icon: QrCode,
+      show: isAdminTps || isPemantau || isSuperAdmin,
+    },
+    {
       href: "/laporan",
       title: "Laporan & Peringkat",
       desc: "Verifikasi laporan warga masuk dan ekspor peringkat TPS.",
@@ -174,16 +182,16 @@ export function DashboardClient({
       show: isPemantau || isAdminTps || isSuperAdmin,
     },
     {
-      href: "/pelaporan",
-      title: "Kirim Laporan Sampah",
+      href: "/lapor-sampah",
+      title: "Lapor Sampah Liar",
       desc: "Laporkan titik sampah liar atau sungai disertai bukti foto.",
       icon: AlertTriangle,
       show: isWarga || isSuperAdmin,
     },
     {
       href: "/peta?tab=truk",
-      title: "Tracking Truk TPA",
-      desc: "Cek rute landai menuju TPA Sarimukti dan slot bongkar.",
+      title: "Rute & Slot TPA",
+      desc: "Cek rute landai menuju TPA Sarimukti dan kondisi jalur.",
       icon: Truck,
       show: isAdminTps || isPemantau || isSuperAdmin,
     },
@@ -191,7 +199,7 @@ export function DashboardClient({
       href: "/rekomendasi-ai",
       title: "AI Daur Ulang",
       desc: "Unggah foto atau pilih jenis sampah untuk rekomendasi olahan lokal.",
-      icon: Sparkles,
+      icon: Recycle,
       show: true,
     },
   ].filter((item) => item.show);
@@ -214,7 +222,7 @@ export function DashboardClient({
           </div>
           <Link
             href="/laporan"
-            className="inline-flex min-h-[38px] items-center rounded-lg bg-[#B91C1C] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#991B1B]"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-[#B91C1C] px-3.5 py-1.5 text-xs font-bold text-white transition-colors duration-150 hover:bg-[#991B1B]"
           >
             Tindak Lanjuti Sekarang
           </Link>
@@ -239,15 +247,15 @@ export function DashboardClient({
           <button
             type="button"
             onClick={requestNotif}
-            className="inline-flex min-h-[38px] items-center rounded-lg bg-[#D97706] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#B45309]"
+            className="btn-tactile inline-flex min-h-[44px] items-center rounded-lg bg-[#D97706] px-3.5 py-1.5 text-xs font-bold text-[#1B2A28] hover:bg-[#C76C06]"
           >
             Aktifkan Notifikasi
           </button>
         )}
       </div>
 
-      {/* Hero Welcome Card */}
-      <section className="rounded-2xl bg-[#1D5C53] p-5 text-white shadow-sm lg:p-7">
+      {/* Hero Welcome Banner */}
+      <section className="surface-dark rounded-xl bg-[#1D5C53] p-5 text-white lg:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
             <h1 className="text-balance text-2xl font-extrabold tracking-tight text-white lg:text-3xl">
@@ -261,7 +269,7 @@ export function DashboardClient({
           </div>
           <Link
             href={primaryCta.href}
-            className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D97706] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#B45309]"
+            className="btn-tactile inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#D97706] px-5 py-2.5 text-sm font-bold text-[#1B2A28] hover:bg-[#C76C06]"
           >
             <span>{primaryCta.label}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -269,92 +277,92 @@ export function DashboardClient({
         </div>
       </section>
 
-      {/* 4-Col KPI Grid */}
+      {/* Hairline-Divided KPI Summary Strip */}
       {isWarga ? (
-        <section aria-label="Ringkasan statistik Anda" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
-            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+        <dl aria-label="Ringkasan statistik Anda" className="grid grid-cols-2 divide-y divide-[#D1DDD9] rounded-xl border border-[#D1DDD9] bg-white lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <div className="border-r border-[#D1DDD9] p-4 lg:border-r-0 lg:p-5">
+            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
               <span>Laporan Saya</span>
               <FileWarning className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-            </div>
-            <div className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+            </dt>
+            <dd className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
               <RollingNumber value={metrics.myReportsTotal} />
-            </div>
+            </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Total laporan terkirim</div>
           </div>
-          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
-            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+          <div className="p-4 lg:p-5">
+            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
               <span>Diproses</span>
-              <Clock className="h-4 w-4 text-[#D97706]" aria-hidden="true" />
-            </div>
-            <div className="mt-1.5 text-2xl font-extrabold text-[#B45309] lg:text-3xl">
+              <Clock className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
+            </dt>
+            <dd className="mt-1.5 text-2xl font-extrabold text-[#B45309] lg:text-3xl">
               <RollingNumber value={metrics.myReportsInProgress} />
-            </div>
+            </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Sedang ditindaklanjuti</div>
           </div>
-          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
-            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+          <div className="border-r border-[#D1DDD9] p-4 lg:border-r-0 lg:p-5">
+            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
               <span>Selesai</span>
               <CheckCircle2 className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-            </div>
-            <div className="mt-1.5 text-2xl font-extrabold text-[#1D5C53] lg:text-3xl">
+            </dt>
+            <dd className="mt-1.5 text-2xl font-extrabold text-[#1D5C53] lg:text-3xl">
               <RollingNumber value={metrics.myReportsDone} />
-            </div>
+            </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Telah ditangani petugas</div>
           </div>
-          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
-            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+          <div className="p-4 lg:p-5">
+            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
               <span>Daur Ulang Kota</span>
               <Recycle className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-            </div>
-            <div className="mt-1.5 text-2xl font-extrabold tabular-nums text-[#1B2A28] lg:text-3xl">
+            </dt>
+            <dd className="mt-1.5 text-2xl font-extrabold tabular-nums text-[#1B2A28] lg:text-3xl">
               {formatKg(totalRecycled)}
-            </div>
+            </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Akumulasi TPS terkelola</div>
           </div>
-        </section>
+        </dl>
       ) : (
-        <section aria-label="Ringkasan statistik operasional" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
-            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+        <dl aria-label="Ringkasan statistik operasional" className="grid grid-cols-2 divide-y divide-[#D1DDD9] rounded-xl border border-[#D1DDD9] bg-white lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <div className="border-r border-[#D1DDD9] p-4 lg:border-r-0 lg:p-5">
+            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
               <span>Total Laporan Masuk</span>
               <ClipboardCheck className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-            </div>
-            <div className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+            </dt>
+            <dd className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
               <RollingNumber value={metrics.totalReports} />
-            </div>
+            </dd>
             <div className="mt-0.5 text-[11px] text-[#1D5C53]">{metrics.doneReports} selesai ditangani</div>
           </div>
-          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
-            <div className="text-xs font-medium text-[#4B5E5B]">Status TPS</div>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <div className="p-4 lg:p-5">
+            <dt className="text-xs font-medium text-[#4B5E5B]">Status TPS</dt>
+            <dd className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold">
               <span className="rounded-md bg-[#E6F2EF] px-2 py-1 text-[#1D5C53] tabular-nums">Aman {safeCount}</span>
               <span className="rounded-md bg-[#FEF3C7] px-2 py-1 text-[#B45309] tabular-nums">Waspada {warnCount}</span>
               <span className="rounded-md bg-[#FEF2F2] px-2 py-1 text-[#B91C1C] tabular-nums">Penuh {criticalCount}</span>
-            </div>
+            </dd>
             <div className="mt-1.5 text-[11px] text-[#4B5E5B]">Total {rows.length} TPS terdata</div>
           </div>
-          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
-            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
-              <span>Truk Beroperasi</span>
+          <div className="border-r border-[#D1DDD9] p-4 lg:border-r-0 lg:p-5">
+            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+              <span>Tiket Truk Aktif</span>
               <Truck className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-            </div>
-            <div className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+            </dt>
+            <dd className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
               <RollingNumber value={metrics.activeTrucks} />
-            </div>
-            <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Tiket aktif menuju TPA</div>
+            </dd>
+            <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Menuju TPA Sarimukti</div>
           </div>
-          <div className="rounded-xl border border-[#D1DDD9] bg-white p-4 lg:p-5">
-            <div className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
+          <div className="p-4 lg:p-5">
+            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
               <span>Menunggu Verifikasi</span>
               <AlertTriangle className="h-4 w-4 text-[#B91C1C]" aria-hidden="true" />
-            </div>
-            <div className="mt-1.5 text-2xl font-extrabold text-[#B91C1C] lg:text-3xl">
+            </dt>
+            <dd className="mt-1.5 text-2xl font-extrabold text-[#B91C1C] lg:text-3xl">
               <RollingNumber value={metrics.pendingReports} />
-            </div>
+            </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Laporan status BARU</div>
           </div>
-        </section>
+        </dl>
       )}
 
       {/* Mobile 2x2 Thumb-Friendly Menu Grid */}
@@ -384,7 +392,7 @@ export function DashboardClient({
             <StaggerItem key={item.href}>
               <Link
                 href={item.href}
-                className="group flex h-full flex-col justify-between rounded-2xl border border-[#D1DDD9] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D5C53] hover:shadow-md"
+                className="group flex h-full flex-col justify-between rounded-xl border border-[#D1DDD9] bg-white p-5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#1D5C53] hover:shadow-md"
               >
                 <div className="space-y-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F2EF] text-[#1D5C53] transition group-hover:bg-[#1D5C53] group-hover:text-white">
@@ -421,9 +429,12 @@ export function DashboardClient({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#D1DDD9] bg-white p-4">
-          <h2 className="text-sm font-bold text-[#1B2A28]">Kontak Cepat WhatsApp</h2>
-          <div className="mt-3 divide-y divide-[#D1DDD9]">
+        <section className="space-y-3 rounded-xl border border-[#D1DDD9] bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-[#1B2A28]">Kontak Cepat WhatsApp</h2>
+            <DataSourceTag source="Nomor Demo Privasi" date="Placeholder" kind="SIMULASI" compact />
+          </div>
+          <div className="divide-y divide-[#D1DDD9]">
             {QUICK_CONTACTS.map((c) => (
               <div key={c.phone} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                 <div className="min-w-0">
@@ -434,7 +445,7 @@ export function DashboardClient({
                   href={`https://wa.me/${c.phone}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-[#1D5C53] px-3 text-[11px] font-bold text-white hover:bg-[#15453E]"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#1D5C53] px-3 text-[11px] font-bold text-white hover:bg-[#15453E]"
                 >
                   <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Chat WA</span>
@@ -456,7 +467,7 @@ export function DashboardClient({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nama TPS, alamat, atau kecamatan..."
-            className="min-h-[44px] w-full rounded-lg border border-[#D1DDD9] bg-white pl-9 pr-3 text-sm text-[#1B2A28]"
+            className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] bg-white pl-9 pr-3 text-sm text-[#1B2A28]"
           />
         </div>
 
@@ -482,7 +493,6 @@ export function DashboardClient({
             >
               <option value="ALL">Semua Sumber Data</option>
               <option value={DataSource.REAL_OPEN_DATA}>Data Resmi</option>
-              <option value={DataSource.SIMULATED_DUMMY}>Data Simulasi</option>
             </select>
           )}
         </div>
@@ -537,12 +547,12 @@ export function DashboardClient({
                   </td>
                   <td data-label="Status Kapasitas">
                     <div className="flex flex-col items-end gap-1.5 sm:items-start">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${cap.badgeClass}`}>
+                      <span className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${cap.badgeClass}`}>
                         <span>{cap.label}</span>
                         <span className="tabular-nums">({cap.percent}%)</span>
                       </span>
-                      <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#E6F2EF]" aria-hidden="true">
-                        <AnimatedBar percent={cap.percent} color={cap.color} className="rounded-full" />
+                      <div className="h-1.5 w-28 overflow-hidden rounded-sm bg-[#E6F2EF]" aria-hidden="true">
+                        <AnimatedBar percent={cap.percent} color={cap.color} className="rounded-sm" />
                       </div>
                     </div>
                   </td>
@@ -552,13 +562,10 @@ export function DashboardClient({
                     </td>
                   )}
                   {isSuperAdmin && (
-                    <td data-label="Sumber Data">
-                      <div className="flex flex-col items-end gap-1 sm:items-start">
-                        <span className="font-mono text-xs text-[#4B5E5B]">
-                          {tps.kabupatenKode === "32.73" ? "Kota Bandung (32.73)" : "Kab. Bandung (32.04)"}
-                        </span>
-                        <DataSourceBadge source={tps.dataSource} />
-                      </div>
+                    <td data-label="Wilayah">
+                      <span className="font-mono text-xs text-[#4B5E5B]">
+                        {tps.kabupatenKode === "32.73" ? "Kota Bandung (32.73)" : "Kab. Bandung (32.04)"}
+                      </span>
                     </td>
                   )}
                 </tr>
@@ -585,6 +592,14 @@ export function DashboardClient({
           </tbody>
         </table>
       </div>
+
+      {/* Bagian Grafik & Statistik Resmi 100% Bandung Raya */}
+      <DataSourceTag
+        source="Tabel TPS Operasional GeoSirkul (Koordinat DLH Kota & Kab. Bandung)"
+        date="Real-time DB"
+        kind="REAL_OPEN_DATA"
+      />
+      <OfficialDataSection />
     </div>
   );
 }

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Kebijakan Privasi",
+  title: "Privasi dan Keamanan Data",
   description:
-    "Kebijakan privasi pengelolaan data akun, laporan warga, dan data geospasial pada GeoSirkul.",
+    "Kebijakan privasi dan keamanan data akun, laporan warga, dan data geospasial pada GeoSirkul.",
 };
 
 export default function PrivacyPage() {
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
             Legal &amp; Privasi
           </p>
           <h1 className="mt-1 text-balance text-3xl font-bold tracking-tight text-[#1B2A28]">
-            Kebijakan Privasi
+            Privasi dan Keamanan Data
           </h1>
         </div>
         <Link

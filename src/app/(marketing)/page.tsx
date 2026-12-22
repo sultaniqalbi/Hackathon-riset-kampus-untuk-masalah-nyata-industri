@@ -1,413 +1,370 @@
 import Link from "next/link";
 import Image from "next/image";
-import {
-  Map,
-  Truck,
-  Sparkles,
-  ChevronRight,
-  ArrowUpRight,
-  ClipboardCheck,
-  Recycle,
-  Route,
-  MapPin,
-} from "lucide-react";
-import { FadeIn } from "@/components/animations/FadeIn";
-import {
-  RollingNumber,
-  StaggerGroup,
-  StaggerItem,
-} from "@/components/motion/Primitives";
+import { ExternalLink, Map, AlertTriangle } from "lucide-react";
+import { prisma } from "@/lib/prisma";
 import { LANDING_FAQ_FIVE } from "@/features/chatbot/faq-data";
-import { LiveAlertMapPreview } from "@/features/home/LiveAlertMapPreview";
+import {
+  KOTA_BANDUNG_2025_SUMMARY,
+  OFFICIAL_SOURCES,
+  REGIONAL_TPA_SPECS,
+} from "@/lib/data/official-bandung-waste";
+import galuraRitasiSnapshot from "@/lib/data/galura-ritasi-sarimukti.json";
+import { getCapacityInfo } from "@/lib/geo/bandung-math";
+import { OperationalPillars, type PillarPin } from "@/features/home/OperationalPillars";
+import { ProcessStepsSection } from "@/features/home/ProcessStepsSection";
 import { HoverFaqList } from "@/features/home/HoverFaqList";
+import { OfficialDataSection } from "@/features/dashboard/OfficialDataSection";
+import { DataSourceTag } from "@/components/ui/DataSourceTag";
 
-const PROCESS_STEPS = [
+export const dynamic = "force-dynamic";
+
+const ROOT_PROBLEMS = [
   {
-    step: "01",
-    icon: MapPin,
-    title: "Pilah dan lapor warga",
-    desc: "Warga memeriksa kapasitas TPS terdekat pada peta dan melaporkan penumpukan liar lengkap dengan foto dan lokasi.",
-    offset: false,
+    code: "01",
+    title: "Data buta (tanpa timbangan)",
+    body: "Tonase harian TPS selama ini masih diperkirakan manual tanpa timbangan sehingga kepenuhan TPS tidak terpantau real-time dan data ke SIPSN sulit divalidasi. Pada standar indikatif SIPSN KLH 2025 (non-open dumping), sampah nasional terkelola tercatat sekitar 32% dan 68% belum terkelola.",
+    source: "Wawancara TPS 3R Rancasari–Buahbatu & SIPSN KLH RI",
+    date: "2025–2026",
+    kind: "RISET_PRIMER" as const,
   },
   {
-    step: "02",
-    icon: ClipboardCheck,
-    title: "Catat volume TPS harian",
-    desc: "Admin TPS memperbarui tonase terpilah dan status kapasitas aman, waspada, atau kritis setiap hari.",
-    offset: true,
+    code: "02",
+    title: "Antrean TPA & pembengkakan biaya/BBM",
+    body: "Pembatasan kuota TPA Sarimukti di kisaran ~980 ton/hari meninggalkan selisih ~200+ ton/hari yang memerlukan penanganan/pengalihan darurat (referensi biaya ±Rp385.000/ton atau sekitar Rp77 juta/hari). Antrean truk 2–5 km saat hujan dan kenaikan harga Dexlite menekan APBD persampahan DLH (±Rp348 miliar).",
+    source: "Pemprov Jabar, Pemkot Bandung & Wawancara Lapangan TPS 3R",
+    date: "2025–2026",
+    kind: "REAL_OPEN_DATA" as const,
   },
   {
-    step: "03",
-    icon: Route,
-    title: "Jadwal truk TPA landai",
-    desc: "Armada memesan slot 30 menit menuju TPA Sarimukti dengan panduan kontur DEM dan rute paling landai.",
-    offset: false,
+    code: "03",
+    title: "Kapasitas TPS 3R jomplang terhadap beban wilayah",
+    body: "Beban dua kecamatan (Rancasari & Buahbatu, ~100 RW) sempat menembus 60–70 ton/hari, sementara kapasitas mesin pemilah gibrik hanya 5 ton/hari. Akibatnya material yang seharusnya bisa didaur ulang malah terbuang langsung ke TPA.",
+    source: "Wawancara Petugas TPS 3R Rancasari–Buahbatu (DLH Kota Bandung)",
+    date: "2026",
+    kind: "RISET_PRIMER" as const,
   },
   {
-    step: "04",
-    icon: Recycle,
-    title: "Pantau dan olah daur ulang",
-    desc: "Pemerintah memantau statistik dan SLA penanganan sementara warga mengolah sampah lewat rekomendasi AI lokal.",
-    offset: true,
+    code: "04",
+    title: "Sampah liar luput dari pemantauan cepat",
+    body: "Tumpukan sampah liar di tepi sungai dan jembatan rawan banjir belum terlaporkan dan terpetakan secara cepat ke unit Satuan Wilayah Kerja (SWK) DLH maupun layanan pengaduan Mal Pelayanan Publik (MPP) Jl. Sukabumi.",
+    source: "Wawancara Petugas TPS 3R Rancasari–Buahbatu (DLH Kota Bandung)",
+    date: "2026",
+    kind: "RISET_PRIMER" as const,
   },
+] as const;
+
+const PIN_COORDS = [
+  { x: "56%", y: "44%" },
+  { x: "38%", y: "34%" },
+  { x: "52%", y: "24%" },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const [tpsCount, kelurahanCount, sampleTps] = await Promise.all([
+    prisma.tps.count(),
+    prisma.kelurahan.count(),
+    prisma.tps.findMany({
+      take: 3,
+      orderBy: [{ currentVolumeKg: "desc" }, { code: "asc" }],
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        kecamatan: true,
+        currentVolumeKg: true,
+        maxCapacityKg: true,
+      },
+    }),
+  ]);
+
+  const pillarPins: PillarPin[] = sampleTps.map((t, idx) => {
+    const cap = getCapacityInfo(t.currentVolumeKg, t.maxCapacityKg);
+    const pos = PIN_COORDS[idx] ?? { x: "50%", y: "50%" };
+    return {
+      id: t.id,
+      code: t.code,
+      name: t.name,
+      kecamatan: t.kecamatan,
+      pct: cap.percent,
+      status:
+        cap.status === "KRITIS"
+          ? "Kritis"
+          : cap.status === "WASPADA"
+            ? "Waspada"
+            : "Aman",
+      color: cap.color,
+      x: pos.x,
+      y: pos.y,
+    };
+  });
+
+  const sarimuktiRit2025 = (galuraRitasiSnapshot?.data ?? [])
+    .filter((r) => r.tahun === 2025)
+    .reduce((sum, r) => sum + Number(r.jumlah_ritasi_sampah || 0), 0);
+
   return (
     <div className="bg-[#F9FBF9] text-[#1B2A28]">
-      {/* 1. Full-bleed Photographic Hero */}
-      <section className="surface-dark relative isolate overflow-hidden bg-[#113530]">
-        <Image
-          src="/images/hero-bandung-waste.jpg"
-          alt="Aktivitas pengelolaan dan pemilahan sampah perkotaan di Bandung Raya"
-          fill
-          priority
-          sizes="100vw"
-          quality={78}
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#113530]/94 via-[#1D5C53]/76 to-[#1D5C53]/28"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-t from-[#113530]/55 via-transparent to-transparent sm:hidden"
-        />
-
-        <div className="mx-auto max-w-7xl px-4 pt-16 pb-28 sm:px-6 sm:pt-20 sm:pb-32 lg:px-8 lg:pt-24 lg:pb-36">
-          <div className="max-w-2xl">
-            <FadeIn>
-              <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.5rem]">
-                Pilah dan Pantau{" "}
-                <span className="text-[#E6F2EF] underline decoration-[#D97706] decoration-2 underline-offset-8">
-                  Sampah Bandung
-                </span>{" "}
-                Berbasis Data Geospasial
+      {/* 1. HERO SECTION */}
+      <section className="bg-editorial-grid border-b border-[#D1DDD9]">
+        <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
+            <div className="space-y-6 lg:col-span-7">
+              <h1 className="text-balance text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#1B2A28] sm:text-5xl">
+                Satu Peta, Seribu Manfaat, Untuk Bandung Bebas Sampah
               </h1>
-              <p className="mt-6 max-w-[54ch] text-base leading-relaxed text-[#E6F2EF] sm:text-lg">
-                Platform pemetaan dan pengelolaan sampah Kota serta Kabupaten Bandung untuk warga,
-                petugas TPS/TPA, dan pemerintah daerah secara real-time.
+              <p className="max-w-[58ch] text-base leading-relaxed text-[#4B5E5B]">
+                Pantau TPS terdekat, atur jadwal angkut agar bebas antrean dan hemat BBM, laporkan
+                sampah liar di sekitarmu, serta cek nilai ekonomi daur ulangnya dalam satu langkah.
               </p>
-            </FadeIn>
 
-            <FadeIn delay={0.08}>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/peta"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#D97706] px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#B45309] active:scale-[0.98]"
+                  className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#D97706] px-6 text-sm font-bold text-[#1B2A28] hover:bg-[#C76C06]"
                 >
-                  <span>Buka Peta Geospasial</span>
-                  <ChevronRight className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <Map className="h-4 w-4" aria-hidden="true" />
+                  <span>Buka Peta</span>
+                </Link>
+                <Link
+                  href="/lapor-sampah"
+                  className="btn-tactile inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-[#1D5C53] bg-white px-6 text-sm font-bold text-[#1D5C53] hover:bg-[#E6F2EF]"
+                >
+                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                  <span>Berikan Laporan</span>
                 </Link>
               </div>
-            </FadeIn>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Seam-Straddling 4-Column KPI Bar */}
-      <section
-        aria-label="Ringkasan data GeoSirkul"
-        className="surface-dark relative z-10 mx-auto -mt-12 max-w-7xl px-4 sm:-mt-16 sm:px-6 lg:px-8"
-      >
-        <dl className="grid overflow-hidden rounded-xl shadow-sm lg:grid-cols-4">
-          <div className="flex flex-col-reverse bg-[#D97706] px-6 py-6 text-white">
-            <dt className="mt-1.5 text-sm font-medium text-white">
-              Kelurahan &amp; Desa
-            </dt>
-            <dd className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
-              <RollingNumber value={431} />
-            </dd>
-          </div>
-
-          <div className="grid divide-y divide-white/20 bg-[#1D5C53] text-white sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-3">
-            <div className="flex flex-col-reverse px-6 py-6">
-              <dt className="mt-1.5 text-sm font-medium text-[#E6F2EF]">TPS Terpantau</dt>
-              <dd className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
-                <RollingNumber value={12} />
-              </dd>
             </div>
-            <div className="flex flex-col-reverse px-6 py-6">
-              <dt className="mt-1.5 text-sm font-medium text-[#E6F2EF]">Skala Peta Detail</dt>
-              <dd className="text-3xl font-bold tabular-nums tracking-[-0.02em] sm:text-4xl">
-                1:1000
-              </dd>
-            </div>
-            <div className="flex flex-col-reverse px-6 py-6">
-              <dt className="mt-1.5 text-sm font-medium text-[#E6F2EF]">Peran Terintegrasi</dt>
-              <dd className="text-3xl font-bold tabular-nums tracking-[-0.02em] sm:text-4xl">
-                3 Peran
-              </dd>
-            </div>
-          </div>
-        </dl>
-      </section>
 
-      {/* 3. Editorial Split Overview (tanpa label hijau atas & tanpa blok kotak penjelasan kanan bawah) */}
-      <section
-        aria-labelledby="overview-heading"
-        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
-      >
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-6">
-            <figure className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
-              <Image
-                src="/images/about-tps3r-sorting.jpg"
-                alt="Pemilahan sampah organik dan material daur ulang di fasilitas TPS 3R Bandung"
-                width={1200}
-                height={900}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                quality={78}
-                className="aspect-[4/3] w-full object-cover"
-              />
-              <figcaption className="flex items-center justify-between border-t border-[#D1DDD9] px-4 py-2.5 text-xs text-[#4B5E5B]">
-                <span>Pemilahan terpilah fasilitas TPS 3R</span>
-                <span className="font-medium text-[#1D5C53]">Bandung Raya</span>
-              </figcaption>
-            </figure>
-          </div>
-
-          <div className="lg:col-span-6">
-            <h2
-              id="overview-heading"
-              className="text-balance text-3xl font-bold leading-[1.15] tracking-[-0.03em] text-[#1B2A28] sm:text-4xl"
-            >
-              Dari Sumber ke <span className="text-[#1D5C53]">Data Real-Time</span>
-            </h2>
-            <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-[#4B5E5B]">
-              Pengelolaan sampah perkotaan kerap terhambat oleh pencatatan terpisah antara warga,
-              pengelola TPS, armada pengangkut, dan dinas lingkungan hidup. GeoSirkul menyatukan
-              seluruh siklus tersebut dalam peta batas wilayah resmi Kota dan Kabupaten Bandung.
-            </p>
-            <p className="mt-3 max-w-[56ch] text-base leading-relaxed text-[#4B5E5B]">
-              Setiap halaman dirancang ringkas untuk satu tugas spesifik sehingga petugas lapangan,
-              warga, maupun pengambil kebijakan dapat membaca status wilayah dengan cepat.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Staggered 4-Step Operational Process Band (tanpa subjudul hijau atas) */}
-      <section
-        aria-labelledby="proses-heading"
-        className="border-y border-[#D1DDD9] bg-[#F2F7F5] py-16 lg:py-24"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2
-            id="proses-heading"
-            className="max-w-2xl text-balance text-3xl font-bold leading-[1.14] tracking-[-0.03em] text-[#1B2A28] sm:text-4xl"
-          >
-            Empat langkah operasional dari sumber hingga TPA
-          </h2>
-
-          <StaggerGroup className="mt-12 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {PROCESS_STEPS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <StaggerItem
-                  key={item.step}
-                  className={`rounded-xl border border-[#D1DDD9] bg-white p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] ${
-                    item.offset ? "lg:mt-10" : "lg:mt-0"
-                  }`}
-                >
-                  <Icon
-                    className="size-6 text-[#1D5C53]"
-                    strokeWidth={1.6}
-                    aria-hidden="true"
+            <div className="space-y-2.5 lg:col-span-5">
+              <figure className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
+                <Image
+                  src="/images/hero-bandung-waste.jpg"
+                  alt="Aktivitas pengelolaan dan pemilahan sampah wilayah Bandung Raya"
+                  width={900}
+                  height={620}
+                  priority
+                  className="aspect-[16/11] w-full object-cover"
+                />
+                <figcaption className="border-t border-[#D1DDD9] bg-white px-4 py-2.5">
+                  <DataSourceTag
+                    source="Dokumentasi Lapangan Pengelolaan Sampah Bandung"
+                    date="2026"
+                    kind="RISET_PRIMER"
                   />
-                  <p className="mt-5 text-xs font-semibold tabular-nums text-[#1D5C53]">
-                    {item.step}
-                  </p>
-                  <h3 className="mt-1.5 text-lg font-semibold text-[#1B2A28]">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#4B5E5B]">{item.desc}</p>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
-        </div>
-      </section>
-
-      {/* 5. Peta Peringatan Real-Time (peta bersih + pop-up notifikasi indikasi sampah -> /peta) */}
-      <section aria-label="Peta peringatan sampah real-time" className="border-b border-[#D1DDD9] bg-[#F9FBF9] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <LiveAlertMapPreview />
-        </div>
-      </section>
-
-      {/* 6. 3 Modul Operasional Utama (Peta Geospasial, Tracking Truk TPA, AI Daur Ulang — tanpa label Layanan Utama & tanpa Marketplace) */}
-      <section
-        aria-labelledby="fitur-heading"
-        className="border-b border-[#D1DDD9] bg-white py-16 lg:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <h2
-              id="fitur-heading"
-              className="text-balance text-3xl font-bold leading-[1.15] tracking-[-0.03em] text-[#1B2A28] sm:text-4xl"
-            >
-              Dirancang untuk seluruh ekosistem pengelolaan sampah
-            </h2>
+                </figcaption>
+              </figure>
+            </div>
           </div>
 
-          <StaggerGroup className="mt-10 grid gap-6 lg:grid-cols-3">
-            {/* Modul 1: Peta Geospasial */}
-            <StaggerItem className="flex">
-              <Link
-                href="/peta"
-                className="group flex flex-1 flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D5C53]"
-              >
-                <div className="border-b border-[#D1DDD9] bg-[#E6F2EF] p-5">
-                  <div className="flex items-center justify-between text-[#1D5C53]">
-                    <Map className="size-5" strokeWidth={1.6} aria-hidden="true" />
-                    <span className="text-xs font-medium tabular-nums">431 wilayah</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
-                    <div className="rounded bg-white px-2.5 py-2 text-[#1B2A28]">
-                      <span className="block font-semibold text-[#1D5C53]">Aman</span>
-                      <span className="text-[11px] tabular-nums text-[#4B5E5B]">&lt; 70%</span>
-                    </div>
-                    <div className="rounded bg-white px-2.5 py-2 text-[#1B2A28]">
-                      <span className="block font-semibold text-[#B45309]">Waspada</span>
-                      <span className="text-[11px] tabular-nums text-[#4B5E5B]">70–89%</span>
-                    </div>
-                    <div className="rounded bg-white px-2.5 py-2 text-[#1B2A28]">
-                      <span className="block font-semibold text-[#B91C1C]">Kritis</span>
-                      <span className="text-[11px] tabular-nums text-[#4B5E5B]">&gt;= 90%</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-lg font-semibold text-[#1B2A28] transition-colors group-hover:text-[#1D5C53]">
-                    Peta Geospasial
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#4B5E5B]">
-                    Pemetaan relasi TPS ke kelurahan, status kapasitas tiga warna beserta
-                    persentase, serta titik laporan sampah liar dan sungai.
-                  </p>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D5C53]">
-                    <span>Buka peta</span>
-                    <ArrowUpRight
-                      className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-              </Link>
-            </StaggerItem>
+          {/* Angka Kunci: 1 baris dengan garis pemisah (bukan deretan kartu berulang) */}
+          <dl className="mt-10 grid grid-cols-1 divide-y divide-[#D1DDD9] border-y border-[#D1DDD9] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="p-5 sm:border-b sm:border-r sm:border-[#D1DDD9] lg:border-b-0 lg:border-r-0">
+              <dt className="text-xs font-semibold text-[#4B5E5B]">Jumlah TPS Terpetakan</dt>
+              <dd className="mt-1.5 text-3xl font-extrabold tabular-nums text-[#1B2A28]">
+                {tpsCount.toLocaleString("id-ID")}
+              </dd>
+              <p className="mt-1.5 font-mono text-[11px] text-[#4B5E5B]">
+                Data Resmi · DLH Bandung · 2025
+              </p>
+            </div>
 
-            {/* Modul 2: Tracking Truk TPA */}
-            <StaggerItem className="flex">
-              <Link
-                href="/peta?tab=truk"
-                className="group flex flex-1 flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D5C53]"
-              >
-                <div className="border-b border-[#D1DDD9] bg-[#E6F2EF] p-5">
-                  <div className="flex items-center justify-between text-[#1D5C53]">
-                    <Truck className="size-5" strokeWidth={1.6} aria-hidden="true" />
-                    <span className="text-xs font-medium tabular-nums">Slot 30 menit</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-3 gap-2 text-xs tabular-nums">
-                    <div className="rounded bg-[#1D5C53] px-2.5 py-2 text-white">
-                      <span className="block font-semibold">07:00</span>
-                      <span className="text-[11px] text-[#E6F2EF]">Aktif</span>
-                    </div>
-                    <div className="rounded bg-white px-2.5 py-2 text-[#1B2A28]">
-                      <span className="block font-semibold">07:30</span>
-                      <span className="text-[11px] text-[#4B5E5B]">Terbuka</span>
-                    </div>
-                    <div className="rounded bg-white px-2.5 py-2 text-[#1B2A28]">
-                      <span className="block font-semibold">08:00</span>
-                      <span className="text-[11px] text-[#4B5E5B]">Terbuka</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-lg font-semibold text-[#1B2A28] transition-colors group-hover:text-[#1D5C53]">
-                    Tracking Truk TPA
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#4B5E5B]">
-                    Jadwal slot keberangkatan armada menuju TPA Sarimukti lengkap dengan navigasi
-                    rute landai yang terhubung langsung ke Google Maps.
-                  </p>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D5C53]">
-                    <span>Pantau antrean</span>
-                    <ArrowUpRight
-                      className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-              </Link>
-            </StaggerItem>
+            <div className="p-5 sm:border-b sm:border-[#D1DDD9] lg:border-b-0">
+              <dt className="text-xs font-semibold text-[#4B5E5B]">Fasilitas TPA Regional</dt>
+              <dd className="mt-1.5 text-3xl font-extrabold tabular-nums text-[#1B2A28]">
+                {REGIONAL_TPA_SPECS.length}
+              </dd>
+              <p className="mt-1.5 font-mono text-[11px] text-[#4B5E5B]">
+                Sarimukti &amp; Legok Nangka · 2025
+              </p>
+            </div>
 
-            {/* Modul 3: AI Daur Ulang */}
-            <StaggerItem className="flex">
-              <Link
-                href="/rekomendasi-ai"
-                className="group flex flex-1 flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1D5C53]"
-              >
-                <div className="border-b border-[#D1DDD9] bg-[#E6F2EF] p-5">
-                  <div className="flex items-center justify-between text-[#1D5C53]">
-                    <Sparkles className="size-5" strokeWidth={1.6} aria-hidden="true" />
-                    <span className="text-xs font-medium">Pemrosesan lokal</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded bg-white px-2.5 py-2 font-medium text-[#1B2A28]">
-                      Foto &amp; Kamera
-                    </div>
-                    <div className="rounded bg-white px-2.5 py-2 font-medium text-[#1B2A28]">
-                      Rekomendasi Olahan
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-lg font-semibold text-[#1B2A28] transition-colors group-hover:text-[#1D5C53]">
-                    AI Daur Ulang
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#4B5E5B]">
-                    Unggah foto atau pilih kategori sampah untuk mendapatkan rekomendasi produk
-                    olahan bernilai ekonomi secara lokal tanpa API eksternal.
-                  </p>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D5C53]">
-                    <span>Coba AI daur ulang</span>
-                    <ArrowUpRight
-                      className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-              </Link>
-            </StaggerItem>
-          </StaggerGroup>
+            <div className="p-5 sm:border-r sm:border-[#D1DDD9] lg:border-r-0">
+              <dt className="text-xs font-semibold text-[#4B5E5B]">
+                Rata-rata Timbulan Harian Kota Bandung
+              </dt>
+              <dd className="mt-1.5 text-3xl font-extrabold tabular-nums text-[#1D5C53]">
+                {KOTA_BANDUNG_2025_SUMMARY.avgDailyTonPerDay.toLocaleString("id-ID", {
+                  maximumFractionDigits: 2,
+                })}{" "}
+                <span className="text-base font-bold text-[#4B5E5B]">ton/hari</span>
+              </dd>
+              <p className="mt-1.5 font-mono text-[11px] text-[#4B5E5B]">
+                Data Resmi · Open Data DLH · 2025
+              </p>
+            </div>
+
+            <div className="p-5">
+              <dt className="text-xs font-semibold text-[#4B5E5B]">Batas Kelurahan &amp; Desa</dt>
+              <dd className="mt-1.5 text-3xl font-extrabold tabular-nums text-[#1B2A28]">
+                {kelurahanCount.toLocaleString("id-ID")}
+              </dd>
+              <p className="mt-1.5 font-mono text-[11px] text-[#4B5E5B]">
+                Data Resmi · BIG &amp; Kemendagri · 2025
+              </p>
+            </div>
+          </dl>
         </div>
       </section>
 
-      {/* 7. 5 FAQ Utama (tanpa subjudul hijau atas) */}
+      {/* 2. TENTANG KAMI & 4 AKAR MASALAH */}
       <section
-        aria-labelledby="faq-landing-heading"
-        className="mx-auto max-w-7xl px-4 pt-14 pb-4 sm:px-6 lg:px-8 lg:pt-16"
+        id="tentang-kami"
+        aria-labelledby="tentang-kami-heading"
+        className="border-b border-[#D1DDD9] bg-white py-14 lg:py-20"
       >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2
-            id="faq-landing-heading"
-            className="text-2xl font-bold tracking-[-0.025em] text-[#1B2A28] sm:text-3xl"
-          >
-            Pertanyaan yang Sering Diajukan
-          </h2>
-          <Link
-            href="/faq"
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
-          >
-            <span>Lihat semua FAQ</span>
-            <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          </Link>
-        </div>
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-5">
+              <p className="text-xs font-semibold text-[#1D5C53]">Tentang Kami &amp; Akar Masalah</p>
+              <h2 id="tentang-kami-heading" className="section-title text-[#1B2A28]">
+                Mengapa pengelolaan sampah Bandung Raya tersendat dari TPS hingga TPA?
+              </h2>
+              <p className="text-sm leading-relaxed text-[#1B2A28]">
+                Pengelolaan sampah Bandung Raya terhambat karena{" "}
+                <strong>data TPS masih kira-kira (tanpa timbangan)</strong>, sehingga saat{" "}
+                <strong>kuota TPA Sarimukti dipangkas</strong>, pengangkutan macet dan boros BBM,
+                TPS 3R kewalahan, serta sampah bernilai ikut terbuang mentah ke TPA.
+              </p>
+              <div className="border-t border-[#D1DDD9] pt-4">
+                <DataSourceTag
+                  source="Wawancara TPS 3R Rancasari–Buahbatu, SIPSN KLH & DLH Bandung"
+                  date="2025–2026"
+                  kind="RISET_PRIMER"
+                />
+              </div>
+            </div>
 
-        <HoverFaqList items={LANDING_FAQ_FIVE} />
+            <ol className="divide-y divide-[#D1DDD9] border-y border-[#D1DDD9] lg:col-span-7">
+              {ROOT_PROBLEMS.map((item) => (
+                <li key={item.code} className="grid gap-3 py-5 sm:grid-cols-12">
+                  <div className="sm:col-span-2">
+                    <span className="font-mono text-base font-bold tabular-nums text-[#1D5C53]">
+                      {item.code}
+                    </span>
+                  </div>
+                  <div className="space-y-2 sm:col-span-10">
+                    <h3 className="text-base font-bold text-[#1B2A28]">{item.title}</h3>
+                    <p className="text-sm leading-relaxed text-[#4B5E5B]">{item.body}</p>
+                    <DataSourceTag source={item.source} date={item.date} kind={item.kind} />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. EMPAT PILAR OPERASIONAL */}
+      <OperationalPillars pins={pillarPins} sarimuktiRit2025={sarimuktiRit2025} />
+
+      {/* 4. ALUR KERJA / PANDUAN */}
+      <ProcessStepsSection />
+
+      {/* 5. KREDIBILITAS & SUMBER DATA (100% REAL OPEN DATA) */}
+      <section
+        id="kredibilitas-data"
+        aria-labelledby="kredibilitas-heading"
+        className="border-t border-[#D1DDD9] bg-[#F9FBF9] py-14 lg:py-20"
+      >
+        <div className="mx-auto max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold text-[#1D5C53]">Kredibilitas &amp; sumber data</p>
+              <h2 id="kredibilitas-heading" className="section-title mt-1.5 text-[#1B2A28]">
+                100% data terbuka pemerintah daerah &amp; riset lapangan terverifikasi
+              </h2>
+            </div>
+            <p className="text-sm leading-relaxed text-[#4B5E5B] lg:col-span-5 lg:text-right">
+              Setiap angka, tabel, dan grafik di GeoSirkul menyertakan instansi sumber, periode
+              rilis, dan tautan arsip agar dapat dipertanggungjawabkan secara publik.
+            </p>
+          </div>
+
+          <OfficialDataSection />
+
+          {/* Tabel Portal Resmi (Stack < 680px via @container) */}
+          <div className="space-y-2.5">
+            <div className="table-wrapper" tabIndex={0} role="region" aria-label="Daftar sumber data resmi GeoSirkul">
+              <table className="responsive-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Instansi / Portal</th>
+                    <th scope="col">Cakupan Dataset</th>
+                    <th scope="col">Jenis Data</th>
+                    <th scope="col">Tautan Resmi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {OFFICIAL_SOURCES.map((src) => (
+                    <tr key={src.id}>
+                      <th scope="row" className="font-bold text-[#1B2A28]">
+                        {src.agency}
+                      </th>
+                      <td data-label="Cakupan" className="text-[#4B5E5B]">
+                        {src.scope}
+                      </td>
+                      <td data-label="Jenis">
+                        <span className="inline-flex rounded-md border border-[#1D5C53]/25 bg-[#E6F2EF] px-2 py-0.5 text-xs font-semibold text-[#1D5C53]">
+                          Data Resmi
+                        </span>
+                      </td>
+                      <td data-label="Tautan">
+                        <a
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-[#1D5C53] underline-offset-4 hover:underline"
+                        >
+                          <span>Buka Portal</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <DataSourceTag
+              source="Katalog Portal Data Terbuka Pemprov Jabar, Pemkot Bandung, Pemkab Bandung & KLH RI"
+              date="Diperbarui 2025–2026"
+              kind="REAL_OPEN_DATA"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 6. FAQ */}
+      <section
+        id="faq-beranda"
+        aria-labelledby="faq-heading"
+        className="border-t border-[#D1DDD9] bg-white py-14 lg:py-20"
+      >
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="space-y-3 lg:col-span-4">
+              <p className="text-xs font-semibold text-[#1D5C53]">Pertanyaan umum</p>
+              <h2 id="faq-heading" className="section-title text-[#1B2A28]">
+                Jawaban singkat seputar layanan GeoSirkul
+              </h2>
+              <p className="text-sm leading-relaxed text-[#4B5E5B]">
+                Pelajari aturan pelaporan warga, akses AI daur ulang, dan sumber data geospasial
+                Bandung Raya.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href="/faq"
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-[#1D5C53] bg-white px-4 text-sm font-bold text-[#1D5C53] transition-colors duration-150 hover:bg-[#E6F2EF]"
+                >
+                  Lihat seluruh FAQ
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              <HoverFaqList items={LANDING_FAQ_FIVE} />
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

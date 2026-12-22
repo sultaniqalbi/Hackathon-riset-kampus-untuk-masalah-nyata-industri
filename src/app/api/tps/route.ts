@@ -7,9 +7,17 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const tpsList = await prisma.tps.findMany({
     include: {
+      admins: {
+        select: { name: true },
+        take: 2,
+      },
+      tickets: {
+        where: { status: { in: ["BOOKED", "ON_THE_WAY", "AT_TPA"] } },
+        select: { id: true, plateNumber: true, status: true },
+      },
       deposits: {
         orderBy: { date: "desc" },
-        take: 14,
+        take: 7,
         select: { volumeKg: true, date: true, wasteType: true },
       },
     },

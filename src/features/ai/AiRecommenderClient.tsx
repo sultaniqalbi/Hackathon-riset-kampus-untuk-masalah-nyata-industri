@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, Cpu, AlertCircle, Camera, ImagePlus, Trash2, CheckCircle2 } from "lucide-react";
+import { Recycle, Cpu, AlertCircle, Camera, ImagePlus, Trash2, CheckCircle2 } from "lucide-react";
 import { formatRp } from "@/lib/geo/bandung-math";
-import { DataSourceBadge } from "@/components/ui/DataSourceBadge";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { MorphButton, StaggerGroup, StaggerItem } from "@/components/motion/Primitives";
 
@@ -48,6 +47,46 @@ interface ModelMeta {
   runtimeExternalApi: boolean;
 }
 
+interface VisualPattern {
+  classCode: string;
+  datasetSource: string;
+  wasteCategory: string;
+  hueCenterDeg: number;
+  satMin: number;
+  valMin: number;
+  edgeDensityMin: number;
+  edgeDensityMax: number;
+  keywords: string;
+}
+
+const FALLBACK_PATTERNS: VisualPattern[] = [
+  { classCode: "GC12_BIOLOGICAL", datasetSource: "Garbage Classification (12-Class)", wasteCategory: "Organik", hueCenterDeg: 95, satMin: 0.22, valMin: 0.25, edgeDensityMin: 0.14, edgeDensityMax: 0.55, keywords: "organik,daun,sayur,buah,kompos,biological,leaf,food" },
+  { classCode: "TN_PLASTIC_PET", datasetSource: "TrashNet + Garbage Classification", wasteCategory: "Botol PET", hueCenterDeg: 205, satMin: 0.18, valMin: 0.45, edgeDensityMin: 0.08, edgeDensityMax: 0.35, keywords: "plastik,botol,pet,cup,plastic,bottle" },
+  { classCode: "GC12_PLASTIC_LDPE", datasetSource: "Garbage Classification (12-Class)", wasteCategory: "Kresek LDPE", hueCenterDeg: 260, satMin: 0.1, valMin: 0.2, edgeDensityMin: 0.1, edgeDensityMax: 0.45, keywords: "kresek,kantong,ldpe,bag,pouch" },
+  { classCode: "TN_PAPER", datasetSource: "TrashNet (6-Class)", wasteCategory: "Kertas", hueCenterDeg: 45, satMin: 0.02, valMin: 0.72, edgeDensityMin: 0.05, edgeDensityMax: 0.28, keywords: "kertas,koran,hvs,buku,paper" },
+  { classCode: "TN_CARDBOARD", datasetSource: "TrashNet (6-Class)", wasteCategory: "Kardus", hueCenterDeg: 30, satMin: 0.2, valMin: 0.38, edgeDensityMin: 0.1, edgeDensityMax: 0.38, keywords: "kardus,karton,box,cardboard" },
+  { classCode: "TN_METAL", datasetSource: "TrashNet (6-Class)", wasteCategory: "Logam", hueCenterDeg: 210, satMin: 0.01, valMin: 0.35, edgeDensityMin: 0.15, edgeDensityMax: 0.48, keywords: "kaleng,logam,aluminium,besi,metal,can" },
+  { classCode: "GC12_GLASS", datasetSource: "Garbage Classification (12-Class)", wasteCategory: "Kaca", hueCenterDeg: 145, satMin: 0.14, valMin: 0.32, edgeDensityMin: 0.12, edgeDensityMax: 0.42, keywords: "kaca,beling,botol kaca,glass" },
+  { classCode: "TN_TRASH_RESIDU", datasetSource: "TrashNet + Garbage Classification", wasteCategory: "Residu", hueCenterDeg: 0, satMin: 0, valMin: 0.05, edgeDensityMin: 0.22, edgeDensityMax: 0.75, keywords: "residu,campuran,trash,limbah,kotor" },
+];
+
+function rgbToHsv(r: number, g: number, b: number): { h: number; s: number; v: number } {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = 60 * (((gn - bn) / d) % 6);
+    else if (max === gn) h = 60 * ((bn - rn) / d + 2);
+    else h = 60 * ((rn - gn) / d + 4);
+  }
+  if (h < 0) h += 360;
+  return { h, s: max === 0 ? 0 : d / max, v: max };
+}
+
 export function AiRecommenderClient() {
   const [selected, setSelected] = useState<string[]>(["Organik", "Botol PET"]);
   const [weightKg, setWeightKg] = useState("100");
@@ -58,6 +97,7 @@ export function AiRecommenderClient() {
   const [modelMeta, setModelMeta] = useState<ModelMeta | null>(null);
   const [hasRun, setHasRun] = useState(false);
 
+  const [patterns, setPatterns] = useState<VisualPattern[]>(FALLBACK_PATTERNS);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [photoAnalyzing, setPhotoAnalyzing] = useState(false);
   const [photoResult, setPhotoResult] = useState<{
@@ -68,6 +108,17 @@ export function AiRecommenderClient() {
   } | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    fetch("/api/ai-recommend")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.patterns) && data.patterns.length > 0) {
+          setPatterns(data.patterns);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -89,106 +140,71 @@ export function AiRecommenderClient() {
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext("2d");
-    let greenRatio = 0;
-    let brownRatio = 0;
-    let blueCyanRatio = 0;
-    let brightPaperRatio = 0;
-    let metallicGrayRatio = 0;
-    let darkRatio = 0;
+
+    let sumSin = 0;
+    let sumCos = 0;
+    let sumS = 0;
+    let sumV = 0;
+    let edgeHits = 0;
+    const total = size * size;
 
     if (ctx) {
       ctx.drawImage(img, 0, 0, size, size);
       const { data } = ctx.getImageData(0, 0, size, size);
-      const total = size * size;
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        const max = Math.max(r, g, b);
-        const min = Math.min(r, g, b);
-        const sat = max === 0 ? 0 : (max - min) / max;
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-        if (lum < 0.2) darkRatio++;
-        else if (g > r * 1.08 && g > b * 1.08 && sat > 0.15) greenRatio++;
-        else if (r > g && g > b && r - b > 35 && lum < 0.65) brownRatio++;
-        else if (b > r * 1.08 && b > g * 0.95 && sat > 0.16) blueCyanRatio++;
-        else if (lum > 0.72 && sat < 0.2) brightPaperRatio++;
-        else if (sat < 0.12 && lum >= 0.3 && lum <= 0.72) metallicGrayRatio++;
+      const lums = new Float32Array(total);
+      for (let i = 0; i < total; i++) {
+        const o = i * 4;
+        const r = data[o];
+        const g = data[o + 1];
+        const b = data[o + 2];
+        const { h, s, v } = rgbToHsv(r, g, b);
+        const rad = (h * Math.PI) / 180;
+        sumSin += Math.sin(rad) * s;
+        sumCos += Math.cos(rad) * s;
+        sumS += s;
+        sumV += v;
+        lums[i] = v;
       }
-      greenRatio /= total;
-      brownRatio /= total;
-      blueCyanRatio /= total;
-      brightPaperRatio /= total;
-      metallicGrayRatio /= total;
-      darkRatio /= total;
+      for (let y = 1; y < size - 1; y++) {
+        for (let x = 1; x < size - 1; x++) {
+          const idx = y * size + x;
+          const gx = Math.abs(lums[idx + 1] - lums[idx - 1]);
+          const gy = Math.abs(lums[idx + size] - lums[idx - size]);
+          if (gx + gy > 0.16) edgeHits++;
+        }
+      }
     }
 
+    const avgHue = ((Math.atan2(sumSin, sumCos) * 180) / Math.PI + 360) % 360;
+    const avgS = sumS / total;
+    const avgV = sumV / total;
+    const edgeDensity = edgeHits / total;
     const name = file.name.toLowerCase();
-    const detected = new Set<string>();
-    const reasons: string[] = [];
 
-    if (/organik|daun|sayur|buah|makan|kompos|leaf|food/.test(name)) {
-      detected.add("Organik");
-      detected.add(/daun|leaf/.test(name) ? "Daun Kering" : "Sisa Makanan");
-      reasons.push("kecocokan kata kunci organik");
-    }
-    if (/plastik|botol|pet|kresek|cup|plastic|bottle/.test(name)) {
-      detected.add("Plastik");
-      detected.add(/kresek|bag|ldpe/.test(name) ? "Kresek LDPE" : "Botol PET");
-      reasons.push("kecocokan kata kunci plastik");
-    }
-    if (/kertas|kardus|paper|cardboard|box|koran/.test(name)) {
-      detected.add(/kardus|box|cardboard/.test(name) ? "Kardus" : "Kertas");
-      reasons.push("kecocokan kata kunci kertas/kardus");
-    }
-    if (/kaleng|logam|besi|kaca|can|metal|glass/.test(name)) {
-      detected.add(/kaca|glass/.test(name) ? "Kaca" : "Logam");
-      if (/kaleng|can/.test(name)) detected.add("Kaleng Aluminium");
-      reasons.push("kecocokan kata kunci logam/kaca");
-    }
+    const ranked = patterns
+      .map((pat) => {
+        const kws = pat.keywords.split(",").map((k) => k.trim()).filter(Boolean);
+        const kwMatch = kws.some((k) => name.includes(k));
+        const hueDiff = Math.min(Math.abs(avgHue - pat.hueCenterDeg), 360 - Math.abs(avgHue - pat.hueCenterDeg));
+        const hueScore = Math.max(0, 1 - hueDiff / 120) * 0.4;
+        const satScore = (avgS >= pat.satMin ? 1 : Math.max(0, 1 - (pat.satMin - avgS) * 3)) * 0.2;
+        const valScore = (avgV >= pat.valMin ? 1 : Math.max(0, 1 - (pat.valMin - avgV) * 2.5)) * 0.2;
+        const edgeInRange = edgeDensity >= pat.edgeDensityMin && edgeDensity <= pat.edgeDensityMax;
+        const edgeScore = (edgeInRange ? 1 : 0.4) * 0.2;
+        const totalScore = hueScore + satScore + valScore + edgeScore + (kwMatch ? 0.45 : 0);
+        return { pat, totalScore, kwMatch };
+      })
+      .sort((a, b) => b.totalScore - a.totalScore);
 
-    if (detected.size === 0) {
-      if (greenRatio > 0.18 || (greenRatio + brownRatio > 0.32)) {
-        detected.add("Organik");
-        detected.add(greenRatio >= brownRatio ? "Daun Kering" : "Sisa Makanan");
-        reasons.push("dominasi warna hijau/cokelat organik");
-      }
-      if (blueCyanRatio > 0.14) {
-        detected.add("Plastik");
-        detected.add("Botol PET");
-        reasons.push("pantulan warna biru/transparan khas botol PET");
-      }
-      if (brightPaperRatio > 0.32) {
-        detected.add("Kertas");
-        if (brownRatio > 0.12) detected.add("Kardus");
-        reasons.push("dominasi permukaan terang khas kertas/kardus");
-      }
-      if (metallicGrayRatio > 0.35) {
-        detected.add("Logam");
-        detected.add("Kaleng Aluminium");
-        reasons.push("dominasi warna abu-abu netral/metalik");
-      }
-      if (darkRatio > 0.45 && detected.size === 0) {
-        detected.add("Residu");
-        detected.add("Kresek LDPE");
-        reasons.push("warna gelap/campuran khas residu");
-      }
-    }
+    const top = ranked.slice(0, 2);
+    const detected = [...new Set(top.map((t) => t.pat.wasteCategory))];
+    const primary = top[0];
+    const confidencePct = Math.min(94, Math.max(56, Math.round((primary?.totalScore ?? 0.6) * 72)));
 
-    if (detected.size === 0) {
-      detected.add("Plastik");
-      detected.add("Organik");
-      reasons.push("komposisi warna campuran (silakan koreksi manual bila perlu)");
-    }
-
-    const list = [...detected];
-    const peakSignal = Math.max(greenRatio, brownRatio, blueCyanRatio, brightPaperRatio, metallicGrayRatio, darkRatio);
-    const confidencePct = Math.min(92, Math.max(58, Math.round(55 + peakSignal * 45 + (reasons[0]?.startsWith("kecocokan") ? 14 : 0))));
     return {
       fileName: file.name,
-      detected: list,
-      summary: `Terdeteksi secara lokal (${reasons.join(", ")}). Periksa atau ubah pilihan di bawah bila perlu.`,
+      detected,
+      summary: `Foto ini tampak paling mirip dengan ${detected.join(" & ")}. Anda bisa langsung lanjut atau ubah centang di bawah bila kurang sesuai.`,
       confidencePct,
     };
   }
@@ -259,10 +275,9 @@ export function AiRecommenderClient() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={runInference} className="space-y-5 rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+      <form onSubmit={runInference} className="space-y-5 rounded-xl border border-[#D1DDD9] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-[#1B2A28]">Foto atau Pilih Jenis Sampah</h2>
-          <DataSourceBadge source="REAL_OPEN_DATA" label="Analisis 100% Lokal di Browser" />
         </div>
 
         {/* Input Foto / Kamera Lokal (Tanpa API AI Eksternal) */}
@@ -285,9 +300,9 @@ export function AiRecommenderClient() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-[#1B2A28]">Identifikasi Sampah dari Foto</p>
+              <p className="text-sm font-bold text-[#1B2A28]">Cek Jenis Sampah Lewat Foto</p>
               <p className="text-xs text-[#4B5E5B]">
-                Ambil foto langsung dari kamera atau unggah dari galeri. Klasifikasi diproses langsung di perangkat tanpa API eksternal.
+                Potret langsung atau pilih foto dari galeri—sistem langsung mengenali jenis sampahnya di perangkat Anda.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -320,13 +335,13 @@ export function AiRecommenderClient() {
               />
               <div className="min-w-0 flex-1 space-y-1">
                 {photoAnalyzing ? (
-                  <p className="text-sm font-semibold text-[#1D5C53]">Menganalisis warna dan jenis sampah di perangkat...</p>
+                  <p className="text-sm font-semibold text-[#1D5C53]">Sedang mengenali jenis sampah dari foto Anda...</p>
                 ) : photoResult ? (
                   <>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1D5C53]">
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                        Hasil Deteksi Lokal ({photoResult.confidencePct}%)
+                        Terdeteksi Otomatis · Kecocokan {photoResult.confidencePct}%
                       </span>
                       <span className="truncate text-[11px] text-[#4B5E5B]">{photoResult.fileName}</span>
                     </div>
@@ -383,7 +398,7 @@ export function AiRecommenderClient() {
         <div className="flex flex-wrap items-end gap-4">
           <div className="w-56">
             <label htmlFor="ai-weight" className="mb-1 block text-sm font-medium text-[#1B2A28]">
-              Estimasi Total Berat (kg)
+              Perkiraan Berat Sampah (kg)
             </label>
             <input
               id="ai-weight"
@@ -403,11 +418,11 @@ export function AiRecommenderClient() {
             state={loading ? "loading" : "idle"}
             idleLabel={
               <>
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>Hasilkan Rekomendasi Produk</span>
+                <Recycle className="h-4 w-4" aria-hidden="true" />
+                <span>Lihat Ide Olahan &amp; Nilai Jual</span>
               </>
             }
-            loadingLabel="Menganalisis..."
+            loadingLabel="Menyiapkan Ide..."
           />
         </div>
       </form>
@@ -428,8 +443,8 @@ export function AiRecommenderClient() {
           {Array.from({ length: 2 }).map((_, i) => (
             <div key={i} className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 space-y-3">
               <div className="flex justify-between">
-                <Skeleton className="h-5 w-36 rounded-full" />
-                <Skeleton className="h-5 w-24 rounded-full" />
+                <Skeleton className="h-5 w-36 rounded-md" />
+                <Skeleton className="h-5 w-24 rounded-md" />
               </div>
               <Skeleton className="h-6 w-3/4" />
               <Skeleton className="h-12 w-full" />
@@ -442,9 +457,9 @@ export function AiRecommenderClient() {
       {/* Panduan awal sebelum inferensi pertama */}
       {!hasRun && !loading && (
         <div className="rounded-xl border border-dashed border-[#D1DDD9] bg-[#FFFFFF] p-6 text-center text-sm text-[#4B5E5B]">
-          Pilih satu atau beberapa kategori sampah di atas, masukkan perkiraan berat, lalu klik{" "}
-          <strong className="text-[#1B2A28]">Hasilkan Rekomendasi Produk</strong> untuk melihat
-          estimasi produk olahan dan potensi nilai ekonominya.
+          Unggah foto atau centang jenis sampah yang Anda punya, isi perkiraan beratnya, lalu klik{" "}
+          <strong className="text-[#1B2A28]">Lihat Ide Olahan &amp; Nilai Jual</strong> untuk melihat
+          rekomendasi produk daur ulang dan potensi cuannya.
         </div>
       )}
 
@@ -509,7 +524,7 @@ export function AiRecommenderClient() {
                 </div>
                 <div>
                   Potensi Nilai Olahan ({inferredWeightKg} kg, rendemen 70%):{" "}
-                  <strong className="tabular-nums text-[#D97706]">{formatRp(r.estimatedTotalRevenueIdr)}</strong>
+                  <strong className="tabular-nums text-[#B45309]">{formatRp(r.estimatedTotalRevenueIdr)}</strong>
                 </div>
               </div>
 

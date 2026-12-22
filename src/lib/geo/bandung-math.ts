@@ -77,10 +77,19 @@ export function forecastTps30Days(
   maxCapacityKg: number,
   recentDepositsKg: number[]
 ) {
-  const avgDailyNet =
-    recentDepositsKg.length > 0
-      ? recentDepositsKg.reduce((s, v) => s + v, 0) / recentDepositsKg.length
-      : maxCapacityKg * 0.035;
+  const hasDepositData = recentDepositsKg.length > 0;
+  if (!hasDepositData) {
+    return {
+      hasDepositData: false,
+      avgDailyInKg: 0,
+      netGrowthPerDay: 0,
+      projected30dKg: Math.round(currentVolumeKg),
+      willOverflow30d: currentVolumeKg >= maxCapacityKg,
+      daysToFull: null as number | null,
+      estFullDateIso: null as string | null,
+    };
+  }
+  const avgDailyNet = recentDepositsKg.reduce((s, v) => s + v, 0) / recentDepositsKg.length;
   // Asumsikan 72% terangkut rutin tiap hari, sehingga pertumbuhan neto 28%
   const netGrowthPerDay = Math.max(40, Math.round(avgDailyNet * 0.28));
   const projected30dKg = Math.round(currentVolumeKg + netGrowthPerDay * 30);
@@ -90,6 +99,7 @@ export function forecastTps30Days(
   estFullDate.setDate(estFullDate.getDate() + daysToFull);
 
   return {
+    hasDepositData: true,
     avgDailyInKg: Math.round(avgDailyNet),
     netGrowthPerDay,
     projected30dKg,

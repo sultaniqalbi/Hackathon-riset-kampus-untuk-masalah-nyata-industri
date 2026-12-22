@@ -48,6 +48,7 @@ enum OrderStatus {
 
 model User {
   id            String   @id @default(cuid())
+  userNumber    Int      @unique @default(autoincrement())
   email         String   @unique
   name          String
   passwordHash  String?
@@ -89,6 +90,7 @@ model Tps {
   dataSource      DataSource @default(REAL_OPEN_DATA)
   sourceCitation  String?
   sourceUrl       String?
+  qrToken         String?    @unique
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 
@@ -96,6 +98,7 @@ model Tps {
   deposits WasteDeposit[]
   tickets  TruckTicket[]
   products MarketplaceProduct[]
+  scanLogs TruckScanLog[]
 }
 
 model WasteDeposit {
@@ -174,7 +177,32 @@ model TpaOperationalStatus {
   maxTrucksPerSlot Int          @default(4)
   note             String?
   updatedByName    String?
+  qrToken          String?      @unique
   updatedAt        DateTime     @updatedAt
+
+  scanLogs TruckScanLog[]
+}
+
+model TruckScanLog {
+  id             String                @id @default(cuid())
+  locationType   String
+  tpsId          String?
+  tps            Tps?                  @relation(fields: [tpsId], references: [id], onDelete: SetNull)
+  tpaId          String?
+  tpa            TpaOperationalStatus? @relation(fields: [tpaId], references: [id], onDelete: SetNull)
+  locationCode   String
+  locationName   String
+  driverName     String
+  plateNumber    String
+  driverLat      Float
+  driverLng      Float
+  distanceMeters Float
+  scannedAt      DateTime              @default(now())
+
+  @@index([tpsId, scannedAt])
+  @@index([tpaId, scannedAt])
+  @@index([plateNumber, scannedAt])
+  @@index([scannedAt])
 }
 
 model TruckTicket {
@@ -256,4 +284,18 @@ model PasswordResetOtp {
   createdAt DateTime @default(now())
 
   @@index([email, expiresAt])
+}
+
+model WasteVisualPattern {
+  id              String   @id @default(cuid())
+  classCode       String   @unique
+  datasetSource   String
+  wasteCategory   String
+  hueCenterDeg    Float
+  satMin          Float
+  valMin          Float
+  edgeDensityMin  Float
+  edgeDensityMax  Float
+  keywords        String
+  createdAt       DateTime @default(now())
 }

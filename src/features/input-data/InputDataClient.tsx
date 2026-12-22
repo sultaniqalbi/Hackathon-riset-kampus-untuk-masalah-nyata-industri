@@ -187,7 +187,7 @@ export function InputDataClient({
         {/* Form Setoran Harian */}
         <section className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
           <div className="mb-4 flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E6F2EF] text-[#1D5C53]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
               <PlusCircle className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -310,7 +310,7 @@ export function InputDataClient({
         <section className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E6F2EF] text-[#1D5C53]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
                 <Upload className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -321,7 +321,7 @@ export function InputDataClient({
             <button
               type="button"
               onClick={downloadTemplate}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1D5C53] px-3 py-1.5 text-xs font-semibold text-[#1D5C53] hover:bg-[#E6F2EF]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1D5C53] px-3 py-1.5 text-xs font-semibold text-[#1D5C53] hover:bg-[#E6F2EF]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Template CSV</span>
@@ -351,25 +351,25 @@ export function InputDataClient({
                 <div className="text-xs font-semibold text-[#1B2A28]">
                   Pratinjau: {csvRows.filter((r) => r.valid).length} valid dari {csvRows.length} baris
                 </div>
-                <div className="max-h-56 overflow-auto rounded-lg border border-[#D1DDD9]">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-[#E6F2EF]">
+                <div className="table-wrapper max-h-64 overflow-auto">
+                  <table className="responsive-table text-xs">
+                    <thead>
                       <tr>
-                        <th className="px-2.5 py-2">TPS</th>
-                        <th className="px-2.5 py-2">Tanggal</th>
-                        <th className="px-2.5 py-2">Vol (kg)</th>
-                        <th className="px-2.5 py-2">Jenis</th>
-                        <th className="px-2.5 py-2">Validasi</th>
+                        <th scope="col">TPS</th>
+                        <th scope="col">Tanggal</th>
+                        <th scope="col">Vol (kg)</th>
+                        <th scope="col">Jenis</th>
+                        <th scope="col">Validasi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#D1DDD9]">
+                    <tbody>
                       {csvRows.map((r, idx) => (
                         <tr key={idx}>
-                          <td className="px-2.5 py-1.5 font-mono">{r.tpsCode}</td>
-                          <td className="px-2.5 py-1.5">{r.date}</td>
-                          <td className="px-2.5 py-1.5 tabular-nums">{r.volumeKg}</td>
-                          <td className="px-2.5 py-1.5">{r.wasteType}</td>
-                          <td className="px-2.5 py-1.5">
+                          <th scope="row" className="font-mono">{r.tpsCode}</th>
+                          <td data-label="Tanggal">{r.date}</td>
+                          <td data-label="Vol (kg)" className="tabular-nums">{r.volumeKg}</td>
+                          <td data-label="Jenis">{r.wasteType}</td>
+                          <td data-label="Validasi">
                             {r.valid ? (
                               <span className="font-semibold text-[#1D5C53]">OK</span>
                             ) : (
@@ -386,7 +386,7 @@ export function InputDataClient({
                   type="button"
                   disabled={csvSubmitting || csvRows.filter((r) => r.valid).length === 0}
                   onClick={handleCsvUpload}
-                  className="min-h-[48px] w-full rounded-lg bg-[#D97706] px-5 py-3 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#B45309] disabled:opacity-60"
+                  className="btn-tactile min-h-[48px] w-full rounded-lg bg-[#D97706] px-5 py-3 text-sm font-bold text-[#1B2A28] hover:bg-[#C76C06] disabled:opacity-60"
                 >
                   {csvSubmitting
                     ? "Mengimpor..."

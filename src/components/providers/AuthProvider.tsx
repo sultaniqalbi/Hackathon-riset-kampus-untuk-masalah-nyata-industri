@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { SessionProvider, signOut, useSession } from "next-auth/react";
 import { MotionConfig } from "framer-motion";
 import { LoginModalProvider } from "@/components/providers/LoginModalContext";
+import { OfflineOverlay } from "@/components/status/OfflineOverlay";
 
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 const STORAGE_KEY = "geosirkul_last_active";
@@ -29,7 +30,7 @@ function IdleLogoutGuard() {
       if (prev > 0 && now - prev > IDLE_TIMEOUT_MS) {
         loggingOutRef.current = true;
         localStorage.removeItem(STORAGE_KEY);
-        void signOut({ callbackUrl: "/?login=1&reason=idle" });
+        void signOut({ callbackUrl: "/sesi-berakhir" });
         return;
       }
       localStorage.setItem(STORAGE_KEY, String(now));
@@ -58,7 +59,7 @@ function IdleLogoutGuard() {
         if (Date.now() - last > IDLE_TIMEOUT_MS) {
           loggingOutRef.current = true;
           localStorage.removeItem(STORAGE_KEY);
-          void signOut({ callbackUrl: "/?login=1&reason=idle" });
+          void signOut({ callbackUrl: "/sesi-berakhir" });
         }
       } catch {
         // ignore
@@ -101,6 +102,7 @@ export function AuthProvider({
   return (
     <SessionProvider>
       <IdleLogoutGuard />
+      <OfflineOverlay />
       <MotionConfig reducedMotion="user">
         <LoginModalProvider
           googleEnabled={googleEnabled}

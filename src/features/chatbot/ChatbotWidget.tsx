@@ -1,27 +1,70 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { MessageCircle, X, RotateCcw, ChevronRight, Search } from "lucide-react";
-import { FAQ_ITEMS, type FaqItem } from "./faq-data";
+import {
+  MessageCircle,
+  X,
+  RotateCcw,
+  Send,
+  ArrowUpRight,
+  Phone,
+} from "lucide-react";
+
+interface BotAction {
+  href: string;
+  label: string;
+  external?: boolean;
+}
 
 interface ChatMessage {
   id: string;
   sender: "bot" | "user";
   text: string;
+  action?: BotAction;
 }
 
-const CATEGORIES = ["Umum", "Peta & Wilayah", "Pelaporan", "Truk & TPA", "AI Daur Ulang"] as const;
+interface FaqApiItem {
+  id: string;
+  question: string;
+  answer: string;
+  action?: BotAction;
+}
+
+const MENU_SHORTCUTS: Record<string, string> = {
+  "1": "lapor",
+  "2": "peta",
+  "3": "truk",
+  "4": "daur ulang",
+  "5": "sandi",
+};
+
+const WELCOME_MSG: ChatMessage = {
+  id: "welcome",
+  sender: "bot",
+  text:
+    "Halo, selamat datang di GeoSirkul! Ada yang bisa kami bantu hari ini?\n\n" +
+    "Silakan balas dengan angka menu berikut:\n" +
+    "1. Cara melaporkan titik sampah\n" +
+    "2. Melihat peta & kapasitas TPS\n" +
+    "3. Informasi penjadwalan truk ke TPA\n" +
+    "4. Panduan AI daur ulang\n" +
+    "5. Bantuan masuk & lupa kata sandi\n" +
+    "6. Sesi tanya jawab langsung seputar GeoSirkul",
+};
 
 export function ChatbotWidget() {
   const pathname = usePathname();
+  const prefersReduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [faqItems, setFaqItems] = useState<FaqItem[]>(FAQ_ITEMS);
-  const [searching, setSearching] = useState(false);
-  const prefersReduced = useReducedMotion();
+  const [botTyping, setBotTyping] = useState(false);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const replyTimerRef = useRef<number | null>(null);
+
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MSG]);
 
   useEffect(() => {
     if (!open) return;
@@ -32,42 +75,11 @@ export function ChatbotWidget() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const [activeCategory, setActiveCategory] = useState<(typeof CATEGORIES)[number] | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      sender: "bot",
-      text: "Halo! Saya Asisten GeoSirkul. Cari kata kunci atau pilih pertanyaan di bawah untuk melihat jawaban langsung dari basis data lokal.",
-    },
-  ]);
-
-  // Fetch matching FAQ entries from local DB whenever open/query/category changes
   useEffect(() => {
-    if (!open) return;
-    let active = true;
-    const timer = window.setTimeout(async () => {
-      setSearching(true);
-      try {
-        const params = new URLSearchParams();
-        if (query.trim()) params.set("q", query.trim());
-        if (activeCategory) params.set("category", activeCategory);
-        const res = await fetch(`/api/faq?${params.toString()}`);
-        if (!res.ok) return;
-        const data = (await res.json()) as { items?: FaqItem[] };
-        if (active && Array.isArray(data.items)) {
-          setFaqItems(data.items);
-        }
-      } catch {
-        // Keep cached local list
-      } finally {
-        if (active) setSearching(false);
-      }
-    }, 180);
     return () => {
-      active = false;
-      window.clearTimeout(timer);
+      if (replyTimerRef.current !== null) window.clearTimeout(replyTimerRef.current);
     };
-  }, [open, query, activeCategory]);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -75,9 +87,13 @@ export function ChatbotWidget() {
       behavior: prefersReduced ? "auto" : "smooth",
       block: "end",
     });
-  }, [messages, open, prefersReduced]);
+  }, [messages, open, botTyping, prefersReduced]);
 
-  if (pathname.startsWith("/peta")) {
+  if (
+    pathname.startsWith("/peta") ||
+    pathname.startsWith("/maintenance") ||
+    pathname.startsWith("/lacak-truk")
+  ) {
     return null;
   }
 
@@ -88,45 +104,77 @@ export function ChatbotWidget() {
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
-  function askFaq(item: FaqItem) {
-    setMessages((prev) => [
-      ...prev,
-      { id: makeId("u"), sender: "user", text: item.question },
-      { id: makeId("b"), sender: "bot", text: item.answer },
-    ]);
+  function pushBotReply(text: string, action?: BotAction) {
+    if (replyTimerRef.current !== null) window.clearTimeout(replyTimerRef.current);
+    setBotTyping(true);
+    replyTimerRef.current = window.setTimeout(() => {
+      setBotTyping(false);
+      setMessages((prev) => [...prev, { id: makeId("b"), sender: "bot", text, action }]);
+    }, 220);
   }
 
-  function handleSearchSubmit(e: React.FormEvent) {
+  async function handleSendMessage(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed) return;
-    if (faqItems.length > 0) {
-      askFaq(faqItems[0]);
-      setQuery("");
-    } else {
-      setMessages((prev) => [
-        ...prev,
-        { id: makeId("u"), sender: "user", text: trimmed },
-        {
-          id: makeId("b"),
-          sender: "bot",
-          text: "Maaf, belum ada jawaban di basis data lokal untuk kata kunci tersebut. Coba kata lain seperti 'peta', 'laporan', 'truk', atau 'AI'.",
-        },
-      ]);
-      setQuery("");
+    const raw = query.trim();
+    if (!raw) return;
+    setQuery("");
+
+    setMessages((prev) => [...prev, { id: makeId("u"), sender: "user", text: raw }]);
+    const lower = raw.toLowerCase();
+
+    if (/^(halo|hai|hi|hello|assalamualaikum|permisi|selamat pagi|selamat siang|selamat sore|selamat malam|pagi|siang|sore|malam)\b/.test(lower)) {
+      pushBotReply(
+        "Halo, senang bisa membantu Anda! Silakan ketik angka 1–5 atau tuliskan pertanyaan Anda dengan bebas, misalnya: 'cara melapor sampah' atau 'lupa kata sandi'."
+      );
+      return;
     }
+
+    if (/(terima kasih|makasih|hatur nuhun|nuhun|thanks|baik|oke|siap)/.test(lower) && lower.length < 32) {
+      pushBotReply(
+        "Sama-sama, semoga informasi ini bermanfaat! Apabila masih ada yang ingin ditanyakan, silakan tulis pesan kembali kapan saja."
+      );
+      return;
+    }
+
+    if (lower === "6") {
+      pushBotReply(
+        "Sesi tanya jawab langsung aktif. Silakan tulis pertanyaan Anda seputar GeoSirkul (misalnya: berapa jumlah TPS aktif, kondisi TPA Sarimukti, cara lapor sampah, atau bantuan akun)."
+      );
+      return;
+    }
+
+    const searchTerm = MENU_SHORTCUTS[lower] ?? raw;
+
+    try {
+      const res = await fetch(`/api/faq?q=${encodeURIComponent(searchTerm)}`);
+      const data = (await res.json().catch(() => ({}))) as {
+        items?: FaqApiItem[];
+        outOfContext?: boolean;
+        rejectionMessage?: string;
+      };
+      const best = data.items?.[0];
+      if (best) {
+        pushBotReply(best.answer, best.action);
+        return;
+      }
+      if (data.outOfContext && data.rejectionMessage) {
+        pushBotReply(data.rejectionMessage);
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+
+    pushBotReply(
+      "Mohon maaf, kami belum menemukan informasi yang sesuai di basis data GeoSirkul. Silakan ajukan pertanyaan seputar TPS, peta Bandung, pelaporan, AI daur ulang, atau kunjungi halaman FAQ.",
+      { href: "/faq", label: "Buka Halaman FAQ" }
+    );
   }
 
   function resetChat() {
-    setActiveCategory(null);
     setQuery("");
-    setMessages([
-      {
-        id: makeId("reset"),
-        sender: "bot",
-        text: "Percakapan direset. Silakan cari kata kunci atau pilih kategori pertanyaan.",
-      },
-    ]);
+    setBotTyping(false);
+    setMessages([{ ...WELCOME_MSG, id: makeId("reset") }]);
   }
 
   return (
@@ -135,29 +183,25 @@ export function ChatbotWidget() {
         {open ? (
           <motion.section
             key="chat-panel"
-            aria-label="Asisten FAQ GeoSirkul"
+            aria-label="Asisten Bantuan GeoSirkul"
             style={{ transformOrigin: "bottom right" }}
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.72, y: 18 }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={
-              prefersReduced
-                ? { opacity: 0, transition: { duration: 0.1 } }
-                : { opacity: 0, scale: 0.76, y: 14, transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] } }
-            }
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="flex h-[540px] w-[356px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#D1DDD9] bg-[#FFFFFF] shadow-2xl"
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex h-[500px] max-h-[calc(100dvh-7rem)] w-[356px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-white shadow-lg"
           >
-            <header className="surface-dark flex items-center justify-between bg-[#1D5C53] px-4 py-3 text-[#FFFFFF]">
+            <header className="surface-dark flex items-center justify-between bg-[#1D5C53] px-4 py-3 text-white">
               <div>
-                <h2 className="text-sm font-bold">FAQ &amp; Bantuan</h2>
-                <p className="text-xs text-[#E6F2EF]">Pencarian langsung dari database lokal</p>
+                <h2 className="text-sm font-bold">Asisten Bantuan GeoSirkul</h2>
+                <p className="text-[11px] text-[#E6F2EF]">Panduan cepat layanan &amp; FAQ</p>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={resetChat}
-                  aria-label="Ulangi percakapan"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-white/15"
+                  aria-label="Mulai ulang percakapan"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-[#E6F2EF] transition-colors duration-150 hover:bg-white/10"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -165,103 +209,92 @@ export function ChatbotWidget() {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Tutup asisten bantuan"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-white/15"
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-[#E6F2EF] transition-colors duration-150 hover:bg-white/10"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </header>
 
-            <div aria-live="polite" className="flex-1 space-y-2.5 overflow-y-auto bg-[#F9FBF9] p-3.5 text-sm">
+            <div className="flex-1 space-y-3 overflow-y-auto bg-[#F9FBF9] p-4 text-xs sm:text-[13px]">
               {messages.map((m) => (
                 <div
                   key={m.id}
-                  className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
+                  className={
+                    m.sender === "user"
+                      ? "ml-auto max-w-[84%] rounded-xl rounded-br-sm bg-[#1D5C53] px-3.5 py-2.5 text-white"
+                      : "mr-auto max-w-[92%] space-y-2.5 rounded-xl rounded-bl-sm border border-[#D1DDD9] bg-white px-3.5 py-2.5 leading-relaxed text-[#1B2A28]"
+                  }
                 >
-                  <div
-                    className={
-                      m.sender === "user"
-                        ? "max-w-[85%] rounded-2xl rounded-br-sm bg-[#1D5C53] px-3.5 py-2 text-xs font-medium text-[#FFFFFF]"
-                        : "max-w-[88%] rounded-2xl rounded-bl-sm border border-[#D1DDD9] bg-[#FFFFFF] px-3.5 py-2.5 text-xs leading-relaxed text-[#1B2A28]"
-                    }
-                  >
-                    {m.text}
-                  </div>
+                  <p className="whitespace-pre-line">{m.text}</p>
+                  {m.sender === "bot" && m.action && (
+                    m.action.external ? (
+                      <a
+                        href={m.action.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#E6F2EF] px-3 py-1.5 text-xs font-bold text-[#1D5C53] hover:bg-[#D1DDD9]"
+                      >
+                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{m.action.label}</span>
+                      </a>
+                    ) : (
+                      <Link
+                        href={m.action.href}
+                        onClick={() => setOpen(false)}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#E6F2EF] px-3 py-1.5 text-xs font-bold text-[#1D5C53] hover:bg-[#D1DDD9]"
+                      >
+                        <span>{m.action.label}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    )
+                  )}
                 </div>
               ))}
+
+              {botTyping && (
+                <div className="mr-auto inline-flex items-center gap-1.5 rounded-xl rounded-bl-sm border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs text-[#4B5E5B]">
+                  <span>Menyiapkan jawaban...</span>
+                </div>
+              )}
               <div ref={scrollEndRef} />
             </div>
 
-            <div className="space-y-2 border-t border-[#D1DDD9] bg-[#FFFFFF] p-3">
-              <form onSubmit={handleSearchSubmit} className="relative">
-                <label htmlFor="faq-chat-search" className="sr-only">
-                  Cari pertanyaan FAQ
-                </label>
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4B5E5B]" aria-hidden="true" />
-                <input
-                  id="faq-chat-search"
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Ketik kata kunci (mis: OTP, peta, laporan)..."
-                  className="min-h-[40px] w-full rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] pl-8 pr-3 text-xs text-[#1B2A28] focus:border-[#1D5C53] focus:outline-none"
-                />
-              </form>
-
-              <div className="flex flex-wrap gap-1.5">
-                {CATEGORIES.map((cat) => {
-                  const selected = activeCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setActiveCategory(selected ? null : cat)}
-                      className={
-                        selected
-                          ? "rounded-full bg-[#1D5C53] px-2.5 py-1 text-[11px] font-semibold text-[#FFFFFF]"
-                          : "rounded-full bg-[#E6F2EF] px-2.5 py-1 text-[11px] font-medium text-[#1D5C53] transition-colors hover:bg-[#D1DDD9]"
-                      }
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="max-h-32 space-y-1.5 overflow-y-auto pr-1">
-                {searching ? (
-                  <p className="py-2 text-center text-xs text-[#4B5E5B]">Mencari di database...</p>
-                ) : faqItems.length === 0 ? (
-                  <p className="py-2 text-center text-xs text-[#4B5E5B]">
-                    Tidak ditemukan hasil untuk &ldquo;{query}&rdquo;.
-                  </p>
-                ) : (
-                  faqItems.slice(0, 5).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => askFaq(item)}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-3 py-2 text-left text-xs font-medium text-[#1B2A28] transition-colors hover:border-[#1D5C53] hover:bg-[#E6F2EF]"
-                    >
-                      <span className="line-clamp-2">{item.question}</span>
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#1D5C53]" aria-hidden="true" />
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
+            <form
+              onSubmit={handleSendMessage}
+              className="flex items-center gap-2 border-t border-[#D1DDD9] bg-white p-3"
+            >
+              <label htmlFor="faq-search-input" className="sr-only">
+                Tulis pertanyaan atau ketik angka 1 sampai 6
+              </label>
+              <input
+                id="faq-search-input"
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Tulis pertanyaan atau ketik 1–6..."
+                className="min-h-[48px] flex-1 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-3 text-sm text-[#1B2A28] focus:border-[#1D5C53] focus:bg-white"
+              />
+              <button
+                type="submit"
+                aria-label="Kirim pesan"
+                className="btn-tactile flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-[#1B2A28] hover:bg-[#C76C06]"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </form>
           </motion.section>
         ) : (
           <motion.button
-            key="chat-fab"
+            key="chat-launcher"
             type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Buka asisten bantuan"
             initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.12 } }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setOpen(true)}
-            aria-label="Buka FAQ & Bantuan"
-            className="flex min-h-[48px] items-center gap-2 rounded-full bg-[#1D5C53] px-4 py-3 text-sm font-bold text-[#FFFFFF] shadow-lg transition-colors hover:bg-[#15453E]"
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+            transition={{ duration: 0.16 }}
+            className="btn-tactile inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-[#B45309]/30 bg-[#D97706] px-4 py-2.5 text-sm font-bold text-[#1B2A28] shadow-md hover:bg-[#C76C06]"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             <span>Bantuan</span>
