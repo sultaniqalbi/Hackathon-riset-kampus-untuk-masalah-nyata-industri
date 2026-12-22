@@ -1,0 +1,256 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN_TPS
+  PEMANTAU
+  WARGA
+}
+
+enum DataSource {
+  REAL_OPEN_DATA
+  SIMULATED_DUMMY
+}
+
+enum ReportStatus {
+  BARU
+  DIPROSES
+  SELESAI
+}
+
+enum TpaCondition {
+  NORMAL
+  JALUR_BECEK_HUJAN
+  ALAT_BERAT_TERBATAS
+}
+
+enum TicketStatus {
+  BOOKED
+  ON_THE_WAY
+  AT_TPA
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderStatus {
+  MENUNGGU
+  DIPROSES
+  SELESAI
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  passwordHash  String?
+  role          Role     @default(WARGA)
+  googleId      String?  @unique
+  assignedTpsId String?
+  assignedTps   Tps?     @relation("AssignedAdmin", fields: [assignedTpsId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  deposits         WasteDeposit[]
+  reportsSubmitted IllegalDumpReport[] @relation("Reporter")
+  reportsHandled   IllegalDumpReport[] @relation("Handler")
+  truckTickets     TruckTicket[]
+  products         MarketplaceProduct[]
+  orders           MarketplaceOrder[]
+}
+
+model Tps {
+  id              String     @id @default(cuid())
+  code            String     @unique
+  name            String
+  address         String
+  kecamatan       String
+  kelurahan       String
+  kabupatenKode   String     @default("32.73")
+  lat             Float
+  lng             Float
+  elevationM      Float?
+  slopePct        Float?
+  maxCapacityKg   Float
+  currentVolumeKg Float      @default(0)
+  recycledTotalKg Float      @default(0)
+  acceptedTypes   String
+  trustScore      Int        @default(85)
+  dataSource      DataSource @default(REAL_OPEN_DATA)
+  sourceCitation  String?
+  sourceUrl       String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  admins   User[]               @relation("AssignedAdmin")
+  deposits WasteDeposit[]
+  tickets  TruckTicket[]
+  products MarketplaceProduct[]
+}
+
+model WasteDeposit {
+  id          String     @id @default(cuid())
+  tpsId       String
+  tps         Tps        @relation(fields: [tpsId], references: [id], onDelete: Cascade)
+  date        DateTime
+  volumeKg    Float
+  wasteType   String
+  notes       String?
+  createdById String?
+  createdBy   User?      @relation(fields: [createdById], references: [id])
+  dataSource  DataSource @default(SIMULATED_DUMMY)
+  createdAt   DateTime   @default(now())
+
+  @@index([tpsId, date])
+}
+
+model Kelurahan {
+  kode             String     @id
+  name             String
+  kecamatanKode    String
+  kecamatanName    String
+  kabupatenKode    String
+  kabupatenName    String
+  lat              Float
+  lng              Float
+  dailyVolumeKg    Float      @default(0)
+  boundarySource   DataSource @default(REAL_OPEN_DATA)
+  volumeDataSource DataSource @default(SIMULATED_DUMMY)
+  sourceCitation   String?
+  sourceUrl        String?
+
+  @@index([kabupatenKode])
+}
+
+model IllegalDumpReport {
+  id            String       @id @default(cuid())
+  title         String
+  description   String
+  locationName  String
+  riverOrArea   String
+  lat           Float
+  lng           Float
+  photoUrl      String?
+  status        ReportStatus @default(BARU)
+  reporterName  String?
+  reporterPhone String?
+  reporterId    String?
+  reporter      User?        @relation("Reporter", fields: [reporterId], references: [id])
+  handledById   String?
+  handledBy     User?        @relation("Handler", fields: [handledById], references: [id])
+  dataSource    DataSource   @default(SIMULATED_DUMMY)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model FaqEntry {
+  id        String   @id
+  category  String
+  question  String
+  answer    String
+  keywords  String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([category])
+}
+
+model TpaOperationalStatus {
+  id               String       @id @default("SARIMUKTI")
+  tpaName          String       @default("TPA Regional Sarimukti")
+  lat              Float        @default(-6.8012)
+  lng              Float        @default(107.3504)
+  condition        TpaCondition @default(NORMAL)
+  maxTrucksPerSlot Int          @default(4)
+  note             String?
+  updatedByName    String?
+  updatedAt        DateTime     @updatedAt
+}
+
+model TruckTicket {
+  id          String       @id @default(cuid())
+  ticketCode  String       @unique
+  tpsId       String
+  tps         Tps          @relation(fields: [tpsId], references: [id], onDelete: Cascade)
+  plateNumber String
+  driverName  String
+  slotDate    String
+  slotWindow  String
+  status      TicketStatus @default(BOOKED)
+  estimatedKg Float
+  currentLat  Float?
+  currentLng  Float?
+  createdById String?
+  createdBy   User?        @relation(fields: [createdById], references: [id])
+  dataSource  DataSource   @default(SIMULATED_DUMMY)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([slotDate, slotWindow])
+}
+
+model MarketplaceProduct {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  sellerId    String
+  seller      User       @relation(fields: [sellerId], references: [id])
+  tpsId       String?
+  tps         Tps?       @relation(fields: [tpsId], references: [id])
+  title       String
+  category    String
+  priceIdr    Int
+  stock       Int        @default(0)
+  unit        String     @default("kg")
+  description String
+  imageUrl    String?
+  dataSource  DataSource @default(SIMULATED_DUMMY)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  orders MarketplaceOrder[]
+}
+
+model MarketplaceOrder {
+  id           String             @id @default(cuid())
+  productId    String
+  product      MarketplaceProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  buyerId      String
+  buyer        User               @relation(fields: [buyerId], references: [id])
+  quantity     Int
+  totalIdr     Int
+  status       OrderStatus        @default(MENUNGGU)
+  shippingNote String?
+  createdAt    DateTime           @default(now())
+}
+
+model RecyclingRule {
+  id                  String     @id @default(cuid())
+  code                String     @unique
+  wasteTypes          String
+  recommendedProduct  String
+  processSummary      String
+  estimatedValuePerKg Int
+  marketDemand        String
+  referenceCitation   String
+  sourceUrl           String
+  dataSource          DataSource @default(REAL_OPEN_DATA)
+}
+
+model PasswordResetOtp {
+  id        String   @id @default(cuid())
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([email, expiresAt])
+}
