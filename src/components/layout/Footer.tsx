@@ -15,6 +15,7 @@ const HIDDEN_PREFIXES = [
   "/lapor-sampah",
   "/rekomendasi-ai",
   "/faq",
+  "/akun",
 ];
 
 const TRANSPARENCY_LINKS = [

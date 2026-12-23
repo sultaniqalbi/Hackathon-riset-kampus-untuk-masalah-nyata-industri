@@ -119,6 +119,13 @@ export async function POST(req: Request) {
     );
   }
 
+  if (session.user.role !== Role.WARGA && session.user.role !== Role.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Formulir kirim laporan hanya untuk akun Warga dan Super Admin." },
+      { status: 403 }
+    );
+  }
+
   const burstLimit = checkRateLimit(`report_burst:${session.user.id}`, 1, 15_000);
   if (!burstLimit.allowed) {
     return NextResponse.json(

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, MapPin, ClipboardList, QrCode, BarChart3 } from "lucide-react";
+import { EASE_STANDARD, ScrollReveal } from "@/components/motion/Primitives";
 
 const STEPS = [
   {
@@ -43,7 +45,7 @@ const STEPS = [
 ] as const;
 
 export function ProcessStepsSection() {
-  const [openIndex, setOpenIndex] = useState<number>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <section
@@ -52,7 +54,7 @@ export function ProcessStepsSection() {
       className="border-t border-[#D1DDD9] bg-white py-14 lg:py-20"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-4 pb-8 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <ScrollReveal className="grid gap-4 pb-8 lg:grid-cols-12 lg:items-end lg:gap-8">
           <div className="lg:col-span-7">
             <p className="text-xs font-semibold text-[#1D5C53]">Panduan penggunaan</p>
             <h2 id="panduan-heading" className="section-title mt-1.5 text-[#1B2A28]">
@@ -60,12 +62,12 @@ export function ProcessStepsSection() {
             </h2>
           </div>
           <p className="text-sm leading-relaxed text-[#4B5E5B] lg:col-span-5 lg:text-right">
-            Klik atau sorot tiap tahap untuk melihat peran warga, pengelola TPS, sopir armada, dan
-            pemantau DLH dalam sistem GeoSirkul.
+            Klik tiap tahap untuk melihat peran warga, pengelola TPS, sopir armada, dan pemantau
+            DLH dalam sistem GeoSirkul.
           </p>
-        </div>
+        </ScrollReveal>
 
-        <ol className="grid divide-y divide-[#D1DDD9] rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <ol className="grid items-start gap-3 lg:grid-cols-4">
           {STEPS.map((step, idx) => {
             const Icon = step.icon;
             const isOpen = openIndex === idx;
@@ -73,13 +75,16 @@ export function ProcessStepsSection() {
               <li
                 key={step.number}
                 onMouseEnter={() => setOpenIndex(idx)}
-                className={`flex flex-col transition-colors duration-200 ${
-                  isOpen ? "bg-white" : "bg-[#F9FBF9]"
+                onMouseLeave={() => setOpenIndex((prev) => (prev === idx ? null : prev))}
+                className={`flex flex-col overflow-hidden rounded-xl border transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isOpen
+                    ? "-translate-y-1 border-[#1D5C53] bg-white shadow-md"
+                    : "border-[#D1DDD9] bg-[#F9FBF9] hover:border-[#1D5C53]/60 hover:bg-white"
                 }`}
               >
                 <button
                   type="button"
-                  onClick={() => setOpenIndex(idx)}
+                  onClick={() => setOpenIndex((prev) => (prev === idx ? null : idx))}
                   aria-expanded={isOpen}
                   className="flex min-h-[44px] w-full flex-1 flex-col justify-between p-5 text-left"
                 >
@@ -114,17 +119,21 @@ export function ProcessStepsSection() {
                   </div>
                 </button>
 
-                <div
-                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
-                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="border-t border-[#D1DDD9] bg-[#E6F2EF]/40 px-5 py-4 text-xs leading-relaxed text-[#1B2A28]">
-                      {step.detail}
-                    </p>
-                  </div>
-                </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22, ease: EASE_STANDARD }}
+                      className="overflow-hidden"
+                    >
+                      <p className="border-t border-[#D1DDD9] bg-[#E6F2EF]/40 px-5 py-4 text-xs leading-relaxed text-[#1B2A28]">
+                        {step.detail}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </li>
             );
           })}

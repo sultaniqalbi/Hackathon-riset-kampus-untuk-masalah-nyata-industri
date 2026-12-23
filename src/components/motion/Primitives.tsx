@@ -21,13 +21,12 @@ export function ScrollReveal({
   className?: string;
   delay?: number;
 }) {
-  const prefersReduced = useReducedMotion();
   return (
     <motion.div
-      initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: prefersReduced ? 0 : 0.35, delay, ease: EASE_STANDARD }}
+      initial={{ opacity: 0, y: 20, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.44, delay, ease: EASE_STANDARD }}
       className={className}
     >
       {children}
@@ -42,14 +41,13 @@ export function ImageReveal({
   children: React.ReactNode;
   className?: string;
 }) {
-  const prefersReduced = useReducedMotion();
   return (
     <div className={`overflow-hidden ${className}`.trim()}>
       <motion.div
-        initial={prefersReduced ? false : { scale: 1.04, opacity: 0.92 }}
+        initial={{ scale: 1.05, opacity: 0.88 }}
         whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: prefersReduced ? 0 : 0.48, ease: "easeOut" }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
       >
         {children}
       </motion.div>
@@ -60,22 +58,21 @@ export function ImageReveal({
 export function StaggerGroup({
   children,
   className = "",
-  stagger = 0.06,
+  stagger = 0.08,
 }: {
   children: React.ReactNode;
   className?: string;
   stagger?: number;
 }) {
-  const prefersReduced = useReducedMotion();
   return (
     <motion.div
-      initial={prefersReduced ? false : "hidden"}
+      initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 0.08 }}
       variants={{
         hidden: {},
         visible: {
-          transition: { staggerChildren: prefersReduced ? 0 : stagger },
+          transition: { staggerChildren: stagger },
         },
       }}
       className={className}
@@ -92,15 +89,15 @@ export function StaggerItem({
   children: React.ReactNode;
   className?: string;
 }) {
-  const prefersReduced = useReducedMotion();
   return (
     <motion.div
       variants={{
-        hidden: prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 },
+        hidden: { opacity: 0, y: 18, scale: 0.98 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: prefersReduced ? 0 : 0.32, ease: EASE_STANDARD },
+          scale: 1,
+          transition: { duration: 0.42, ease: EASE_STANDARD },
         },
       }}
       className={`stagger-item ${className}`.trim()}
@@ -125,17 +122,16 @@ export function RollingNumber({
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, amount: 0.2 });
-  const prefersReduced = useReducedMotion();
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
-    if (!inView || prefersReduced) {
+    if (!inView) {
       setDisplay(value);
       return;
     }
-    const duration = 450;
+    const duration = 560;
     const start = performance.now();
-    const from = value * 0.7;
+    const from = value * 0.55;
     let rafId = 0;
 
     const tick = (now: number) => {
@@ -151,7 +147,7 @@ export function RollingNumber({
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [inView, value, decimals, prefersReduced]);
+  }, [inView, value, decimals]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`.trim()}>
@@ -196,15 +192,14 @@ export function AnimatedBar({
   color?: string;
   className?: string;
 }) {
-  const prefersReduced = useReducedMotion();
   const ratio = Math.max(0, Math.min(1, percent / 100));
 
   return (
     <motion.div
-      initial={prefersReduced ? { scaleX: ratio } : { scaleX: 0 }}
+      initial={{ scaleX: 0 }}
       whileInView={{ scaleX: ratio }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: prefersReduced ? 0 : 0.4, ease: EASE_STANDARD }}
+      transition={{ duration: 0.45, ease: EASE_STANDARD }}
       style={{ transformOrigin: "left center", backgroundColor: color }}
       className={`h-full w-full ${className}`.trim()}
     />

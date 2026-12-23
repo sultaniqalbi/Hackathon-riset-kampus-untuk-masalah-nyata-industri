@@ -62,10 +62,10 @@
 
 ## 5. Matriks Tampilan Dashboard & Akses per Role (Diverifikasi di Server)
 
-| Role | Kolom Tabel TPS | Modul & Tombol Aksi Utama |
+| Role | Kolom Tabel TPS | Modul &amp; Menu Sidebar (Tanpa Pusat FAQ) |
 | :--- | :--- | :--- |
-| **Warga** | Nama TPS, Alamat, Volume Terkini, Status Kapasitas | Peta, Lapor Sampah (`/lapor-sampah`, maks 5x/hari UTC), AI Daur Ulang (unlimited) |
-| **Admin TPS** | TPS miliknya (`assignedTpsId`) + Skor Kepercayaan | Peta (termasuk monitoring truk), Input Data, Laporan, **Histori Scan & QR Truk** (TPS miliknya), AI Daur Ulang |
-| **Pemantau (KLHK/DLH)** | Seluruh 157 TPS + Skor Kepercayaan | Peta (semua layer + monitoring truk), Laporan & Peringkat, **Histori Scan & QR Truk** (semua TPS & TPA), AI Daur Ulang |
-| **Super Admin** | Seluruh kolom + Kode Wilayah (`32.73`/`32.04`) + Sumber Data | Akses seluruh modul + Metadata Model AI + Hapus Laporan |
+| **Warga** | Nama TPS, Alamat, Volume Terkini, Status Kapasitas | Dashboard, Peta (tanpa tab Truk), Lapor Sampah (`/lapor-sampah`, maks 5x/hari UTC), AI Daur Ulang (unlimited) |
+| **Admin TPS** | TPS miliknya (`assignedTpsId`) + Skor Kepercayaan | Dashboard, Peta (+ tab Truk), Input Setoran (1 TPS), Histori &amp; QR Truk (1 TPS), Terima Laporan Masuk (tanpa peringkat seluruh TPS &amp; tanpa AI) |
+| **Pemantau (KLHK/DLH)** | Seluruh 157 TPS + Skor Kepercayaan | Dashboard, Peta (+ tab Truk &amp; atur slot TPA), Histori &amp; QR Truk (semua TPS &amp; TPA), Laporan &amp; Peringkat (ekspor CSV/PDF + terima laporan warga, tanpa Input Setoran &amp; tanpa AI) |
+| **Super Admin** | Seluruh kolom + Kode Wilayah (`32.73`/`32.04`) + Sumber Data | Seluruh 7 menu + Metadata Model AI + Hapus Semua Laporan |
 | **Sopir Truk (Tanpa Akun)** | Tidak masuk dashboard | Scan QR statis permanen TPS/TPA (`/lacak-truk/[token]`) → validasi GPS radius `<= 500m` → pop-up Nama Sopir + Plat → `"Absensi tercatat"`. Status otomatis `"Sedang Perjalanan"` di dashboard setelah 30 menit sejak scan terakhir. |

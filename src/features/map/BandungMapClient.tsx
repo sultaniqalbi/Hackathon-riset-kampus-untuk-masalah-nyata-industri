@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import type maplibregl from "maplibre-gl";
+import { AnimatePresence, motion } from "framer-motion";
 import { Role, TpaCondition, TicketStatus } from "@prisma/client";
 import {
   MapPin,
@@ -848,7 +849,7 @@ export function BandungMapClient({
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#E6F2EF]/80 backdrop-blur-[1px]"
+          className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#E6F2EF]/90"
         >
           <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#1D5C53] border-t-transparent motion-reduce:animate-none" />
           <span className="text-xs font-semibold text-[#1D5C53]">Memuat peta Bandung Raya...</span>
@@ -915,8 +916,15 @@ export function BandungMapClient({
       </div>
 
       {/* Floating Info Drawer (Bottom sheet di HP, Side drawer di tablet/desktop) */}
-      {drawerOpen && (
-        <aside className="absolute right-2 bottom-2 left-2 z-20 max-h-[58vh] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-3.5 shadow-lg md:top-16 md:right-3 md:bottom-4 md:left-auto md:max-h-none md:w-96 md:p-4">
+      <AnimatePresence>
+        {drawerOpen && (
+          <motion.aside
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-2 bottom-2 left-2 z-20 max-h-[58vh] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-3.5 shadow-lg md:top-16 md:right-3 md:bottom-4 md:left-auto md:max-h-none md:w-96 md:p-4"
+          >
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#D1DDD9] pb-2.5">
             <span className="text-xs font-bold text-[#1D5C53]">
               {activeTab === "tps"
@@ -1009,15 +1017,6 @@ export function BandungMapClient({
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spec.lat},${spec.lng}`)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1D5C53] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#15453E]"
-                  >
-                    <span>Buka di Google Maps</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
                   <Link
                     href="/lapor-sampah"
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#B45309] bg-[#FEF3C7]/50 px-3 py-1.5 text-xs font-bold text-[#B45309] transition-colors hover:bg-[#FEF3C7]"
@@ -1279,26 +1278,6 @@ export function BandungMapClient({
               )}
 
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={routeLoading}
-                  onClick={() =>
-                    calculateRoute(selectedTps, TPA_SARIMUKTI, `${selectedTps.name} → TPA Sarimukti`)
-                  }
-                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1D5C53] px-3 py-2 text-xs font-bold text-[#FFFFFF] transition-colors hover:bg-[#15453E] disabled:opacity-60"
-                >
-                  <Navigation className="h-4 w-4" aria-hidden="true" />
-                  <span>{routeLoading ? "Mencari jalan..." : "Lihat Jalan ke TPA"}</span>
-                </button>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${selectedTps.lat},${selectedTps.lng}`)}&destination=${encodeURIComponent(`${TPA_SARIMUKTI.lat},${TPA_SARIMUKTI.lng}`)}&travelmode=driving`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#1D5C53] px-3 py-2 text-xs font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]"
-                >
-                  <span>Google Maps</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
                 <Link
                   href="/lapor-sampah"
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#B45309] bg-[#FEF3C7]/50 px-3 py-1.5 text-xs font-bold text-[#B45309] transition-colors hover:bg-[#FEF3C7]"
@@ -1307,27 +1286,6 @@ export function BandungMapClient({
                   <span>Lapor Kondisi Lapangan / Tumpukan</span>
                 </Link>
               </div>
-
-              {activeRoute && (
-                <div className="space-y-1 rounded-xl border border-[#1D5C53] bg-[#E6F2EF] p-3 text-xs">
-                  <div className="font-bold text-[#1D5C53]">{activeRoute.label}</div>
-                  <div>
-                    Jarak: <strong className="tabular-nums">{activeRoute.recommended.distanceKm} km</strong> ·{" "}
-                    <strong className="tabular-nums">{activeRoute.recommended.durationMin} mnt</strong> · Lereng{" "}
-                    <strong className="tabular-nums">{activeRoute.recommended.estimatedSlopePct}%</strong> (
-                    {activeRoute.recommended.slopeLabel})
-                  </div>
-                  <a
-                    href={activeRoute.googleMapsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-[#B45309] underline"
-                  >
-                    Buka rute ini di Google Maps <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                  <p className="text-[10px] text-[#4B5E5B]">Sumber: {activeRoute.provider}</p>
-                </div>
-              )}
             </div>
           )}
 
@@ -1609,8 +1567,9 @@ export function BandungMapClient({
               </div>
             </div>
           )}
-        </aside>
-      )}
+        </motion.aside>
+        )}
+      </AnimatePresence>
 
       {/* Pop-up Legenda Peta Lengkap di Samping Kiri Bawah (sembunyikan di HP saat drawer terbuka agar tidak tabrakan) */}
       <div

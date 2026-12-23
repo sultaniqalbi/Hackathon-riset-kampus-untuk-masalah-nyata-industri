@@ -101,12 +101,15 @@ textarea:user-invalid {
   gap: 0.75rem;
 }
 
-/* Tactile button press utility without transition: all */
+/* Tactile button press & lift utility without transition: all */
 .btn-tactile {
-  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 160ms ease;
+}
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
 }
 .btn-tactile:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(0) scale(0.98);
 }
 
 /* Container-query responsive table: stacks cleanly under 680px */
@@ -210,9 +213,45 @@ textarea:user-invalid {
   }
 }
 
-/* Native dialog backdrop */
+/* Native dialog backdrop & smooth top-layer entry (GPU transform + opacity) */
+dialog {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
 dialog::backdrop {
+  background-color: rgba(27, 42, 40, 0);
+  transition:
+    background-color 200ms ease,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+dialog[open]::backdrop {
   background-color: rgba(27, 42, 40, 0.55);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background-color: rgba(27, 42, 40, 0);
+  }
 }
 
 /* Functional animations (150-650ms) */
@@ -253,13 +292,5 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .live-pulse-ring,
-  .ai-scan-line {
-    animation: none !important;
-    display: none;
-  }
-  .btn-tactile {
-    transition: none;
   }
 }

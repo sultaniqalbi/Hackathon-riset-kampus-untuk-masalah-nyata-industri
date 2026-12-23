@@ -30,6 +30,13 @@ export async function POST(req: Request) {
     );
   }
 
+  if (session.user.role !== Role.WARGA && session.user.role !== Role.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Fitur AI Daur Ulang hanya tersedia untuk akun Warga dan Super Admin." },
+      { status: 403 }
+    );
+  }
+
   // AI Daur Ulang UNLIMITED bagi user login (hanya burst guard ringan per akun agar server aman)
   const rl = checkRateLimit(`ai:${session.user.id}`, 40, 60_000);
   if (!rl.allowed) {

@@ -30,7 +30,7 @@ export default async function InputDataPage() {
 
   const tpsList = await prisma.tps.findMany({
     orderBy: { code: "asc" },
-    select: { id: true, code: true, name: true, kecamatan: true },
+    select: { id: true, code: true, name: true, kecamatan: true, lat: true, lng: true, address: true },
   });
   const assigned = tpsList.find((t) => t.id === session?.user?.assignedTpsId);
   const lockedTpsCode = role === Role.ADMIN_TPS && assigned ? assigned.code : null;
@@ -47,10 +47,10 @@ export default async function InputDataPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-balance text-2xl font-extrabold tracking-tight text-[#1B2A28] lg:text-3xl">
-            Input Setoran Sampah Harian &amp; Bulk CSV
+            Input Setoran &amp; Bukti Foto TPS
           </h1>
           <p className="mt-1 text-sm text-[#4B5E5B]">
-            Setiap setoran yang masuk langsung memperbarui volume terkini TPS pada Dashboard dan Peta Geospasial.
+            Setiap setoran wajib disertai foto bukti lapangan dengan stempel koordinat &amp; waktu otomatis, dan langsung memperbarui volume TPS.
           </p>
         </div>
 
@@ -58,6 +58,7 @@ export default async function InputDataPage() {
           tpsList={visibleTpsList}
           defaultTpsCode={assigned?.code ?? visibleTpsList[0]?.code ?? "TU001"}
           lockedTpsCode={lockedTpsCode}
+          officerName={session.user.name || session.user.email || "Petugas TPS"}
         />
       </div>
     </DashboardShell>

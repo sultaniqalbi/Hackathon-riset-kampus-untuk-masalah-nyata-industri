@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,7 +17,7 @@ import {
   AlertTriangle,
   Recycle,
   QrCode,
-  HelpCircle,
+  UserCog,
   LogOut,
   Search,
   ChevronDown,
@@ -28,13 +28,6 @@ export interface DashboardShellUser {
   email: string;
   role: Role;
 }
-
-const ROLE_GREETING: Record<Role, string> = {
-  ADMIN_TPS: "Hai, Admin TPS",
-  PEMANTAU: "Hai, Pemerintah",
-  WARGA: "Hai, Warga",
-  SUPER_ADMIN: "Hai, Super Admin",
-};
 
 const ROLE_BADGE: Record<Role, string> = {
   ADMIN_TPS: "Admin TPS",
@@ -50,6 +43,8 @@ function getInitials(name: string) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+export const PortalShellContext = createContext(false);
+
 export function DashboardShell({
   user,
   fullBleed = false,
@@ -59,26 +54,38 @@ export function DashboardShell({
   fullBleed?: boolean;
   children: React.ReactNode;
 }) {
+  const insidePersistentShell = useContext(PortalShellContext);
   const pathname = usePathname();
   const router = useRouter();
   const prefersReduced = useReducedMotion();
   const [searchValue, setSearchValue] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
 
+  if (insidePersistentShell) {
+    return <>{children}</>;
+  }
+
   const isAdminTps = user.role === Role.ADMIN_TPS;
   const isPemantau = user.role === Role.PEMANTAU;
   const isSuperAdmin = user.role === Role.SUPER_ADMIN;
   const isWarga = user.role === Role.WARGA;
+  const canEditOwnAccount = isWarga || isAdminTps || isPemantau;
 
   const navItems = [
     { href: "/dashboard", label: "Dashboard", shortLabel: "Beranda", icon: LayoutDashboard, show: true, mobileCore: true },
     { href: "/peta", label: "Peta Geospasial", shortLabel: "Peta", icon: Map, show: true, mobileCore: true },
     { href: "/input-data", label: "Input Setoran", shortLabel: "Input", icon: Upload, show: isAdminTps || isSuperAdmin, mobileCore: isAdminTps || isSuperAdmin },
     { href: "/histori-truk", label: "Histori & QR Truk", shortLabel: "QR Truk", icon: QrCode, show: isAdminTps || isPemantau || isSuperAdmin, mobileCore: isAdminTps || isPemantau },
-    { href: "/laporan", label: "Laporan & Peringkat", shortLabel: "Laporan", icon: ClipboardCheck, show: isPemantau || isAdminTps || isSuperAdmin, mobileCore: isPemantau || isSuperAdmin },
+    {
+      href: "/laporan",
+      label: isAdminTps ? "Terima Laporan Masuk" : "Laporan & Peringkat",
+      shortLabel: "Laporan",
+      icon: ClipboardCheck,
+      show: isPemantau || isAdminTps || isSuperAdmin,
+      mobileCore: isPemantau || isSuperAdmin,
+    },
     { href: "/lapor-sampah", label: "Lapor Sampah", shortLabel: "Lapor", icon: AlertTriangle, show: isWarga || isSuperAdmin, mobileCore: isWarga },
-    { href: "/rekomendasi-ai", label: "AI Daur Ulang", shortLabel: "AI", icon: Recycle, show: true, mobileCore: isWarga },
-    { href: "/faq", label: "Pusat FAQ", shortLabel: "FAQ", icon: HelpCircle, show: true, mobileCore: false },
+    { href: "/rekomendasi-ai", label: "AI Daur Ulang", shortLabel: "AI", icon: Recycle, show: isWarga || isSuperAdmin, mobileCore: isWarga },
   ].filter((item) => item.show);
 
   const mobileTabs = navItems.filter((item) => item.mobileCore).slice(0, 4);
@@ -98,7 +105,7 @@ export function DashboardShell({
     <div className="min-h-dvh bg-[#F9FBF9] text-[#1B2A28] lg:flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col lg:bg-[#1D5C53] lg:text-white">
-        <div className="border-b border-white/15 px-5 py-5">
+        <div className="border-b border-white/15 px-5 py-4">
           <Link
             href="/dashboard"
             onClick={(e) => {
@@ -119,8 +126,6 @@ export function DashboardShell({
               />
             </span>
           </Link>
-          <p className="mt-3 text-sm font-semibold text-[#E6F2EF]">{ROLE_GREETING[user.role]}</p>
-          <p className="text-xs text-white/70">Bandung Raya · 32.73 &amp; 32.04</p>
         </div>
 
         <nav aria-label="Navigasi Dashboard" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -131,6 +136,7 @@ export function DashboardShell({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={
                   active
                     ? "relative flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-bold text-[#1D5C53] shadow-sm transition-colors"
@@ -146,19 +152,10 @@ export function DashboardShell({
         </nav>
 
         <div className="border-t border-white/15 p-4">
-          <div className="flex items-center gap-3 rounded-xl bg-white/10 p-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-xs font-extrabold text-[#1B2A28]">
-              {initials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-white">{user.name}</p>
-              <p className="truncate text-[11px] text-[#E6F2EF]">{ROLE_BADGE[user.role]}</p>
-            </div>
-          </div>
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="mt-2.5 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-transparent px-3 text-xs font-bold text-white transition-colors hover:bg-white/10"
+            className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#B91C1C] px-4 text-sm font-bold text-white hover:bg-[#991B1B]"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span>Keluar</span>
@@ -183,7 +180,11 @@ export function DashboardShell({
             />
           </form>
 
-          <div className="relative">
+          <div
+            className="relative"
+            onMouseEnter={() => setProfileOpen(true)}
+            onMouseLeave={() => setProfileOpen(false)}
+          >
             <button
               type="button"
               onClick={() => setProfileOpen((o) => !o)}
@@ -209,26 +210,20 @@ export function DashboardShell({
                   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute right-0 mt-2 w-56 origin-top-right rounded-xl border border-[#D1DDD9] bg-white p-2 shadow-lg"
                 >
-                  <div className="border-b border-[#D1DDD9] px-3 py-2">
+                  <div className={canEditOwnAccount ? "border-b border-[#D1DDD9] px-3 py-2" : "px-3 py-2"}>
                     <p className="truncate text-xs font-bold text-[#1B2A28]">{user.name}</p>
                     <p className="truncate text-[11px] text-[#4B5E5B]">{user.email}</p>
                   </div>
-                  <Link
-                    href="/peta"
-                    onClick={() => setProfileOpen(false)}
-                    className="mt-1 flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-xs font-semibold text-[#1B2A28] hover:bg-[#E6F2EF]"
-                  >
-                    <Map className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
-                    <span>Buka Peta Geospasial</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => signOut({ callbackUrl: "/" })}
-                    className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 text-xs font-bold text-[#B91C1C] hover:bg-[#FEF2F2]"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden="true" />
-                    <span>Keluar dari Akun</span>
-                  </button>
+                  {canEditOwnAccount && (
+                    <Link
+                      href="/akun"
+                      onClick={() => setProfileOpen(false)}
+                      className="mt-1 flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-xs font-bold text-[#1D5C53] hover:bg-[#E6F2EF]"
+                    >
+                      <UserCog className="h-4 w-4" aria-hidden="true" />
+                      <span>Akun Saya</span>
+                    </Link>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -249,7 +244,7 @@ export function DashboardShell({
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/" })}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-white/30 px-3 text-xs font-bold text-white transition hover:bg-white/10"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-[#B91C1C] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#991B1B]"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Keluar</span>
@@ -257,11 +252,8 @@ export function DashboardShell({
         </header>
 
         {/* Page Content */}
-        <motion.main
-          key={pathname}
-          initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        <main
+          id="main-content"
           className={
             fullBleed
               ? "min-w-0 flex-1 pb-16 lg:pb-0"
@@ -269,7 +261,7 @@ export function DashboardShell({
           }
         >
           {children}
-        </motion.main>
+        </main>
 
         {/* Mobile Fixed Bottom Navigation Bar */}
         <nav
@@ -284,6 +276,7 @@ export function DashboardShell({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={
                   active
                     ? "flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-[#1D5C53]"

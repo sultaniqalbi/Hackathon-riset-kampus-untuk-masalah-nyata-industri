@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
+import { uploadDepositPhoto } from "@/lib/storage";
 
 const depositItemSchema = z.object({
   tpsCode: z.string().min(2),
@@ -13,6 +14,8 @@ const depositItemSchema = z.object({
   volumeKg: z.coerce.number().positive().max(100000),
   wasteType: z.enum(["Organik", "Plastik", "Kertas", "Logam", "Kaca", "Residu"]),
   notes: z.string().max(300).optional(),
+  photoLat: z.coerce.number().min(-90).max(90).optional(),
+  photoLng: z.coerce.number().min(-180).max(180).optional(),
 });
 
 const batchSchema = z.object({
@@ -32,9 +35,12 @@ export async function GET() {
 
   const deposits = await prisma.wasteDeposit.findMany({
     where,
-    take: 50,
-    orderBy: { date: "desc" },
-    include: { tps: { select: { code: true, name: true } } },
+    take: 100,
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    include: {
+      tps: { select: { code: true, name: true, kecamatan: true } },
+      createdBy: { select: { name: true } },
+    },
   });
   return NextResponse.json({ deposits });
 }
@@ -43,8 +49,42 @@ export async function POST(req: Request) {
   const { session, error } = await requireApiRole([Role.ADMIN_TPS, Role.SUPER_ADMIN]);
   if (error) return error;
 
-  const body = await req.json().catch(() => null);
-  const parsed = batchSchema.safeParse(body?.items ? body : { items: [body] });
+  const contentType = req.headers.get("content-type") || "";
+  let rawItems: unknown[] = [];
+  let uploadedPhotoUrl: string | null = null;
+
+  if (contentType.includes("multipart/form-data")) {
+    const form = await req.formData().catch(() => null);
+    if (!form) {
+      return NextResponse.json({ error: "Format form tidak valid." }, { status: 400 });
+    }
+    const photo = form.get("photo");
+    if (photo instanceof File && photo.size > 0) {
+      const up = await uploadDepositPhoto(photo);
+      if (up.error || !up.url) {
+        return NextResponse.json({ error: up.error || "Gagal mengunggah foto bukti." }, { status: 400 });
+      }
+      uploadedPhotoUrl = up.url;
+    }
+    const rawLat = form.get("photoLat");
+    const rawLng = form.get("photoLng");
+    rawItems = [
+      {
+        tpsCode: String(form.get("tpsCode") ?? ""),
+        date: String(form.get("date") ?? ""),
+        volumeKg: form.get("volumeKg"),
+        wasteType: String(form.get("wasteType") ?? ""),
+        notes: form.get("notes") ? String(form.get("notes")) : undefined,
+        photoLat: rawLat !== null && String(rawLat).trim() !== "" ? rawLat : undefined,
+        photoLng: rawLng !== null && String(rawLng).trim() !== "" ? rawLng : undefined,
+      },
+    ];
+  } else {
+    const body = await req.json().catch(() => null);
+    rawItems = body?.items ? body.items : [body];
+  }
+
+  const parsed = batchSchema.safeParse({ items: rawItems });
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Data setoran tidak valid.", details: parsed.error.flatten() },
@@ -91,8 +131,15 @@ export async function POST(req: Request) {
           volumeKg: item.volumeKg,
           wasteType: item.wasteType,
           notes: item.notes || null,
+          photoUrl: uploadedPhotoUrl,
+          photoLat: item.photoLat ?? tps.lat,
+          photoLng: item.photoLng ?? tps.lng,
           createdById: session!.user.id,
           dataSource: DataSource.REAL_OPEN_DATA,
+        },
+        include: {
+          tps: { select: { code: true, name: true, kecamatan: true } },
+          createdBy: { select: { name: true } },
         },
       });
       await tx.tps.update({
@@ -109,5 +156,5 @@ export async function POST(req: Request) {
     return inserted;
   });
 
-  return NextResponse.json({ ok: true, count: created.length }, { status: 201 });
+  return NextResponse.json({ ok: true, count: created.length, deposit: created[0] }, { status: 201 });
 }

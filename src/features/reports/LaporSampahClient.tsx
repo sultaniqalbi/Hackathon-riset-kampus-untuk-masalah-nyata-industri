@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Camera, MapPin, CheckCircle2, AlertCircle, Upload } from "lucide-react";
 import { MorphButton } from "@/components/motion/Primitives";
-import { DataSourceTag, formatUserCode } from "@/components/ui/DataSourceTag";
 
 const AREA_PRESETS = [
   { label: "Sungai Cikapundung", lat: -6.8858, lng: 107.6085 },
@@ -164,24 +163,8 @@ export function LaporSampahClient({
             harian 00:00 UTC) dan wajib ditangani petugas dalam 2×24 jam.
           </p>
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-md border border-[#1D5C53]/25 bg-[#E6F2EF] px-2.5 py-1 font-mono font-bold text-[#1D5C53]">
-              ID Akun: {formatUserCode(userNumber)}
-            </span>
-            <span className="rounded-md border border-[#D1DDD9] bg-[#F9FBF9] px-2.5 py-1 font-bold text-[#1B2A28] tabular-nums">
-              Sisa Kuota Hari Ini: {Math.max(0, dailyLimit - todayCount)} / {dailyLimit}
-            </span>
-            {isNewUser && (
-              <span className="rounded-md border border-[#1D5C53]/25 bg-[#E6F2EF] px-2.5 py-1 font-semibold text-[#1D5C53]">
-                Pelapor Baru
-              </span>
-            )}
             <span className="font-medium text-[#B91C1C]">* Wajib diisi</span>
           </div>
-          <DataSourceTag
-            source="Laporan Warga Terverifikasi Akun GeoSirkul"
-            date="Real-time DB"
-            kind="REAL_OPEN_DATA"
-          />
           {hasPendingPreviousDay && (
             <p className="rounded-lg border border-[#B91C1C] bg-[#FEF2F2] p-3 text-xs font-semibold text-[#B91C1C]">
               Laporan Anda dari hari sebelumnya masih berstatus BARU (belum ditanggapi petugas). Anda dapat mengirim laporan baru setelah petugas memprosesnya.

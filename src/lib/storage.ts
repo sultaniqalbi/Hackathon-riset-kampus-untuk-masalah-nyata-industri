@@ -35,7 +35,11 @@ export function detectImageSignature(
   return null;
 }
 
-export async function uploadReportPhoto(file: File): Promise<{ url?: string; error?: string }> {
+async function uploadImageToStorage(
+  file: File,
+  prefix: "report" | "deposit",
+  localSubdir: "reports" | "deposits"
+): Promise<{ url?: string; error?: string }> {
   if (file.size === 0 || file.size > MAX_BYTES) {
     return { error: "Ukuran foto harus antara 1 byte hingga 5 MB." };
   }
@@ -46,7 +50,7 @@ export async function uploadReportPhoto(file: File): Promise<{ url?: string; err
     return { error: "Isi file tidak valid. Unggah foto JPG, PNG, atau WebP asli." };
   }
 
-  const filename = `report-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${detected.ext}`;
+  const filename = `${prefix}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${detected.ext}`;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -79,8 +83,16 @@ export async function uploadReportPhoto(file: File): Promise<{ url?: string; err
   }
 
   // Fallback lokal (development)
-  const uploadDir = path.join(process.cwd(), "public", "uploads", "reports");
+  const uploadDir = path.join(process.cwd(), "public", "uploads", localSubdir);
   await fs.mkdir(uploadDir, { recursive: true });
   await fs.writeFile(path.join(uploadDir, filename), bytes);
-  return { url: `/uploads/reports/${filename}` };
+  return { url: `/uploads/${localSubdir}/${filename}` };
+}
+
+export async function uploadReportPhoto(file: File): Promise<{ url?: string; error?: string }> {
+  return uploadImageToStorage(file, "report", "reports");
+}
+
+export async function uploadDepositPhoto(file: File): Promise<{ url?: string; error?: string }> {
+  return uploadImageToStorage(file, "deposit", "deposits");
 }

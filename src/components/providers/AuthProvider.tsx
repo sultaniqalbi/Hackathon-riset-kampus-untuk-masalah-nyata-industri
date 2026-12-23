@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { Session } from "next-auth";
 import { SessionProvider, signOut, useSession } from "next-auth/react";
 import { MotionConfig } from "framer-motion";
 import { LoginModalProvider } from "@/components/providers/LoginModalContext";
@@ -92,18 +93,20 @@ function IdleLogoutGuard() {
 
 export function AuthProvider({
   children,
+  session,
   googleEnabled,
   recaptchaSiteKey,
 }: {
   children: React.ReactNode;
+  session: Session | null;
   googleEnabled: boolean;
   recaptchaSiteKey: string;
 }) {
   return (
-    <SessionProvider>
+    <SessionProvider session={session}>
       <IdleLogoutGuard />
       <OfflineOverlay />
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="never">
         <LoginModalProvider
           googleEnabled={googleEnabled}
           recaptchaSiteKey={recaptchaSiteKey}

@@ -11,10 +11,9 @@ import {
   Printer,
   Truck,
   Clock,
-  FileSpreadsheet,
+  FileText,
 } from "lucide-react";
-import { escapeCsvCell } from "@/lib/csv";
-import { DataSourceTag } from "@/components/ui/DataSourceTag";
+import { DEFAULT_PAGE_SIZE, PaginationBar } from "@/components/ui/PaginationBar";
 
 interface QrLocation {
   id: string;
@@ -66,16 +65,26 @@ function formatTime(iso: string): string {
   });
 }
 
+let cachedTruckState: {
+  locations: QrLocation[];
+  truckStatuses: TruckStatusRow[];
+  logs: ScanLogRow[];
+} | null = null;
+
 export function TruckHistoryClient() {
-  const [locations, setLocations] = useState<QrLocation[]>([]);
-  const [truckStatuses, setTruckStatuses] = useState<TruckStatusRow[]>([]);
-  const [logs, setLogs] = useState<ScanLogRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [locations, setLocations] = useState<QrLocation[]>(() => cachedTruckState?.locations ?? []);
+  const [truckStatuses, setTruckStatuses] = useState<TruckStatusRow[]>(
+    () => cachedTruckState?.truckStatuses ?? []
+  );
+  const [logs, setLogs] = useState<ScanLogRow[]>(() => cachedTruckState?.logs ?? []);
+  const [loading, setLoading] = useState(() => !cachedTruckState);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [selectedToken, setSelectedToken] = useState("");
+  const [selectedToken, setSelectedToken] = useState(() => cachedTruckState?.locations[0]?.qrToken ?? "");
   const [copied, setCopied] = useState(false);
   const [query, setQuery] = useState("");
+  const [truckPage, setTruckPage] = useState(1);
+  const [logPage, setLogPage] = useState(1);
 
   const loadData = useCallback(async () => {
     setErrorMsg(null);
@@ -87,9 +96,16 @@ export function TruckHistoryClient() {
         return;
       }
       const nextLocs: QrLocation[] = data.locations || [];
+      const nextStatuses: TruckStatusRow[] = data.truckStatuses || [];
+      const nextLogs: ScanLogRow[] = data.logs || [];
+      cachedTruckState = {
+        locations: nextLocs,
+        truckStatuses: nextStatuses,
+        logs: nextLogs,
+      };
       setLocations(nextLocs);
-      setTruckStatuses(data.truckStatuses || []);
-      setLogs(data.logs || []);
+      setTruckStatuses(nextStatuses);
+      setLogs(nextLogs);
       setSelectedToken((prev) => prev || nextLocs[0]?.qrToken || "");
     } catch {
       setErrorMsg("Tidak dapat terhubung ke server.");
@@ -129,6 +145,20 @@ export function TruckHistoryClient() {
     );
   }, [logs, query]);
 
+  const truckTotalPages = Math.max(1, Math.ceil(truckStatuses.length / DEFAULT_PAGE_SIZE));
+  const safeTruckPage = Math.min(truckPage, truckTotalPages);
+  const pagedTrucks = truckStatuses.slice(
+    (safeTruckPage - 1) * DEFAULT_PAGE_SIZE,
+    safeTruckPage * DEFAULT_PAGE_SIZE
+  );
+
+  const logTotalPages = Math.max(1, Math.ceil(filteredLogs.length / DEFAULT_PAGE_SIZE));
+  const safeLogPage = Math.min(logPage, logTotalPages);
+  const pagedLogs = filteredLogs.slice(
+    (safeLogPage - 1) * DEFAULT_PAGE_SIZE,
+    safeLogPage * DEFAULT_PAGE_SIZE
+  );
+
   async function copyScanLink() {
     if (!scanUrl) return;
     try {
@@ -149,27 +179,35 @@ export function TruckHistoryClient() {
     win.document.close();
   }
 
-  function exportCsv() {
-    const header = "Tanggal,Jam,Nama Sopir,Nomor Plat,Jenis Lokasi,Kode,Lokasi,Jarak GPS (m)";
-    const rows = filteredLogs.map((l) =>
-      [
-        escapeCsvCell(formatDate(l.scannedAt)),
-        escapeCsvCell(formatTime(l.scannedAt)),
-        escapeCsvCell(l.driverName),
-        escapeCsvCell(l.plateNumber),
-        escapeCsvCell(l.locationType),
-        escapeCsvCell(l.locationCode),
-        escapeCsvCell(l.locationName),
-        l.distanceMeters,
-      ].join(",")
+  async function exportPdf() {
+    const { jsPDF } = await import("jspdf");
+    const autoTable = (await import("jspdf-autotable")).default;
+    const doc = new jsPDF({ orientation: "landscape" });
+    doc.setFontSize(14);
+    doc.text("GeoSirkul Bandung Raya — Log Histori Scan Truk", 14, 15);
+    doc.setFontSize(9);
+    doc.text(
+      `Dicetak: ${new Date().toLocaleString("id-ID")} · Total Catatan: ${filteredLogs.length}`,
+      14,
+      21
     );
-    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `histori-scan-truk-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    autoTable(doc, {
+      startY: 26,
+      head: [["Tanggal", "Jam", "Nama Sopir", "Nomor Plat", "Jenis", "Kode", "Lokasi", "Jarak GPS (m)"]],
+      body: filteredLogs.map((l) => [
+        formatDate(l.scannedAt),
+        formatTime(l.scannedAt),
+        l.driverName,
+        l.plateNumber,
+        l.locationType,
+        l.locationCode,
+        l.locationName,
+        `${l.distanceMeters} m`,
+      ]),
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [29, 92, 83] },
+    });
+    doc.save(`histori-scan-truk-${new Date().toISOString().slice(0, 10)}.pdf`);
   }
 
   if (loading) {
@@ -195,14 +233,9 @@ export function TruckHistoryClient() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Panel QR Statis Permanen */}
         <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-white p-5 lg:col-span-5">
-          <div className="flex items-center justify-between gap-2 border-b border-[#D1DDD9] pb-3">
-            <div className="flex items-center gap-2">
-              <QrCode className="h-5 w-5 text-[#1D5C53]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#1B2A28]">QR Statis Permanen Lokasi</h2>
-            </div>
-            <span className="rounded-md border border-[#1D5C53]/25 bg-[#E6F2EF] px-2 py-0.5 text-[11px] font-bold text-[#1D5C53]">
-              Tidak Expired
-            </span>
+          <div className="flex items-center gap-2 border-b border-[#D1DDD9] pb-3">
+            <QrCode className="h-5 w-5 text-[#1D5C53]" aria-hidden="true" />
+            <h2 className="text-base font-bold text-[#1B2A28]">QR Statis Permanen Lokasi</h2>
           </div>
 
           {locations.length > 1 && (
@@ -298,7 +331,7 @@ export function TruckHistoryClient() {
             </div>
           ) : (
             <div className="divide-y divide-[#D1DDD9] rounded-lg border border-[#D1DDD9]">
-              {truckStatuses.map((t) => {
+              {pagedTrucks.map((t) => {
                 const inTransit = t.status === "Sedang Perjalanan";
                 return (
                   <div
@@ -335,11 +368,12 @@ export function TruckHistoryClient() {
               })}
             </div>
           )}
-
-          <DataSourceTag
-            source="Log Scan QR Statis & Validasi GPS 500m (Status Sedang Perjalanan otomatis >=30 menit)"
-            date="Real-time DB"
-            kind="REAL_OPEN_DATA"
+          <PaginationBar
+            page={safeTruckPage}
+            totalItems={truckStatuses.length}
+            pageSize={DEFAULT_PAGE_SIZE}
+            onPageChange={setTruckPage}
+            itemLabel="truk"
           />
         </section>
       </div>
@@ -368,19 +402,22 @@ export function TruckHistoryClient() {
                 id="scan-log-search"
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setLogPage(1);
+                }}
                 placeholder="Cari sopir, plat, lokasi..."
                 className="min-h-[48px] w-full rounded-lg border border-[#D1DDD9] bg-white pl-9 pr-3 text-sm text-[#1B2A28]"
               />
             </div>
             <button
               type="button"
-              onClick={exportCsv}
+              onClick={exportPdf}
               disabled={filteredLogs.length === 0}
-              className="btn-tactile inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border border-[#1D5C53] bg-white px-4 text-xs font-bold text-[#1D5C53] hover:bg-[#E6F2EF] disabled:opacity-50"
+              className="btn-tactile inline-flex min-h-[48px] items-center gap-1.5 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-[#1B2A28] hover:bg-[#C76C06] disabled:opacity-50"
             >
-              <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-              <span>Ekspor CSV</span>
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>Ekspor PDF</span>
             </button>
           </div>
         </div>
@@ -398,7 +435,7 @@ export function TruckHistoryClient() {
               </tr>
             </thead>
             <tbody>
-              {filteredLogs.map((row) => (
+              {pagedLogs.map((row) => (
                 <tr key={row.id} className="hover:bg-[#F9FBF9]">
                   <th scope="row" className="font-mono text-xs font-semibold tabular-nums text-[#1B2A28]">
                     {formatDate(row.scannedAt)}
@@ -435,6 +472,13 @@ export function TruckHistoryClient() {
             </tbody>
           </table>
         </div>
+        <PaginationBar
+          page={safeLogPage}
+          totalItems={filteredLogs.length}
+          pageSize={DEFAULT_PAGE_SIZE}
+          onPageChange={setLogPage}
+          itemLabel="log scan"
+        />
       </section>
     </div>
   );

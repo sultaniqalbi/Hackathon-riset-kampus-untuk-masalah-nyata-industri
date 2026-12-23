@@ -17,6 +17,13 @@ import { ProcessStepsSection } from "@/features/home/ProcessStepsSection";
 import { HoverFaqList } from "@/features/home/HoverFaqList";
 import { OfficialDataSection } from "@/features/dashboard/OfficialDataSection";
 import { DataSourceTag } from "@/components/ui/DataSourceTag";
+import {
+  ImageReveal,
+  RollingNumber,
+  ScrollReveal,
+  StaggerGroup,
+  StaggerItem,
+} from "@/components/motion/Primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -144,14 +151,16 @@ export default async function LandingPage() {
 
             <div className="space-y-2.5 lg:col-span-5">
               <figure className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
-                <Image
-                  src="/images/hero-bandung-waste.jpg"
-                  alt="Aktivitas pengelolaan dan pemilahan sampah wilayah Bandung Raya"
-                  width={900}
-                  height={620}
-                  priority
-                  className="aspect-[16/11] w-full object-cover"
-                />
+                <ImageReveal>
+                  <Image
+                    src="/images/hero-bandung-waste.jpg"
+                    alt="Aktivitas pengelolaan dan pemilahan sampah wilayah Bandung Raya"
+                    width={900}
+                    height={620}
+                    priority
+                    className="aspect-[16/11] w-full object-cover"
+                  />
+                </ImageReveal>
                 <figcaption className="border-t border-[#D1DDD9] bg-white px-4 py-2.5">
                   <DataSourceTag
                     source="Dokumentasi Lapangan Pengelolaan Sampah Bandung"
@@ -168,7 +177,7 @@ export default async function LandingPage() {
             <div className="p-5 sm:border-b sm:border-r sm:border-[#D1DDD9] lg:border-b-0 lg:border-r-0">
               <dt className="text-xs font-semibold text-[#4B5E5B]">Jumlah TPS Terpetakan</dt>
               <dd className="mt-1.5 text-3xl font-extrabold tabular-nums text-[#1B2A28]">
-                {tpsCount.toLocaleString("id-ID")}
+                <RollingNumber value={tpsCount} />
               </dd>
               <p className="mt-1.5 font-mono text-[11px] text-[#4B5E5B]">
                 Data Resmi · DLH Bandung · 2025
@@ -178,7 +187,7 @@ export default async function LandingPage() {
             <div className="p-5 sm:border-b sm:border-[#D1DDD9] lg:border-b-0">
               <dt className="text-xs font-semibold text-[#4B5E5B]">Fasilitas TPA Regional</dt>
               <dd className="mt-1.5 text-3xl font-extrabold tabular-nums text-[#1B2A28]">
-                {REGIONAL_TPA_SPECS.length}
+                <RollingNumber value={REGIONAL_TPA_SPECS.length} />
               </dd>
               <p className="mt-1.5 font-mono text-[11px] text-[#4B5E5B]">
                 Sarimukti &amp; Legok Nangka · 2025
@@ -190,9 +199,7 @@ export default async function LandingPage() {
                 Rata-rata Timbulan Harian Kota Bandung
               </dt>
               <dd className="mt-1.5 text-3xl font-extrabold tabular-nums text-[#1D5C53]">
-                {KOTA_BANDUNG_2025_SUMMARY.avgDailyTonPerDay.toLocaleString("id-ID", {
-                  maximumFractionDigits: 2,
-                })}{" "}
+                <RollingNumber value={KOTA_BANDUNG_2025_SUMMARY.avgDailyTonPerDay} decimals={2} />{" "}
                 <span className="text-base font-bold text-[#4B5E5B]">ton/hari</span>
               </dd>
               <p className="mt-1.5 font-mono text-[11px] text-[#4B5E5B]">
@@ -203,7 +210,7 @@ export default async function LandingPage() {
             <div className="p-5">
               <dt className="text-xs font-semibold text-[#4B5E5B]">Batas Kelurahan &amp; Desa</dt>
               <dd className="mt-1.5 text-3xl font-extrabold tabular-nums text-[#1B2A28]">
-                {kelurahanCount.toLocaleString("id-ID")}
+                <RollingNumber value={kelurahanCount} />
               </dd>
               <p className="mt-1.5 font-mono text-[11px] text-[#4B5E5B]">
                 Data Resmi · BIG &amp; Kemendagri · 2025
@@ -221,7 +228,7 @@ export default async function LandingPage() {
       >
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-5">
+            <ScrollReveal className="space-y-4 lg:col-span-5">
               <p className="text-xs font-semibold text-[#1D5C53]">Tentang Kami &amp; Akar Masalah</p>
               <h2 id="tentang-kami-heading" className="section-title text-[#1B2A28]">
                 Mengapa pengelolaan sampah Bandung Raya tersendat dari TPS hingga TPA?
@@ -239,24 +246,28 @@ export default async function LandingPage() {
                   kind="RISET_PRIMER"
                 />
               </div>
-            </div>
+            </ScrollReveal>
 
-            <ol className="divide-y divide-[#D1DDD9] border-y border-[#D1DDD9] lg:col-span-7">
-              {ROOT_PROBLEMS.map((item) => (
-                <li key={item.code} className="grid gap-3 py-5 sm:grid-cols-12">
-                  <div className="sm:col-span-2">
-                    <span className="font-mono text-base font-bold tabular-nums text-[#1D5C53]">
-                      {item.code}
-                    </span>
-                  </div>
-                  <div className="space-y-2 sm:col-span-10">
-                    <h3 className="text-base font-bold text-[#1B2A28]">{item.title}</h3>
-                    <p className="text-sm leading-relaxed text-[#4B5E5B]">{item.body}</p>
-                    <DataSourceTag source={item.source} date={item.date} kind={item.kind} />
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <StaggerGroup className="lg:col-span-7">
+              <ol className="divide-y divide-[#D1DDD9] border-y border-[#D1DDD9]">
+                {ROOT_PROBLEMS.map((item) => (
+                  <li key={item.code}>
+                    <StaggerItem className="grid gap-3 py-5 sm:grid-cols-12">
+                      <div className="sm:col-span-2">
+                        <span className="font-mono text-base font-bold tabular-nums text-[#1D5C53]">
+                          {item.code}
+                        </span>
+                      </div>
+                      <div className="space-y-2 sm:col-span-10">
+                        <h3 className="text-base font-bold text-[#1B2A28]">{item.title}</h3>
+                        <p className="text-sm leading-relaxed text-[#4B5E5B]">{item.body}</p>
+                        <DataSourceTag source={item.source} date={item.date} kind={item.kind} />
+                      </div>
+                    </StaggerItem>
+                  </li>
+                ))}
+              </ol>
+            </StaggerGroup>
           </div>
         </div>
       </section>

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useSession } from "next-auth/react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   MessageCircle,
   X,
@@ -11,6 +12,9 @@ import {
   Send,
   ArrowUpRight,
   Phone,
+  ShieldCheck,
+  Building2,
+  MapPin,
 } from "lucide-react";
 
 interface BotAction {
@@ -55,9 +59,44 @@ const WELCOME_MSG: ChatMessage = {
     "6. Sesi tanya jawab langsung seputar GeoSirkul",
 };
 
+const LOGGED_IN_CONTACTS = [
+  {
+    id: "pemerintah",
+    title: "Pemerintah (KLHK Pusat & DLH Bandung)",
+    desc: "Urusan perizinan pengelolaan atau pengambilan bahan olahan TPS, pengaduan sampah liar, koordinasi armada DLH, dan kebijakan TPA.",
+    phoneDisplay: "08xx-xxxx-xxxx",
+    waNumber: "6280000000000",
+    Icon: Building2,
+  },
+  {
+    id: "superadmin",
+    title: "Super Admin GeoSirkul",
+    desc: "Urusan akun pengguna & petugas TPS/TPA, pemulihan akses masuk, pembaruan QR lokasi, serta kendala teknis atau bug website.",
+    phoneDisplay: "08xx-xxxx-xxxx",
+    waNumber: "6280000000000",
+    Icon: ShieldCheck,
+  },
+] as const;
+
+const OFFICIAL_OFFICES = [
+  {
+    id: "klhk",
+    label: "KLHK (Nasional)",
+    address:
+      "Jl. Pejompongan Raya No.1, RT.1/RW.3, Bend. Hilir, Kecamatan Tanah Abang, Kota Jakarta Pusat, Daerah Khusus Ibukota Jakarta 10270",
+  },
+  {
+    id: "dlh-bandung",
+    label: "DLH Kota Bandung",
+    address:
+      "Jl. Sadang Tengah No.4-6, Sekeloa, Kecamatan Coblong, Kota Bandung, Jawa Barat 40133",
+  },
+] as const;
+
 export function ChatbotWidget() {
   const pathname = usePathname();
-  const prefersReduced = useReducedMotion();
+  const { data: session } = useSession();
+  const isLoggedIn = Boolean(session?.user);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [botTyping, setBotTyping] = useState(false);
@@ -84,10 +123,10 @@ export function ChatbotWidget() {
   useEffect(() => {
     if (!open) return;
     scrollEndRef.current?.scrollIntoView({
-      behavior: prefersReduced ? "auto" : "smooth",
+      behavior: "smooth",
       block: "end",
     });
-  }, [messages, open, botTyping, prefersReduced]);
+  }, [messages, open, botTyping]);
 
   if (
     pathname.startsWith("/peta") ||
@@ -185,30 +224,38 @@ export function ChatbotWidget() {
             key="chat-panel"
             aria-label="Asisten Bantuan GeoSirkul"
             style={{ transformOrigin: "bottom right" }}
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
+            initial={{ opacity: 0, scale: 0.94, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 10 }}
+            exit={{ opacity: 0, scale: 0.94, y: 10 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="flex h-[500px] max-h-[calc(100dvh-7rem)] w-[356px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-white shadow-lg"
           >
             <header className="surface-dark flex items-center justify-between bg-[#1D5C53] px-4 py-3 text-white">
               <div>
-                <h2 className="text-sm font-bold">Asisten Bantuan GeoSirkul</h2>
-                <p className="text-[11px] text-[#E6F2EF]">Panduan cepat layanan &amp; FAQ</p>
+                <h2 className="text-sm font-bold">
+                  {isLoggedIn ? "Kontak Bantuan Resmi" : "Asisten Bantuan GeoSirkul"}
+                </h2>
+                <p className="text-[11px] text-[#E6F2EF]">
+                  {isLoggedIn
+                    ? "Hubungi Pemerintah (DLH) & Super Admin"
+                    : "Panduan cepat layanan & FAQ"}
+                </p>
               </div>
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={resetChat}
-                  aria-label="Mulai ulang percakapan"
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-[#E6F2EF] transition-colors duration-150 hover:bg-white/10"
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                </button>
+                {!isLoggedIn && (
+                  <button
+                    type="button"
+                    onClick={resetChat}
+                    aria-label="Mulai ulang percakapan"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg text-[#E6F2EF] transition-colors duration-150 hover:bg-white/10"
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Tutup asisten bantuan"
+                  aria-label="Tutup panel bantuan"
                   className="flex h-11 w-11 items-center justify-center rounded-lg text-[#E6F2EF] transition-colors duration-150 hover:bg-white/10"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -216,73 +263,143 @@ export function ChatbotWidget() {
               </div>
             </header>
 
-            <div className="flex-1 space-y-3 overflow-y-auto bg-[#F9FBF9] p-4 text-xs sm:text-[13px]">
-              {messages.map((m) => (
-                <div
-                  key={m.id}
-                  className={
-                    m.sender === "user"
-                      ? "ml-auto max-w-[84%] rounded-xl rounded-br-sm bg-[#1D5C53] px-3.5 py-2.5 text-white"
-                      : "mr-auto max-w-[92%] space-y-2.5 rounded-xl rounded-bl-sm border border-[#D1DDD9] bg-white px-3.5 py-2.5 leading-relaxed text-[#1B2A28]"
-                  }
-                >
-                  <p className="whitespace-pre-line">{m.text}</p>
-                  {m.sender === "bot" && m.action && (
-                    m.action.external ? (
+            {isLoggedIn ? (
+              <div className="flex-1 space-y-3 overflow-y-auto bg-[#F9FBF9] p-4">
+                {LOGGED_IN_CONTACTS.map((c) => {
+                  const Icon = c.Icon;
+                  return (
+                    <div
+                      key={c.id}
+                      className="space-y-2.5 rounded-xl border border-[#D1DDD9] bg-white p-3.5"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-xs font-extrabold text-[#1B2A28]">{c.title}</h3>
+                          <p className="mt-0.5 text-[11px] leading-relaxed text-[#4B5E5B]">
+                            {c.desc}
+                          </p>
+                          <p className="mt-1 font-mono text-[11px] font-semibold text-[#1D5C53]">
+                            WA: {c.phoneDisplay}
+                          </p>
+                        </div>
+                      </div>
                       <a
-                        href={m.action.href}
+                        href={`https://wa.me/${c.waNumber}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#E6F2EF] px-3 py-1.5 text-xs font-bold text-[#1D5C53] hover:bg-[#D1DDD9]"
+                        className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D5C53] px-3 text-xs font-bold text-white hover:bg-[#15453E]"
                       >
                         <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{m.action.label}</span>
-                      </a>
-                    ) : (
-                      <Link
-                        href={m.action.href}
-                        onClick={() => setOpen(false)}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#E6F2EF] px-3 py-1.5 text-xs font-bold text-[#1D5C53] hover:bg-[#D1DDD9]"
-                      >
-                        <span>{m.action.label}</span>
+                        <span>Hubungi via WhatsApp</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Link>
-                    )
+                      </a>
+                    </div>
+                  );
+                })}
+
+                <div className="space-y-3 rounded-xl border border-[#D1DDD9] bg-[#E6F2EF]/60 p-3.5">
+                  <p className="text-xs font-extrabold text-[#1B2A28]">Alamat Kantor Resmi</p>
+                  {OFFICIAL_OFFICES.map((office) => (
+                    <div
+                      key={office.id}
+                      className="space-y-2 rounded-lg border border-[#D1DDD9] bg-white p-3"
+                    >
+                      <div className="flex items-start gap-2">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1D5C53]" aria-hidden="true" />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-[#1B2A28]">{office.label}</p>
+                          <p className="mt-0.5 text-[11px] leading-relaxed text-[#4B5E5B]">
+                            {office.address}
+                          </p>
+                        </div>
+                      </div>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-tactile inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#1D5C53] bg-white px-3 text-xs font-bold text-[#1D5C53] hover:bg-[#E6F2EF]"
+                      >
+                        <span>Buka di Google Maps</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex-1 space-y-3 overflow-y-auto bg-[#F9FBF9] p-4 text-xs sm:text-[13px]">
+                  {messages.map((m) => (
+                    <div
+                      key={m.id}
+                      className={
+                        m.sender === "user"
+                          ? "ml-auto max-w-[84%] rounded-xl rounded-br-sm bg-[#1D5C53] px-3.5 py-2.5 text-white"
+                          : "mr-auto max-w-[92%] space-y-2.5 rounded-xl rounded-bl-sm border border-[#D1DDD9] bg-white px-3.5 py-2.5 leading-relaxed text-[#1B2A28]"
+                      }
+                    >
+                      <p className="whitespace-pre-line">{m.text}</p>
+                      {m.sender === "bot" && m.action && (
+                        m.action.external ? (
+                          <a
+                            href={m.action.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#E6F2EF] px-3 py-1.5 text-xs font-bold text-[#1D5C53] hover:bg-[#D1DDD9]"
+                          >
+                            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{m.action.label}</span>
+                          </a>
+                        ) : (
+                          <Link
+                            href={m.action.href}
+                            onClick={() => setOpen(false)}
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#E6F2EF] px-3 py-1.5 text-xs font-bold text-[#1D5C53] hover:bg-[#D1DDD9]"
+                          >
+                            <span>{m.action.label}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Link>
+                        )
+                      )}
+                    </div>
+                  ))}
+
+                  {botTyping && (
+                    <div className="mr-auto inline-flex items-center gap-1.5 rounded-xl rounded-bl-sm border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs text-[#4B5E5B]">
+                      <span>Menyiapkan jawaban...</span>
+                    </div>
                   )}
+                  <div ref={scrollEndRef} />
                 </div>
-              ))}
 
-              {botTyping && (
-                <div className="mr-auto inline-flex items-center gap-1.5 rounded-xl rounded-bl-sm border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs text-[#4B5E5B]">
-                  <span>Menyiapkan jawaban...</span>
-                </div>
-              )}
-              <div ref={scrollEndRef} />
-            </div>
-
-            <form
-              onSubmit={handleSendMessage}
-              className="flex items-center gap-2 border-t border-[#D1DDD9] bg-white p-3"
-            >
-              <label htmlFor="faq-search-input" className="sr-only">
-                Tulis pertanyaan atau ketik angka 1 sampai 6
-              </label>
-              <input
-                id="faq-search-input"
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tulis pertanyaan atau ketik 1–6..."
-                className="min-h-[48px] flex-1 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-3 text-sm text-[#1B2A28] focus:border-[#1D5C53] focus:bg-white"
-              />
-              <button
-                type="submit"
-                aria-label="Kirim pesan"
-                className="btn-tactile flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-[#1B2A28] hover:bg-[#C76C06]"
-              >
-                <Send className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </form>
+                <form
+                  onSubmit={handleSendMessage}
+                  className="flex items-center gap-2 border-t border-[#D1DDD9] bg-white p-3"
+                >
+                  <label htmlFor="faq-search-input" className="sr-only">
+                    Tulis pertanyaan atau ketik angka 1 sampai 6
+                  </label>
+                  <input
+                    id="faq-search-input"
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Tulis pertanyaan atau ketik 1–6..."
+                    className="min-h-[48px] flex-1 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-3 text-sm text-[#1B2A28] focus:border-[#1D5C53] focus:bg-white"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Kirim pesan"
+                    className="btn-tactile flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-[#1B2A28] hover:bg-[#C76C06]"
+                  >
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </form>
+              </>
+            )}
           </motion.section>
         ) : (
           <motion.button
@@ -290,9 +407,9 @@ export function ChatbotWidget() {
             type="button"
             onClick={() => setOpen(true)}
             aria-label="Buka asisten bantuan"
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+            initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+            exit={{ opacity: 0, scale: 0.92 }}
             transition={{ duration: 0.16 }}
             className="btn-tactile inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-[#B45309]/30 bg-[#D97706] px-4 py-2.5 text-sm font-bold text-[#1B2A28] shadow-md hover:bg-[#C76C06]"
           >

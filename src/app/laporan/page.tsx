@@ -30,8 +30,10 @@ export default async function LaporanPage() {
     );
   }
 
+  const canViewRanking = role === Role.PEMANTAU || role === Role.SUPER_ADMIN;
+
   const [tpsList, reports] = await Promise.all([
-    prisma.tps.findMany({ orderBy: { code: "asc" } }),
+    canViewRanking ? prisma.tps.findMany({ orderBy: { code: "asc" } }) : Promise.resolve([]),
     prisma.illegalDumpReport.findMany({
       orderBy: { createdAt: "desc" },
       include: { reporter: { select: { name: true } } },
@@ -70,10 +72,14 @@ export default async function LaporanPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-balance text-2xl font-extrabold tracking-tight text-[#1B2A28] lg:text-3xl">
-            Peringkat Kinerja TPS, Ekspor Laporan &amp; Terima Laporan Warga
+            {canViewRanking
+              ? "Peringkat Kinerja TPS, Ekspor Laporan & Terima Laporan Warga"
+              : "Terima Laporan Warga Masuk"}
           </h1>
           <p className="mt-1 text-sm text-[#4B5E5B]">
-            Pantau antrean laporan publik, hubungi pelapor bila diperlukan, dan unduh ringkasan kinerja TPS.
+            {canViewRanking
+              ? "Pantau antrean laporan publik, hubungi pelapor bila diperlukan, dan unduh ringkasan kinerja TPS."
+              : "Tinjau antrean laporan sampah liar dari warga dan perbarui status tindak lanjutnya."}
           </p>
         </div>
 

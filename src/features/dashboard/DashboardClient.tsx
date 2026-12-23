@@ -23,6 +23,7 @@ import {
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
 import { AnimatedBar, RollingNumber, StaggerGroup, StaggerItem } from "@/components/motion/Primitives";
 import { DataSourceTag } from "@/components/ui/DataSourceTag";
+import { DEFAULT_PAGE_SIZE, PaginationBar } from "@/components/ui/PaginationBar";
 import { OfficialDataSection } from "./OfficialDataSection";
 
 export interface DashboardTpsRow {
@@ -84,6 +85,7 @@ export function DashboardClient({
   const [sourceFilter, setSourceFilter] = useState<"ALL" | DataSource>("ALL");
   const [sortBy, setSortBy] = useState<"code" | "volume" | "percent" | "trust">("code");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [page, setPage] = useState(1);
   const [notifState, setNotifState] = useState<"idle" | "granted" | "denied" | "unsupported">(() => {
     if (typeof window === "undefined") return "idle";
     if (!("Notification" in window)) return "unsupported";
@@ -142,6 +144,13 @@ export function DashboardClient({
 
   const totalVolume = rows.reduce((s, r) => s + r.currentVolumeKg, 0);
   const totalRecycled = rows.reduce((s, r) => s + r.recycledTotalKg, 0);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / DEFAULT_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedTps = useMemo(
+    () => filtered.slice((safePage - 1) * DEFAULT_PAGE_SIZE, safePage * DEFAULT_PAGE_SIZE),
+    [filtered, safePage]
+  );
+
   const safeCount = rows.filter((r) => getCapacityInfo(r.currentVolumeKg, r.maxCapacityKg).status === "AMAN").length;
   const warnCount = rows.filter((r) => getCapacityInfo(r.currentVolumeKg, r.maxCapacityKg).status === "WASPADA").length;
   const criticalCount = rows.filter((r) => getCapacityInfo(r.currentVolumeKg, r.maxCapacityKg).status === "KRITIS").length;
@@ -176,8 +185,10 @@ export function DashboardClient({
     },
     {
       href: "/laporan",
-      title: "Laporan & Peringkat",
-      desc: "Verifikasi laporan warga masuk dan ekspor peringkat TPS.",
+      title: isAdminTps ? "Terima Laporan Masuk" : "Laporan & Peringkat",
+      desc: isAdminTps
+        ? "Verifikasi dan tindak lanjuti laporan sampah liar dari warga."
+        : "Verifikasi laporan warga masuk dan ekspor peringkat TPS.",
       icon: ClipboardCheck,
       show: isPemantau || isAdminTps || isSuperAdmin,
     },
@@ -200,7 +211,7 @@ export function DashboardClient({
       title: "AI Daur Ulang",
       desc: "Unggah foto atau pilih jenis sampah untuk rekomendasi olahan lokal.",
       icon: Recycle,
-      show: true,
+      show: isWarga || isSuperAdmin,
     },
   ].filter((item) => item.show);
 
@@ -532,7 +543,7 @@ export function DashboardClient({
             </tr>
           </thead>
           <tbody>
-            {filtered.map((tps) => {
+            {pagedTps.map((tps) => {
               const cap = getCapacityInfo(tps.currentVolumeKg, tps.maxCapacityKg);
               return (
                 <tr key={tps.id} className="hover:bg-[#F9FBF9]">
@@ -593,13 +604,25 @@ export function DashboardClient({
         </table>
       </div>
 
-      {/* Bagian Grafik & Statistik Resmi 100% Bandung Raya */}
-      <DataSourceTag
-        source="Tabel TPS Operasional GeoSirkul (Koordinat DLH Kota & Kab. Bandung)"
-        date="Real-time DB"
-        kind="REAL_OPEN_DATA"
+      <PaginationBar
+        page={safePage}
+        totalItems={filtered.length}
+        pageSize={DEFAULT_PAGE_SIZE}
+        onPageChange={setPage}
+        itemLabel="TPS"
       />
-      <OfficialDataSection />
+
+      {/* Bagian Grafik & Statistik Resmi 100% Bandung Raya */}
+      {role === Role.SUPER_ADMIN && (
+        <>
+          <DataSourceTag
+            source="Tabel TPS Operasional GeoSirkul (Koordinat DLH Kota & Kab. Bandung)"
+            date="Real-time DB"
+            kind="REAL_OPEN_DATA"
+          />
+          <OfficialDataSection />
+        </>
+      )}
     </div>
   );
 }

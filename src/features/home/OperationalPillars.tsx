@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowDown,
   Eye,
@@ -51,7 +51,6 @@ export function OperationalPillars({
   pins: PillarPin[];
   sarimuktiRit2025: number;
 }) {
-  const prefersReduced = useReducedMotion();
   const { openLogin } = useLoginModal();
 
   const safePins: PillarPin[] =
@@ -162,10 +161,10 @@ export function OperationalPillars({
                       style={{ left: pin.x, top: pin.y }}
                       className="absolute -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-md"
                     >
-                      {isSelected && !prefersReduced && (
+                      {isSelected && (
                         <motion.span
                           layoutId="pillar-gis-pulse"
-                          transition={{ duration: 0.2, ease: EASE_STANDARD }}
+                          transition={{ duration: 0.22, ease: EASE_STANDARD }}
                           style={{ backgroundColor: pin.color }}
                           className="absolute h-7 w-7 rounded-md opacity-30"
                         />
@@ -260,13 +259,11 @@ export function OperationalPillars({
 
                 {showAiOverlay && (
                   <div key={aiScanKey} className="pointer-events-none absolute inset-0">
-                    {!prefersReduced && (
-                      <div className="ai-scan-line absolute inset-x-0 top-0 h-0.5 bg-[#F59E0B] shadow-[0_0_12px_2px_rgba(245,158,11,0.75)]" />
-                    )}
+                    <div className="ai-scan-line absolute inset-x-0 top-0 h-0.5 bg-[#F59E0B] shadow-[0_0_12px_2px_rgba(245,158,11,0.75)]" />
                     <motion.div
-                      initial={prefersReduced ? false : { opacity: 0, scale: 0.96 }}
+                      initial={{ opacity: 0, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.25, delay: prefersReduced ? 0 : 0.14 }}
+                      transition={{ duration: 0.26, delay: 0.14 }}
                       className="absolute top-[50%] left-[3%] h-[44%] w-[44%] rounded-md border-2 border-[#D97706] bg-[#B45309]/15"
                     >
                       <span className="inline-block rounded-br-md bg-[#B45309] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
@@ -274,9 +271,9 @@ export function OperationalPillars({
                       </span>
                     </motion.div>
                     <motion.div
-                      initial={prefersReduced ? false : { opacity: 0, scale: 0.96 }}
+                      initial={{ opacity: 0, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.25, delay: prefersReduced ? 0 : 0.21 }}
+                      transition={{ duration: 0.26, delay: 0.21 }}
                       className="absolute top-[54%] right-[3%] h-[34%] w-[46%] rounded-md border-2 border-[#1D5C53] bg-[#1D5C53]/20"
                     >
                       <span className="inline-block rounded-br-md bg-[#1D5C53] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">

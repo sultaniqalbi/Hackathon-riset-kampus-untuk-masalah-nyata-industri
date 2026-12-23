@@ -6,7 +6,9 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useLoginModal } from "@/components/providers/LoginModalContext";
+import { smoothScrollToElement, smoothScrollToTop } from "@/lib/smooth-scroll";
 
 const PUBLIC_NAV_ITEMS = [
   { href: "/peta", label: "Peta" },
@@ -24,14 +26,19 @@ const AUTH_NAV_ITEMS = [
   { href: "/faq", label: "FAQ" },
 ] as const;
 
-const DASHBOARD_SHELL_PREFIXES = [
+const STRICT_PORTAL_PREFIXES = [
   "/dashboard",
-  "/peta",
   "/input-data",
   "/laporan",
   "/histori-truk",
   "/lapor-sampah",
   "/rekomendasi-ai",
+  "/akun",
+];
+
+const DASHBOARD_SHELL_PREFIXES = [
+  ...STRICT_PORTAL_PREFIXES,
+  "/peta",
   "/faq",
 ];
 
@@ -40,10 +47,41 @@ export function Navbar() {
   const { data: session, status } = useSession();
   const { openLogin } = useLoginModal();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState<string>("");
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      setActiveHash("");
+      return;
+    }
+    const sectionIds = ["tentang-kami", "panduan"];
+    const onScroll = () => {
+      const y = window.scrollY + 140;
+      let current = "";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= y) current = `/#${id}`;
+      }
+      setActiveHash(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
+
+  function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    if (pathname === "/" && href.startsWith("/#")) {
+      e.preventDefault();
+      const id = href.slice(2);
+      setMobileOpen(false);
+      smoothScrollToElement(id, 660, 72);
+      window.history.replaceState(null, "", href);
+    }
+  }
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -59,8 +97,9 @@ export function Navbar() {
   }
 
   const isDashboardShell =
-    Boolean(session?.user) &&
-    DASHBOARD_SHELL_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+    STRICT_PORTAL_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
+    (Boolean(session?.user) &&
+      DASHBOARD_SHELL_PREFIXES.some((prefix) => pathname.startsWith(prefix)));
 
   if (isDashboardShell) {
     return null;
@@ -73,6 +112,12 @@ export function Navbar() {
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
+          onClick={(e) => {
+            if (pathname === "/" && window.scrollY > 20) {
+              e.preventDefault();
+              smoothScrollToTop(620);
+            }
+          }}
           aria-label="GeoSirkul — Beranda"
           className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg py-1"
         >
@@ -91,11 +136,13 @@ export function Navbar() {
           {navItems.map((item) => {
             const isActive =
               item.href === pathname ||
+              (pathname === "/" && item.href === activeHash) ||
               (!item.href.startsWith("/#") && pathname.startsWith(item.href));
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
                 aria-current={isActive ? "page" : undefined}
                 className={
                   isActive
@@ -162,43 +209,52 @@ export function Navbar() {
       </div>
 
       {/* Mobile drawer */}
-      {mobileOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="border-t border-[#D1DDD9] bg-[#F8F9FA] px-4 py-3 md:hidden"
-        >
-          <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
-            {navItems.map((item) => {
-              const isActive =
-                item.href === pathname ||
-                (!item.href.startsWith("/#") && pathname.startsWith(item.href));
-              return (
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-nav-drawer"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-[#D1DDD9] bg-[#F8F9FA] px-4 md:hidden"
+          >
+            <nav aria-label="Navigasi seluler" className="flex flex-col gap-1 py-3">
+              {navItems.map((item) => {
+                const isActive =
+                  item.href === pathname ||
+                  (!item.href.startsWith("/#") && pathname.startsWith(item.href));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={(e) => {
+                      setMobileOpen(false);
+                      handleNavClick(e, item.href);
+                    }}
+                    className={
+                      isActive
+                        ? "flex min-h-[44px] items-center rounded-lg bg-[#E6F2EF] px-3.5 text-sm font-bold text-[#1D5C53]"
+                        : "flex min-h-[44px] items-center rounded-lg px-3.5 text-sm font-medium text-[#1B2A28] hover:bg-[#E6F2EF]/60"
+                    }
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              {session?.user && (
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  href="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className={
-                    isActive
-                      ? "flex min-h-[44px] items-center rounded-lg bg-[#E6F2EF] px-3.5 text-sm font-bold text-[#1D5C53]"
-                      : "flex min-h-[44px] items-center rounded-lg px-3.5 text-sm font-medium text-[#1B2A28] hover:bg-[#E6F2EF]/60"
-                  }
+                  className="mt-2 flex min-h-[44px] items-center justify-center rounded-lg bg-[#1D5C53] px-4 text-sm font-bold text-white hover:bg-[#15453E]"
                 >
-                  {item.label}
+                  Buka Dashboard
                 </Link>
-              );
-            })}
-            {session?.user && (
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileOpen(false)}
-                className="mt-2 flex min-h-[44px] items-center justify-center rounded-lg bg-[#1D5C53] px-4 text-sm font-bold text-white hover:bg-[#15453E]"
-              >
-                Buka Dashboard
-              </Link>
-            )}
-          </nav>
-        </div>
-      )}
+              )}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

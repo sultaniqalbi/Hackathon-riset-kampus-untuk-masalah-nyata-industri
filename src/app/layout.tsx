@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { Host_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/providers/AuthProvider";
-import { isGoogleAuthConfigured } from "@/lib/auth";
+import { auth, isGoogleAuthConfigured } from "@/lib/auth";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { PersistentPortalFrame } from "@/components/layout/PersistentPortalFrame";
 import { ChatbotWidget } from "@/features/chatbot/ChatbotWidget";
 
 const hostGrotesk = Host_Grotesk({
@@ -33,11 +34,12 @@ export const metadata: Metadata = {
     "Pantau TPS terdekat, atur jadwal angkut agar bebas antrean dan hemat BBM, laporkan sampah liar di sekitarmu, serta cek nilai ekonomi daur ulangnya dalam satu langkah.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth();
   const googleEnabled = isGoogleAuthConfigured();
   const recaptchaSiteKey =
     process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ||
@@ -55,11 +57,12 @@ export default function RootLayout({
           Lewati ke konten utama
         </a>
         <AuthProvider
+          session={session}
           googleEnabled={googleEnabled}
           recaptchaSiteKey={recaptchaSiteKey}
         >
           <Navbar />
-          <main id="main-content">{children}</main>
+          <PersistentPortalFrame>{children}</PersistentPortalFrame>
           <Footer />
           <ChatbotWidget />
         </AuthProvider>
