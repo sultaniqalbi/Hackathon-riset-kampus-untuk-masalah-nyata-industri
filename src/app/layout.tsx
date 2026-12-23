@@ -32,6 +32,34 @@ export const metadata: Metadata = {
   },
   description:
     "Pantau TPS terdekat, atur jadwal angkut agar bebas antrean dan hemat BBM, laporkan sampah liar di sekitarmu, serta cek nilai ekonomi daur ulangnya dalam satu langkah.",
+  keywords: [
+    "GeoSirkul",
+    "peta TPS Bandung",
+    "pengelolaan sampah Bandung",
+    "DLH Kota Bandung",
+    "TPS 3R Bandung",
+    "lapor sampah liar Bandung",
+    "daur ulang sampah Bandung",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "GeoSirkul",
+    title: "GeoSirkul | Sistem Geospasial Pengelolaan Sampah Bandung Raya",
+    description:
+      "Pantau 157 TPS di 431 kelurahan/desa Kota & Kabupaten Bandung, laporkan sampah liar bergeotag, dan cek potensi nilai daur ulang.",
+    images: [{ url: "/images/hero-gedung-sate.jpg", width: 1200, height: 630, alt: "GeoSirkul Bandung Raya" }],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export default async function RootLayout({
