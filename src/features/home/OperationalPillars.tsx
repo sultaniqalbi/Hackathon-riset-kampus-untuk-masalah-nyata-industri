@@ -222,7 +222,7 @@ export function OperationalPillars({
       {/* Wastex-Style Asymmetric Vertical Domino (Kiri, Klik-Only) + Preloaded Crossfade Stage (Kanan) */}
       <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
         {/* Kolom Kiri: Vertical Domino — Melebar ke Atas & Bawah saat Diklik, Tanpa Scroll Internal */}
-        <div className="flex flex-col divide-y divide-[#D1DDD9] border-y border-[#D1DDD9] lg:col-span-6 lg:h-[528px]">
+        <div className="flex min-w-0 flex-col divide-y divide-[#D1DDD9] border-y border-[#D1DDD9] lg:col-span-6 lg:h-[528px]">
           {WORKFLOWS.map((wf, idx) => {
             const Icon = wf.icon;
             const isExpanded = expandedIdx === idx;
@@ -281,11 +281,11 @@ export function OperationalPillars({
                       </span>
                       <div className="min-w-0 flex-1">
                         <h3
-                          className={`truncate font-bold leading-snug transition-colors duration-200 ${
+                          className={`font-bold leading-snug break-words transition-colors duration-200 ${
                             isExpanded
                               ? "text-base text-white sm:text-lg"
                               : isCompressed
-                                ? "text-sm text-[#1B2A28]"
+                                ? "text-sm text-[#1B2A28] lg:truncate"
                                 : "text-base text-[#1B2A28]"
                           }`}
                         >
@@ -293,7 +293,7 @@ export function OperationalPillars({
                         </h3>
                         {!isCompressed && (
                           <p
-                            className={`truncate text-xs transition-colors duration-200 ${
+                            className={`text-xs transition-colors duration-200 ${
                               isExpanded ? "text-[#E6F2EF]" : "text-[#4B5E5B]"
                             }`}
                           >
@@ -402,7 +402,7 @@ export function OperationalPillars({
 
         {/* Kolom Kanan: Panggung Visual Crossfade GPU (Auto-rotate 5 detik, jeda saat interaksi) */}
         <div
-          className="lg:col-span-6"
+          className="min-w-0 lg:col-span-6"
           onMouseEnter={() => setIsStageHovered(true)}
           onMouseLeave={() => setIsStageHovered(false)}
         >

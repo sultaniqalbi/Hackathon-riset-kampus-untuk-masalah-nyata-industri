@@ -496,10 +496,10 @@ export function ChatbotWidget() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.92 }}
             transition={{ duration: 0.16 }}
-            className="btn-tactile inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-[#B45309]/30 bg-[#D97706] px-4 py-2.5 text-sm font-bold text-[#1B2A28] shadow-md hover:bg-[#C76C06]"
+            className="btn-tactile inline-flex h-[48px] w-[48px] items-center justify-center gap-2 rounded-lg border border-[#B45309]/30 bg-[#D97706] text-sm font-bold text-[#1B2A28] shadow-md hover:bg-[#C76C06] sm:w-auto sm:px-4 sm:py-2.5"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
-            <span>Bantuan</span>
+            <span className="hidden sm:inline">Bantuan</span>
           </motion.button>
         )}
       </AnimatePresence>
