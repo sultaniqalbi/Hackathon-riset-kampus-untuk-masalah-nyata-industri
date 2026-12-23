@@ -88,7 +88,7 @@ export default async function LandingPage() {
           <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F9FBF9] to-transparent" />
         </div>
 
-        <div className="relative mx-auto max-w-[1280px] px-4 pt-6 pb-10 sm:px-6 md:pt-14 lg:px-8 lg:pt-16 lg:pb-14">
+        <div className="relative mx-auto max-w-[1280px] px-4 pt-[72px] pb-10 sm:px-6 md:pt-14 lg:px-8 lg:pt-16 lg:pb-14">
           <div className="max-w-2xl space-y-5">
             <h1 className="text-balance text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#1B2A28] sm:text-5xl">
               Satu Peta, Seribu Manfaat, Untuk Bandung Bebas Sampah

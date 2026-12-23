@@ -220,23 +220,21 @@ export function Navbar() {
       </div>
     </header>
 
-    {/* Mobile Amber Hamburger Row — Top-Left below Navbar, scrolls naturally (tidak menimpa teks saat scroll) */}
-    <div className="relative z-30 bg-[#F9FBF9] px-4 pt-3 pb-1 md:hidden">
-      <button
-        type="button"
-        onClick={() => setMobileOpen((v) => !v)}
-        aria-expanded={mobileOpen}
-        aria-controls="mobile-nav-drawer"
-        aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-        className="btn-tactile inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl border border-[#B45309]/25 bg-[#D97706] text-[#1B2A28] shadow-sm hover:bg-[#C76C06]"
-      >
-        {mobileOpen ? (
-          <X className="h-5 w-5" aria-hidden="true" />
-        ) : (
-          <Menu className="h-5 w-5" aria-hidden="true" />
-        )}
-      </button>
-    </div>
+    {/* Mobile Amber Hamburger Button — Fixed Location saat scroll (semua layar yang memakai hamburger) */}
+    <button
+      type="button"
+      onClick={() => setMobileOpen((v) => !v)}
+      aria-expanded={mobileOpen}
+      aria-controls="mobile-nav-drawer"
+      aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+      className="btn-tactile fixed top-[78px] left-4 z-50 inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl border border-[#B45309]/25 bg-[#D97706] text-[#1B2A28] shadow-md hover:bg-[#C76C06] md:hidden"
+    >
+      {mobileOpen ? (
+        <X className="h-5 w-5" aria-hidden="true" />
+      ) : (
+        <Menu className="h-5 w-5" aria-hidden="true" />
+      )}
+    </button>
 
     {/* Mobile floating drawer & backdrop */}
     <AnimatePresence>
