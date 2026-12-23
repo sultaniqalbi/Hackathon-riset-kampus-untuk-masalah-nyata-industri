@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { ExternalLink } from "lucide-react";
+import { Database, ExternalLink, Globe, ShieldCheck } from "lucide-react";
 
 const HIDDEN_PREFIXES = [
   "/peta",
@@ -17,25 +18,6 @@ const HIDDEN_PREFIXES = [
   "/faq",
   "/akun",
 ];
-
-const TRANSPARENCY_LINKS = [
-  {
-    label: "Galura Data Jabar (Ritasi & Tonase Sarimukti)",
-    href: "https://galura.jabarprov.go.id/dataset/jumlah-ritasi-sampah-masuk-ke-tempat-pembuangan-akhir-sarimukti-area-bandung-raya-berdasarkan-periode-bulan-di-jawa-barat",
-  },
-  {
-    label: "Open Data DLH Kota Bandung (2017–2025)",
-    href: "https://opendata.bandung.go.id/pencarian?organization=dinas_lingkungan_hidup",
-  },
-  {
-    label: "Satu Data DLH Kab. Bandung (2021–2025)",
-    href: "https://satudata.bandungkab.go.id/dataset/DLH/sampah-yang-dikelola",
-  },
-  {
-    label: "SIPSN Kementerian Lingkungan Hidup RI",
-    href: "https://sampahnasional.kemenlh.go.id/",
-  },
-] as const;
 
 export function Footer() {
   const pathname = usePathname();
@@ -54,104 +36,150 @@ export function Footer() {
   }
 
   return (
-    <footer className="surface-dark border-t border-white/15 bg-[#1D5C53] text-white">
-      <div className="mx-auto max-w-[1280px] px-4 pt-12 pb-8 sm:px-6 lg:px-8">
-        <div className="grid gap-10 border-b border-white/15 pb-10 lg:grid-cols-12">
-          {/* Transparansi Sumber Data */}
-          <div className="space-y-3 lg:col-span-7">
-            <h2 className="text-sm font-bold tracking-tight text-white">
-              Transparansi Sumber Data Resmi
-            </h2>
-            <p className="max-w-[58ch] text-sm leading-relaxed text-[#E6F2EF]">
-              Seluruh batas 431 kelurahan/desa, 157 titik TPS, 2 TPA regional, serta statistik
-              timbulan dan ritasi Bandung Raya bersumber dari dataset terbuka pemerintah daerah,
-              BIG/Kemendagri 2025, dan riset lapangan TPS 3R.
+    <footer className="surface-dark relative isolate overflow-hidden border-t border-white/15 bg-[#1D5C53] text-white">
+      {/* Background Foto Siluet Bandung & Gedung Sate terlihat jernih di paruh bawah (kontras teks tetap WCAG AAA) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/landing-footer-bandung.jpg"
+        alt=""
+        aria-hidden="true"
+        width={1600}
+        height={600}
+        loading="lazy"
+        decoding="async"
+        className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-bottom opacity-35"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#1D5C53]/92 via-[#1D5C53]/68 to-[#15453E]/48"
+      />
+
+      <div className="mx-auto max-w-[1280px] px-4 pt-12 pb-6 sm:px-6 lg:px-8 lg:pt-14">
+        {/* Baris Utama Ringkas Persis Referensi High-Fidelity */}
+        <div className="grid gap-8 border-b border-white/15 pb-12 md:grid-cols-12 md:items-start">
+          {/* Kiri: Logo GeoSirkul Varian Hijau->Putih + Tagline */}
+          <div className="space-y-3 md:col-span-4">
+            <Link href="/" aria-label="GeoSirkul — Beranda" className="inline-flex min-h-[44px] items-center">
+              <Image
+                src="/images/logo-geosirkul-white.png"
+                alt="GeoSirkul"
+                width={176}
+                height={60}
+                className="h-10 w-auto object-contain sm:h-11"
+              />
+            </Link>
+            <p className="text-sm font-medium text-[#E6F2EF]">
+              Bandung Bersih, Masa Depan Bersama.
             </p>
-            <ul className="grid gap-1.5 pt-1 sm:grid-cols-2">
-              {TRANSPARENCY_LINKS.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[#E6F2EF] underline-offset-4 transition-colors duration-150 hover:text-white hover:underline"
-                  >
-                    <span>{item.label}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
           </div>
 
-          {/* Navigasi & Kebijakan */}
-          <div className="grid grid-cols-2 gap-6 lg:col-span-5">
-            <nav aria-label="Navigasi layanan" className="space-y-2.5">
+          {/* Tengah: 2 Kolom Ringkas Layanan & Kebijakan */}
+          <div className="grid grid-cols-2 gap-6 md:col-span-5">
+            <nav aria-label="Navigasi layanan" className="space-y-2">
               <h2 className="text-sm font-bold text-white">Layanan</h2>
-              <ul className="space-y-1.5 text-sm text-[#E6F2EF]">
+              <ul className="space-y-1 text-sm text-[#E6F2EF]">
                 <li>
-                  <Link href="/peta" className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4">
-                    Peta Geospasial
+                  <Link
+                    href="/peta"
+                    className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4"
+                  >
+                    Peta
                   </Link>
                 </li>
                 <li>
-                  <Link href="/lapor-sampah" className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4">
-                    Lapor Sampah
+                  <Link
+                    href="/#kredibilitas-data"
+                    className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4"
+                  >
+                    Statistik
                   </Link>
                 </li>
                 <li>
-                  <Link href="/rekomendasi-ai" className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4">
-                    AI Daur Ulang
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/faq" className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4">
-                    FAQ
+                  <Link
+                    href="/lapor-sampah"
+                    className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4"
+                  >
+                    Laporan
                   </Link>
                 </li>
               </ul>
             </nav>
 
-            <nav aria-label="Navigasi kebijakan" className="space-y-2.5">
-              <h2 className="text-sm font-bold text-white">Kebijakan &amp; Arsip</h2>
-              <ul className="space-y-1.5 text-sm text-[#E6F2EF]">
+            <nav aria-label="Navigasi kebijakan" className="space-y-2">
+              <h2 className="text-sm font-bold text-white">Kebijakan</h2>
+              <ul className="space-y-1 text-sm text-[#E6F2EF]">
                 <li>
-                  <Link href="/#tentang-kami" className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4">
-                    Tentang Kami
+                  <Link
+                    href="/privacy"
+                    className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4"
+                  >
+                    Kebijakan Privasi
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#kredibilitas-data" className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4">
-                    Kredibilitas Data
+                  <Link
+                    href="/terms"
+                    className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4"
+                  >
+                    Syarat &amp; Ketentuan
                   </Link>
                 </li>
                 <li>
-                  <Link href="/privacy" className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4">
-                    Privasi dan Keamanan Data
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4">
-                    Ketentuan Layanan
+                  <Link
+                    href="/faq"
+                    className="inline-flex min-h-[36px] items-center hover:text-white hover:underline underline-offset-4"
+                  >
+                    Kontak &amp; FAQ
                   </Link>
                 </li>
               </ul>
             </nav>
+          </div>
+
+          {/* Kanan: Tombol Outline Tunggal Transparansi Data Resmi */}
+          <div className="md:col-span-3 md:flex md:justify-end">
+            <Link
+              href="/#kredibilitas-data"
+              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/50 bg-[#15453E]/55 px-4 text-xs font-bold text-white hover:border-white hover:bg-[#15453E]/85"
+            >
+              <span>Transparansi Data Resmi</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
           </div>
         </div>
 
-        {/* Teks bold besar GEOSIRKUL putih di tengah bawah (tanpa gambar logo) */}
-        <div className="pt-8 text-center">
-          <p
-            aria-label="GeoSirkul"
-            className="select-none font-extrabold tracking-[-0.03em] text-white"
-            style={{ fontSize: "clamp(2.5rem, 8.5vw, 5.75rem)", lineHeight: 1 }}
-          >
-            GEOSIRKUL
-          </p>
-          <p className="mt-4 text-xs text-[#E6F2EF]">
-            © 2026 GeoSirkul · Sistem Informasi Geospasial Pengelolaan Sampah Kota &amp; Kabupaten Bandung (32.73 &amp; 32.04)
-          </p>
+        {/* Bilah Bawah Copyright + Ikon Portal Data Resmi */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-5 text-xs text-[#E6F2EF]">
+          <p>© 2026 GeoSirkul. Pengelolaan Sampah Bandung Raya.</p>
+          <div className="flex items-center gap-2">
+            <a
+              href="https://opendata.bandung.go.id/pencarian?organization=dinas_lingkungan_hidup"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Data DLH Kota Bandung"
+              className="flex h-9 w-9 items-center justify-center rounded-md text-[#E6F2EF] transition-colors duration-150 hover:bg-white/15 hover:text-white"
+            >
+              <Globe className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="https://galura.jabarprov.go.id/dataset/jumlah-ritasi-sampah-masuk-ke-tempat-pembuangan-akhir-sarimukti-area-bandung-raya-berdasarkan-periode-bulan-di-jawa-barat"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Galura Data Jabar TPA Sarimukti"
+              className="flex h-9 w-9 items-center justify-center rounded-md text-[#E6F2EF] transition-colors duration-150 hover:bg-white/15 hover:text-white"
+            >
+              <Database className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="https://sampahnasional.kemenlh.go.id/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="SIPSN Kementerian Lingkungan Hidup RI"
+              className="flex h-9 w-9 items-center justify-center rounded-md text-[#E6F2EF] transition-colors duration-150 hover:bg-white/15 hover:text-white"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </footer>
