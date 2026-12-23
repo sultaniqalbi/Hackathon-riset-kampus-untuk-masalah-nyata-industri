@@ -292,7 +292,49 @@ export function AiRecommenderClient() {
     setPhotoResult(null);
 
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
+      try {
+        const maxDim = 640;
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(64, Math.round((img.width || maxDim) * scale));
+        const h = Math.max(64, Math.round((img.height || maxDim) * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          const res = await fetch("/api/ai-detect-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageDataUrl: compressedDataUrl }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            detected?: string[];
+            confidencePct?: number;
+            summary?: string;
+          };
+          if (res.ok && data.ok && data.detected?.length) {
+            const outcome = {
+              fileName: file.name,
+              detected: data.detected,
+              confidencePct: data.confidencePct ?? 88,
+              summary:
+                data.summary ??
+                `Terdeteksi ${data.detected.join(" & ")}. Anda bisa langsung lanjut atau ubah centang di bawah bila kurang sesuai.`,
+            };
+            setPhotoResult(outcome);
+            setSelected(outcome.detected);
+            setPhotoAnalyzing(false);
+            return;
+          }
+        }
+      } catch {
+        // Fallback to local classifier below
+      }
+
       const outcome = classifyImageLocally(file, img);
       setPhotoResult(outcome);
       setSelected(outcome.detected);

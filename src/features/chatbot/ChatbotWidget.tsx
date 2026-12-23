@@ -284,6 +284,29 @@ export function ChatbotWidget() {
       // Fallback below
     }
 
+    try {
+      const aiRes = await fetch("/api/bantuan-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: raw }),
+      });
+      const aiData = (await aiRes.json().catch(() => ({}))) as {
+        reply?: string;
+        error?: string;
+        fallback?: boolean;
+      };
+      if (aiRes.ok && aiData.reply) {
+        pushBotReply(aiData.reply);
+        return;
+      }
+      if ((aiRes.status === 400 || aiRes.status === 429) && aiData.error) {
+        pushBotReply(aiData.error);
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+
     pushBotReply(
       "Mohon maaf, kami belum menemukan informasi yang sesuai di basis data GeoSirkul. Silakan ajukan pertanyaan seputar TPS, peta Bandung, pelaporan, AI daur ulang, atau kunjungi halaman FAQ.",
       { href: "/faq", label: "Buka Halaman FAQ" }
