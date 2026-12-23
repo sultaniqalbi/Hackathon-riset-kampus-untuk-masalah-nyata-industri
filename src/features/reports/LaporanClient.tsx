@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ReportStatus, Role } from "@prisma/client";
-import { Download, FileText, CheckCircle2, AlertCircle, Trash2 } from "lucide-react";
+import { Download, FileText, CheckCircle2, AlertCircle, Trash2, X } from "lucide-react";
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
 import { getJakartaDateIso } from "@/lib/constants";
 import { SharedPill } from "@/components/motion/Primitives";
@@ -51,10 +51,47 @@ export function LaporanClient({
   const [reports, setReports] = useState(initialReports);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [deletingAll, setDeletingAll] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<DumpReportItem | null>(null);
+  const [deletingOne, setDeletingOne] = useState(false);
+  const deleteDialogRef = useRef<HTMLDialogElement | null>(null);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [tpsPage, setTpsPage] = useState(1);
   const [reportPage, setReportPage] = useState(1);
   const isSuperAdmin = role === Role.SUPER_ADMIN;
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (!dialog) return;
+    if (deleteTarget && !dialog.open) {
+      dialog.showModal();
+    } else if (!deleteTarget && dialog.open) {
+      dialog.close();
+    }
+  }, [deleteTarget]);
+
+  async function confirmDeleteOne() {
+    if (!deleteTarget) return;
+    setNotice(null);
+    setDeletingOne(true);
+    try {
+      const res = await fetch(
+        `/api/illegal-dumps?id=${encodeURIComponent(deleteTarget.id)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setNotice({ type: "err", text: data.error || "Gagal menghapus laporan." });
+        return;
+      }
+      setReports((prev) => prev.filter((r) => r.id !== deleteTarget.id));
+      setNotice({ type: "ok", text: `Laporan "${deleteTarget.title}" berhasil dihapus.` });
+      setDeleteTarget(null);
+    } catch {
+      setNotice({ type: "err", text: "Tidak dapat terhubung ke server." });
+    } finally {
+      setDeletingOne(false);
+    }
+  }
 
   const tpsTotalPages = Math.max(1, Math.ceil(rankedTps.length / DEFAULT_PAGE_SIZE));
   const safeTpsPage = Math.min(tpsPage, tpsTotalPages);
@@ -285,10 +322,19 @@ export function LaporanClient({
           )}
           {pagedReports.map((r) => (
             <article key={r.id} className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-start justify-between gap-2">
                 <span className="rounded-md bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]">
                   {r.status}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(r)}
+                  aria-label={`Hapus laporan ${r.title}`}
+                  title="Hapus laporan"
+                  className="btn-tactile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:border-[#B91C1C] hover:bg-[#B91C1C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
               <div>
                 <h2 className="text-base font-bold text-[#1B2A28]">{r.title}</h2>
@@ -342,6 +388,69 @@ export function LaporanClient({
         />
         </div>
       )}
+
+      {/* Modal Konfirmasi Hapus 1 Laporan */}
+      <dialog
+        ref={deleteDialogRef}
+        onCancel={(e) => {
+          e.preventDefault();
+          if (!deletingOne) setDeleteTarget(null);
+        }}
+        onClick={(e) => {
+          if (e.target === deleteDialogRef.current && !deletingOne) {
+            setDeleteTarget(null);
+          }
+        }}
+        className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-xl border border-[#D1DDD9] bg-white p-0 shadow-xl"
+      >
+        {deleteTarget && (
+          <div className="space-y-4 p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FEF2F2] text-[#B91C1C]">
+                  <Trash2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-base font-extrabold text-[#1B2A28]">Hapus Laporan Ini?</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4B5E5B]">
+                    Laporan <span className="font-semibold text-[#1B2A28]">&ldquo;{deleteTarget.title}&rdquo;</span>{" "}
+                    ({deleteTarget.locationName}) akan dihapus permanen dari sistem.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deletingOne}
+                onClick={() => setDeleteTarget(null)}
+                aria-label="Tutup dialog"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#4B5E5B] hover:bg-[#E6F2EF] hover:text-[#1B2A28] disabled:opacity-50"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-[#D1DDD9] pt-4">
+              <button
+                type="button"
+                disabled={deletingOne}
+                onClick={() => setDeleteTarget(null)}
+                className="min-h-[44px] rounded-lg border border-[#D1DDD9] bg-white px-4 text-xs font-bold text-[#1B2A28] hover:bg-[#F9FBF9] disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deletingOne}
+                onClick={confirmDeleteOne}
+                className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#B91C1C] px-4 text-xs font-bold text-white hover:bg-[#991B1B] disabled:opacity-60"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                <span>{deletingOne ? "Menghapus..." : "Hapus Laporan"}</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }

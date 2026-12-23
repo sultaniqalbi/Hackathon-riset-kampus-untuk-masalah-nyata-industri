@@ -4,7 +4,6 @@ import { auth } from "@/lib/auth";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { FAQ_ITEMS } from "@/features/chatbot/faq-data";
 import { HoverFaqList } from "@/features/home/HoverFaqList";
-import { DataSourceTag } from "@/components/ui/DataSourceTag";
 
 export const metadata: Metadata = {
   title: "Pertanyaan Umum (FAQ)",
@@ -29,11 +28,6 @@ export default async function FaqPage() {
           Panduan lengkap penggunaan Peta Geospasial, Lapor Sampah (kuota 5/hari per akun), AI Daur
           Ulang (unlimited), dan pencatatan armada GeoSirkul.
         </p>
-        <DataSourceTag
-          source="Dokumentasi Operasional GeoSirkul Bandung Raya"
-          date="2026"
-          kind="REAL_OPEN_DATA"
-        />
       </header>
 
       <div className="space-y-8">

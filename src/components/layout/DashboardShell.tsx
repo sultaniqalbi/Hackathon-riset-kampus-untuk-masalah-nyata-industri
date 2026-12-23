@@ -21,6 +21,7 @@ import {
   LogOut,
   Search,
   ChevronDown,
+  Video,
 } from "lucide-react";
 
 export interface DashboardShellUser {
@@ -75,6 +76,7 @@ export function DashboardShell({
     { href: "/dashboard", label: "Dashboard", shortLabel: "Beranda", icon: LayoutDashboard, show: true, mobileCore: true },
     { href: "/peta", label: "Peta Geospasial", shortLabel: "Peta", icon: Map, show: true, mobileCore: true },
     { href: "/input-data", label: "Input Setoran", shortLabel: "Input", icon: Upload, show: isAdminTps || isSuperAdmin, mobileCore: isAdminTps || isSuperAdmin },
+    { href: "/cctv", label: "CCTV AI 24 Jam", shortLabel: "CCTV", icon: Video, show: isAdminTps || isPemantau || isSuperAdmin, mobileCore: false },
     { href: "/histori-truk", label: "Histori & QR Truk", shortLabel: "QR Truk", icon: QrCode, show: isAdminTps || isPemantau || isSuperAdmin, mobileCore: isAdminTps || isPemantau },
     {
       href: "/laporan",

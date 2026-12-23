@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -15,14 +16,16 @@ export const dynamic = "force-dynamic";
 
 export default async function LaporSampahPage() {
   const session = await auth();
-  const role = session?.user?.role;
-  const allowed =
-    Boolean(session?.user) && (role === Role.WARGA || role === Role.SUPER_ADMIN);
+  if (!session?.user) {
+    redirect("/?login=1&next=/lapor-sampah");
+  }
+  const role = session.user.role;
+  const allowed = role === Role.WARGA || role === Role.SUPER_ADMIN;
 
-  if (!allowed || !session?.user || !role) {
+  if (!allowed || !role) {
     return (
       <ForbiddenCard
-        isGuest={!session?.user}
+        isGuest={false}
         userRole={role ?? null}
         requiredRoleLabel="Warga / Super Admin"
         nextPath="/lapor-sampah"

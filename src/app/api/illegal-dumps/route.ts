@@ -271,7 +271,31 @@ export async function PATCH(req: Request) {
   return NextResponse.json({ report: updated });
 }
 
-export async function DELETE() {
+export async function DELETE(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const queryId = searchParams.get("id")?.trim() || "";
+  let bodyId = "";
+  if (!queryId) {
+    const body = await req.json().catch(() => null);
+    if (body && typeof body.id === "string") bodyId = body.id.trim();
+  }
+  const targetId = queryId || bodyId;
+
+  if (targetId) {
+    const { error } = await requireApiRole([Role.PEMANTAU, Role.ADMIN_TPS, Role.SUPER_ADMIN]);
+    if (error) return error;
+
+    const existing = await prisma.illegalDumpReport.findUnique({
+      where: { id: targetId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "Laporan tidak ditemukan." }, { status: 404 });
+    }
+    await prisma.illegalDumpReport.delete({ where: { id: targetId } });
+    return NextResponse.json({ ok: true, deletedId: targetId });
+  }
+
   const { error } = await requireApiRole([Role.SUPER_ADMIN]);
   if (error) return error;
 

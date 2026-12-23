@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { ForbiddenCard } from "@/components/status/ForbiddenCard";
 import { InputDataClient } from "@/features/input-data/InputDataClient";
+import { findNearestSafeTps, getCapacityInfo, type NearestSafeTpsMatch } from "@/lib/geo/bandung-math";
 
 export const metadata: Metadata = {
   title: "Input Data Setoran",
@@ -30,11 +31,28 @@ export default async function InputDataPage() {
 
   const tpsList = await prisma.tps.findMany({
     orderBy: { code: "asc" },
-    select: { id: true, code: true, name: true, kecamatan: true, lat: true, lng: true, address: true },
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      kecamatan: true,
+      lat: true,
+      lng: true,
+      address: true,
+      currentVolumeKg: true,
+      maxCapacityKg: true,
+    },
   });
   const assigned = tpsList.find((t) => t.id === session?.user?.assignedTpsId);
   const lockedTpsCode = role === Role.ADMIN_TPS && assigned ? assigned.code : null;
   const visibleTpsList = lockedTpsCode ? tpsList.filter((t) => t.code === lockedTpsCode) : tpsList;
+
+  const safeRedirectsByTpsCode: Record<string, NearestSafeTpsMatch[]> = {};
+  for (const t of visibleTpsList) {
+    if (getCapacityInfo(t.currentVolumeKg, t.maxCapacityKg).status !== "AMAN") {
+      safeRedirectsByTpsCode[t.code] = findNearestSafeTps(t, tpsList, 3);
+    }
+  }
 
   return (
     <DashboardShell
@@ -59,6 +77,7 @@ export default async function InputDataPage() {
           defaultTpsCode={assigned?.code ?? visibleTpsList[0]?.code ?? "TU001"}
           lockedTpsCode={lockedTpsCode}
           officerName={session.user.name || session.user.email || "Petugas TPS"}
+          safeRedirectsByTpsCode={safeRedirectsByTpsCode}
         />
       </div>
     </DashboardShell>

@@ -71,6 +71,54 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
   return Number((2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2));
 }
 
+export interface SafeTpsCandidate {
+  id: string;
+  code: string;
+  name: string;
+  kecamatan: string;
+  lat: number;
+  lng: number;
+  currentVolumeKg: number;
+  maxCapacityKg: number;
+}
+
+export interface NearestSafeTpsMatch {
+  id: string;
+  code: string;
+  name: string;
+  kecamatan: string;
+  distanceKm: number;
+  percent: number;
+  remainingKg: number;
+}
+
+/** Cari TPS terdekat dengan status Aman (<70%) sebagai saran pengalihan saat TPS penuh. */
+export function findNearestSafeTps(
+  source: SafeTpsCandidate,
+  allTps: SafeTpsCandidate[],
+  limit = 3
+): NearestSafeTpsMatch[] {
+  return allTps
+    .filter((t) => t.id !== source.id)
+    .map((t) => {
+      const cap = getCapacityInfo(t.currentVolumeKg, t.maxCapacityKg);
+      return {
+        id: t.id,
+        code: t.code,
+        name: t.name,
+        kecamatan: t.kecamatan,
+        distanceKm: haversineKm(source.lat, source.lng, t.lat, t.lng),
+        percent: cap.percent,
+        remainingKg: cap.remainingKg,
+        status: cap.status,
+      };
+    })
+    .filter((t) => t.status === "AMAN")
+    .sort((a, b) => a.distanceKm - b.distanceKm || b.remainingKg - a.remainingKg)
+    .slice(0, limit)
+    .map(({ status: _s, ...rest }) => rest);
+}
+
 /** Forecast volume 30 hari & perkiraan tanggal penuh dari rata-rata setoran harian. */
 export function forecastTps30Days(
   currentVolumeKg: number,

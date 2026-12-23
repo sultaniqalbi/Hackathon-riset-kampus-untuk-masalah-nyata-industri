@@ -19,6 +19,7 @@ import {
   Clock,
   FileWarning,
   Recycle,
+  Video,
 } from "lucide-react";
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
 import { AnimatedBar, RollingNumber, StaggerGroup, StaggerItem } from "@/components/motion/Primitives";
@@ -172,9 +173,16 @@ export function DashboardClient({
     {
       href: "/input-data",
       title: "Input Data Setoran",
-      desc: "Catat setoran harian TPS atau unggah CSV sekaligus.",
+      desc: "Catat setoran harian TPS wajib disertai bukti foto berstempel koordinat.",
       icon: Upload,
       show: isAdminTps || isSuperAdmin,
+    },
+    {
+      href: "/cctv",
+      title: "CCTV AI 24 Jam",
+      desc: "Pantau deteksi kepenuhan YOLOv8, peringatan penuh, & saran pengalihan TPS.",
+      icon: Video,
+      show: isAdminTps || isPemantau || isSuperAdmin,
     },
     {
       href: "/histori-truk",

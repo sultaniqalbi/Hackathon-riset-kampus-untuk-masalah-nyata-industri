@@ -60,6 +60,70 @@ function getActionForItem(category: string, question: string): { href: string; l
   return { href: "/faq", label: "Lihat Semua FAQ" };
 }
 
+const MATERIAL_KEYWORDS = [
+  "plastik",
+  "pet",
+  "hdpe",
+  "organik",
+  "kardus",
+  "kertas",
+  "logam",
+  "kaleng",
+  "kaca",
+  "elektronik",
+  "b3",
+  "residu",
+  "sterofoam",
+  "styrofoam",
+  "kain",
+  "tekstil",
+  "minyak",
+  "jelantah",
+];
+
+async function tryMaterialDbAnswer(lowerQ: string): Promise<{
+  answer: string;
+  action: { href: string; label: string };
+} | null> {
+  const matchedKeyword = MATERIAL_KEYWORDS.find((kw) => lowerQ.includes(kw));
+  if (!matchedKeyword) return null;
+
+  const asksSafetyOrBurn = /(bakar|dibakar|aman|bahaya|racun|asap|boleh)/.test(lowerQ);
+
+  try {
+    const rule = await prisma.recyclingRule.findFirst({
+      where: { wasteTypes: { contains: matchedKeyword, mode: "insensitive" } },
+      select: {
+        wasteTypes: true,
+        recommendedProduct: true,
+        processSummary: true,
+        estimatedValuePerKg: true,
+      },
+    });
+
+    if (asksSafetyOrBurn) {
+      const valueInfo = rule
+        ? ` Berdasarkan data GeoSirkul (${rule.wasteTypes}), lebih aman diolah menjadi ${rule.recommendedProduct} (estimasi nilai Rp${rule.estimatedValuePerKg.toLocaleString("id-ID")}/kg).`
+        : " Sebaiknya dipilah dan disetorkan ke TPS 3R atau Bank Sampah terdekat.";
+      return {
+        answer: `Tidak aman. Sampah ${matchedKeyword} tidak boleh dibakar karena menghasilkan asap beracun dan polusi udara.${valueInfo}`,
+        action: { href: "/rekomendasi-ai", label: "Cek AI Daur Ulang" },
+      };
+    }
+
+    if (rule) {
+      return {
+        answer: `Data daur ulang untuk kata kunci "${matchedKeyword}" (${rule.wasteTypes}): dapat diolah menjadi ${rule.recommendedProduct}. Estimasi nilai ekonomi ±Rp${rule.estimatedValuePerKg.toLocaleString("id-ID")}/kg.`,
+        action: { href: "/rekomendasi-ai", label: "Buka AI Daur Ulang" },
+      };
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
 async function tryLiveDbAnswer(lowerQ: string): Promise<{
   answer: string;
   action: { href: string; label: string };
@@ -214,7 +278,24 @@ export async function GET(req: Request) {
 
   const lowerQ = q.toLowerCase();
 
-  // 1. Cek apakah query cocok dengan data live di database (TPS, TPA, Kelurahan, Laporan)
+  // 1. Prioritaskan cek kata kunci jenis sampah / keamanan pembakaran di tabel RecyclingRule DB
+  const materialAnswer = await tryMaterialDbAnswer(lowerQ);
+  if (materialAnswer && /(bakar|dibakar|aman|bahaya|racun|asap|boleh)/.test(lowerQ)) {
+    return NextResponse.json({
+      source: "recycling_rule_db",
+      items: [
+        {
+          id: "material-safety-db",
+          category: "Keamanan & Daur Ulang",
+          question: q,
+          answer: materialAnswer.answer,
+          action: materialAnswer.action,
+        },
+      ],
+    });
+  }
+
+  // 2. Cek apakah query cocok dengan data live di database (TPS, TPA, Kelurahan, Laporan)
   const liveAnswer = await tryLiveDbAnswer(lowerQ);
   if (liveAnswer) {
     return NextResponse.json({
@@ -267,6 +348,21 @@ export async function GET(req: Request) {
     }));
 
   if (scored.length === 0) {
+    if (materialAnswer) {
+      return NextResponse.json({
+        source: "recycling_rule_db",
+        outOfContext: false,
+        items: [
+          {
+            id: "material-rule-db",
+            category: "Daur Ulang",
+            question: q,
+            answer: materialAnswer.answer,
+            action: materialAnswer.action,
+          },
+        ],
+      });
+    }
     return NextResponse.json({
       source,
       outOfContext: true,

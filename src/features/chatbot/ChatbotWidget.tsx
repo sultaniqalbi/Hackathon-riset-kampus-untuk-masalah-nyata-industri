@@ -56,8 +56,15 @@ const WELCOME_MSG: ChatMessage = {
     "3. Informasi penjadwalan truk ke TPA\n" +
     "4. Panduan AI daur ulang\n" +
     "5. Bantuan masuk & lupa kata sandi\n" +
-    "6. Sesi tanya jawab langsung seputar GeoSirkul",
+    "6. Sesi tanya jawab langsung seputar GeoSirkul\n" +
+    "7. Hubungi bantuan (DLH/KLHK atau Admin)",
 };
+
+const SYSTEM_ADMIN_KEYWORDS =
+  /(akun|login|masuk|daftar|sandi|password|pw|otp|email|error|bug|lemot|gagal|sistem|web|website|aplikasi|qr|verifikasi|blokir|logout|keluar|dashboard|admin|akses)/;
+
+const WASTE_ENV_KEYWORDS =
+  /(sampah|plastik|pet|hdpe|organik|anorganik|residu|bakar|dibakar|tps|tpa|sarimukti|liar|sungai|banjir|bau|numpuk|tumpukan|angkut|truk|daur|kompos|kardus|kertas|botol|kaleng|kaca|logam|izin|perizinan|dlh|klhk|limbah|b3|racun|sterofoam|styrofoam|minyak|jelantah)/;
 
 const LOGGED_IN_CONTACTS = [
   {
@@ -104,6 +111,7 @@ export function ChatbotWidget() {
   const replyTimerRef = useRef<number | null>(null);
 
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MSG]);
+  const [awaitingContactTopic, setAwaitingContactTopic] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -176,8 +184,80 @@ export function ChatbotWidget() {
     }
 
     if (lower === "6") {
+      setAwaitingContactTopic(false);
       pushBotReply(
-        "Sesi tanya jawab langsung aktif. Silakan tulis pertanyaan Anda seputar GeoSirkul (misalnya: berapa jumlah TPS aktif, kondisi TPA Sarimukti, cara lapor sampah, atau bantuan akun)."
+        "Sesi tanya jawab langsung aktif. Silakan tulis pertanyaan Anda seputar GeoSirkul (misalnya: berapa jumlah TPS aktif, apakah sampah plastik aman dibakar, atau bantuan akun)."
+      );
+      return;
+    }
+
+    if (
+      lower === "7" ||
+      (!awaitingContactTopic &&
+        /^(hubungi|kontak|call center|nomor wa|whatsapp|cs|customer service)\b/.test(lower))
+    ) {
+      setAwaitingContactTopic(true);
+      pushBotReply(
+        "Boleh dijelaskan dulu masalah apa yang ingin ditanyakan?\n\n" +
+          "Sistem akan cek kata kunci pesanmu:\n" +
+          "• Masalah sampah, TPS, perizinan, atau daur ulang → kontak DLH / KLHK\n" +
+          "• Masalah akun, login, kata sandi, atau bug web → kontak Super Admin"
+      );
+      return;
+    }
+
+    if (awaitingContactTopic) {
+      setAwaitingContactTopic(false);
+      const isSystemIssue = SYSTEM_ADMIN_KEYWORDS.test(lower);
+      const isWasteIssue = WASTE_ENV_KEYWORDS.test(lower);
+
+      if (isSystemIssue && !isWasteIssue) {
+        pushBotReply(
+          "Terdeteksi kendala akun atau sistem website.\n\n" +
+            "Silakan hubungi **Super Admin GeoSirkul** (urusan akun, login, lupa sandi, QR, & bug web):\n" +
+            "WA: 08xx-xxxx-xxxx",
+          {
+            href: "https://wa.me/6280000000000",
+            label: "WhatsApp Super Admin",
+            external: true,
+          }
+        );
+        return;
+      }
+
+      if (isWasteIssue) {
+        let dbTip = "";
+        try {
+          const res = await fetch(`/api/faq?q=${encodeURIComponent(raw)}`);
+          const data = (await res.json().catch(() => ({}))) as { items?: FaqApiItem[] };
+          if (data.items?.[0]?.answer) {
+            dbTip = `${data.items[0].answer}\n\n`;
+          }
+        } catch {
+          // Proceed with DLH/KLHK contact even if DB lookup fails
+        }
+        pushBotReply(
+          `${dbTip}Terdeteksi topik seputar sampah atau lingkungan.\n\n` +
+            "Silakan hubungi **DLH Kota Bandung / KLHK Pusat** (urusan sampah liar, TPS/TPA, & perizinan):\n" +
+            "WA: 08xx-xxxx-xxxx",
+          {
+            href: "https://wa.me/6280000000000",
+            label: "WhatsApp DLH / KLHK",
+            external: true,
+          }
+        );
+        return;
+      }
+
+      pushBotReply(
+        "Silakan pilih kontak resmi sesuai kebutuhan Anda:\n\n" +
+          "• DLH Kota Bandung / KLHK (sampah & perizinan): 08xx-xxxx-xxxx\n" +
+          "• Super Admin GeoSirkul (akun & sistem web): 08xx-xxxx-xxxx",
+        {
+          href: "https://wa.me/6280000000000",
+          label: "Hubungi via WhatsApp",
+          external: true,
+        }
       );
       return;
     }
@@ -213,6 +293,7 @@ export function ChatbotWidget() {
   function resetChat() {
     setQuery("");
     setBotTyping(false);
+    setAwaitingContactTopic(false);
     setMessages([{ ...WELCOME_MSG, id: makeId("reset") }]);
   }
 
@@ -380,14 +461,18 @@ export function ChatbotWidget() {
                   className="flex items-center gap-2 border-t border-[#D1DDD9] bg-white p-3"
                 >
                   <label htmlFor="faq-search-input" className="sr-only">
-                    Tulis pertanyaan atau ketik angka 1 sampai 6
+                    Tulis pertanyaan atau ketik angka 1 sampai 7
                   </label>
                   <input
                     id="faq-search-input"
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Tulis pertanyaan atau ketik 1–6..."
+                    placeholder={
+                      awaitingContactTopic
+                        ? "Contoh: lupa akun atau sampah plastik..."
+                        : "Tulis pertanyaan atau ketik 1–7..."
+                    }
                     className="min-h-[48px] flex-1 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-3 text-sm text-[#1B2A28] focus:border-[#1D5C53] focus:bg-white"
                   />
                   <button

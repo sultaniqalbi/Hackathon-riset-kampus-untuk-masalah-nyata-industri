@@ -2,13 +2,16 @@
 
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Role } from "@prisma/client";
 import { DashboardShell, PortalShellContext } from "@/components/layout/DashboardShell";
+import { EASE_STANDARD } from "@/components/motion/Primitives";
 
 const PORTAL_PREFIXES = [
   "/dashboard",
   "/peta",
   "/input-data",
+  "/cctv",
   "/laporan",
   "/histori-truk",
   "/lapor-sampah",
@@ -20,6 +23,7 @@ const PORTAL_PREFIXES = [
 export function PersistentPortalFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
+  const prefersReduced = useReducedMotion();
 
   const isPortalRoute = PORTAL_PREFIXES.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`)
@@ -43,5 +47,15 @@ export function PersistentPortalFrame({ children }: { children: React.ReactNode 
     );
   }
 
-  return <main id="main-content">{children}</main>;
+  return (
+    <motion.main
+      key={pathname}
+      id="main-content"
+      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: prefersReduced ? 0.08 : 0.28, ease: EASE_STANDARD }}
+    >
+      {children}
+    </motion.main>
+  );
 }

@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
+  AlertTriangle,
   Camera,
   CheckCircle2,
   Download,
@@ -12,9 +14,11 @@ import {
   PlusCircle,
   RefreshCw,
   Trash2,
+  Truck,
   X,
 } from "lucide-react";
 import { DEFAULT_PAGE_SIZE, PaginationBar } from "@/components/ui/PaginationBar";
+import { getCapacityInfo, type NearestSafeTpsMatch } from "@/lib/geo/bandung-math";
 
 type TpsOption = {
   id: string;
@@ -24,6 +28,8 @@ type TpsOption = {
   lat: number;
   lng: number;
   address: string;
+  currentVolumeKg: number;
+  maxCapacityKg: number;
 };
 
 type DepositRecord = {
@@ -156,11 +162,13 @@ export function InputDataClient({
   defaultTpsCode,
   lockedTpsCode,
   officerName,
+  safeRedirectsByTpsCode = {},
 }: {
   tpsList: TpsOption[];
   defaultTpsCode: string;
   lockedTpsCode?: string | null;
   officerName: string;
+  safeRedirectsByTpsCode?: Record<string, NearestSafeTpsMatch[]>;
 }) {
   const [tpsCode, setTpsCode] = useState(lockedTpsCode || defaultTpsCode);
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -414,6 +422,12 @@ export function InputDataClient({
     [deposits, safeHistoryPage]
   );
 
+  const activeCap = useMemo(
+    () => (activeTps ? getCapacityInfo(activeTps.currentVolumeKg, activeTps.maxCapacityKg) : null),
+    [activeTps]
+  );
+  const redirectAlternatives = activeTps ? safeRedirectsByTpsCode[activeTps.code] ?? [] : [];
+
   const openPhotoModal = (url: string) => {
     setPreviewPhotoUrl(url);
     photoDialogRef.current?.showModal();
@@ -421,6 +435,75 @@ export function InputDataClient({
 
   return (
     <div className="space-y-6">
+      {activeTps && activeCap && activeCap.status !== "AMAN" && (
+        <div
+          role="alert"
+          className={`rounded-xl border p-5 ${
+            activeCap.status === "KRITIS"
+              ? "border-[#B91C1C]/40 bg-[#FEE2E2]/70"
+              : "border-[#D97706]/40 bg-[#FEF3C7]/75"
+          }`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <AlertTriangle
+                  className={`h-5 w-5 shrink-0 ${
+                    activeCap.status === "KRITIS" ? "text-[#B91C1C]" : "text-[#B45309]"
+                  }`}
+                  aria-hidden="true"
+                />
+                <p
+                  className={`text-sm font-extrabold ${
+                    activeCap.status === "KRITIS" ? "text-[#B91C1C]" : "text-[#B45309]"
+                  }`}
+                >
+                  {activeCap.status === "KRITIS"
+                    ? `Peringatan Kapasitas Kritis (${activeCap.percent}%) — Bak ${activeTps.name} Hampir Penuh!`
+                    : `Peringatan Waspada (${activeCap.percent}%) — Kapasitas ${activeTps.name} Mendekati Penuh`}
+                </p>
+              </div>
+              <p className="text-xs leading-relaxed text-[#1B2A28]">
+                Sistem menyarankan pengalihan setoran baru ke TPS berstatus Aman (&lt;70%) terdekat
+                dan segera ajukan penjemputan armada ke TPA Sarimukti.
+              </p>
+              {redirectAlternatives.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {redirectAlternatives.map((alt) => (
+                    <span
+                      key={alt.id}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#1D5C53]/25 bg-white px-2.5 py-1 text-xs font-semibold text-[#1B2A28]"
+                    >
+                      <MapPin className="h-3.5 w-3.5 text-[#1D5C53]" aria-hidden="true" />
+                      <span>
+                        <strong>{alt.code}</strong> {alt.name} ({alt.distanceKm} km · sisa{" "}
+                        {alt.remainingKg.toLocaleString("id-ID")} kg)
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/cctv"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1D5C53] bg-white px-3.5 text-xs font-bold text-[#1D5C53] hover:bg-[#E6F2EF]"
+              >
+                <Camera className="h-4 w-4" aria-hidden="true" />
+                <span>Cek CCTV AI</span>
+              </Link>
+              <Link
+                href="/peta?tab=truk"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#1B2A28] hover:bg-[#C76C06]"
+              >
+                <Truck className="h-4 w-4" aria-hidden="true" />
+                <span>Peringatan Jemput TPA</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Form Setoran TPS */}
         <form

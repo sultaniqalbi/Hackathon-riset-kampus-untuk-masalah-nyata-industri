@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { useSession } from "next-auth/react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowDown,
-  Eye,
-  EyeOff,
-  Truck,
-  User,
-  QrCode,
-  ShieldCheck,
+  AlertTriangle,
+  ArrowRight,
+  ChevronRight,
+  Lock,
   MapPin,
+  Recycle,
+  ShieldCheck,
+  X,
 } from "lucide-react";
 import { useLoginModal } from "@/components/providers/LoginModalContext";
-import { ImageReveal, ScrollReveal, EASE_STANDARD } from "@/components/motion/Primitives";
-import { DataSourceTag } from "@/components/ui/DataSourceTag";
+import { EASE_STANDARD, ScrollReveal } from "@/components/motion/Primitives";
 
 export interface PillarPin {
   id: string;
@@ -30,28 +30,132 @@ export interface PillarPin {
   y: string;
 }
 
-const ORANGE_ACTION_CLASS =
-  "group inline-flex min-h-[44px] items-center gap-2 rounded-md text-sm font-semibold text-[#B45309] underline decoration-[#EA580C]/70 decoration-2 underline-offset-[5px] transition-[transform,color,text-decoration-color] duration-150 hover:text-[#92400E] hover:decoration-[#92400E] active:scale-[0.98]";
+interface WorkflowDef {
+  id: "gis" | "kapasitas" | "lapor" | "ai-warga";
+  code: string;
+  title: string;
+  shortTitle: string;
+  audience: string;
+  summary: string;
+  flowSteps: readonly [string, string, string];
+  captionTitle: string;
+  captionHint: string;
+  ctaLabel: string;
+  ctaHref?: string;
+  loginTarget?: string;
+  adminOnlyNote?: string;
+  imageSrc: string;
+  imageAlt: string;
+  sourceName: string;
+  sourceYear: string;
+  icon: typeof MapPin;
+}
 
-const SECONDARY_LINK_CLASS =
-  "inline-flex min-h-[44px] items-center rounded-md text-sm font-semibold text-[#1D5C53] underline-offset-4 transition-colors duration-150 hover:text-[#15453E] hover:underline";
-
-const WORKFLOW_STAGES = [
-  { key: "jadwal", label: "Jadwal", desc: "Penugasan armada dari TPS" },
-  { key: "muat", label: "Muat", desc: "Scan QR statis di titik TPS" },
-  { key: "kirim", label: "Kirim", desc: "Otomatis Sedang Perjalanan 30 mnt pasca-scan" },
-  { key: "antre", label: "Antre", desc: "Penyesuaian arus masuk TPA Sarimukti" },
-  { key: "tiba", label: "Tiba", desc: "Scan QR statis radius 500m di TPA" },
-] as const;
+const WORKFLOWS: readonly WorkflowDef[] = [
+  {
+    id: "gis",
+    code: "01",
+    title: "Alur Peta GIS & TPS Terdekat",
+    shortTitle: "Peta GIS & TPS Terdekat",
+    audience: "Publik & Warga",
+    summary:
+      "Pemetaan 431 kelurahan/desa dan 157 titik TPS Bandung Raya sehingga warga mudah melihat persebaran dan kondisi TPS di sekitar rumah.",
+    flowSteps: [
+      "Buka peta wilayah Bandung Raya",
+      "Cari kelurahan atau TPS terdekat",
+      "Lihat status kepenuhan terkini",
+    ],
+    captionTitle: "157 TPS di 431 Kelurahan",
+    captionHint: "Peta real-time Bandung Raya",
+    ctaLabel: "Buka Peta Geospasial",
+    ctaHref: "/peta",
+    imageSrc: "/images/wf-01-gis-map.jpg",
+    imageAlt: "Ilustrasi minimal peta cekungan Bandung Raya dengan perbukitan hijau dan sungai",
+    sourceName: "Koordinat TPS DLH Kota Bandung & BIG",
+    sourceYear: "2025",
+    icon: MapPin,
+  },
+  {
+    id: "kapasitas",
+    code: "02",
+    title: "Alur Cek Kapasitas & Pilih TPS Aman",
+    shortTitle: "Cek TPS Aman Terdekat",
+    audience: "Publik & Warga",
+    summary:
+      "Indikator warna & teks Aman (<70%), Waspada (70–89%), dan Kritis (≥90%) membantu warga membuang sampah ke TPS yang masih memiliki ruang.",
+    flowSteps: [
+      "Cek persentase kepenuhan TPS",
+      "Hindari TPS berstatus Kritis",
+      "Pilih TPS Aman terdekat",
+    ],
+    captionTitle: "Cek Status TPS",
+    captionHint: "Aman <70% · Waspada 70–89% · Kritis ≥90%",
+    ctaLabel: "Cek Status TPS di Peta",
+    ctaHref: "/peta",
+    imageSrc: "/images/card-01-pilah.jpg",
+    imageAlt: "Ilustrasi minimal warga memilah sampah ke tempat sampah hijau",
+    sourceName: "Standar Indikator Kapasitas TPS GeoSirkul",
+    sourceYear: "2026",
+    icon: ShieldCheck,
+  },
+  {
+    id: "lapor",
+    code: "03",
+    title: "Alur Pelaporan Sampah Liar Warga",
+    shortTitle: "Pelaporan Sampah Warga",
+    audience: "Akun Warga",
+    summary:
+      "Warga memotret tumpukan sampah liar di tepi jalan atau sungai beserta titik GPS agar langsung masuk antrean tindak lanjut petugas wilayah.",
+    flowSteps: [
+      "Unggah foto bukti & kunci titik GPS",
+      "Masuk antrean petugas wilayah",
+      "Pantau penanganan hingga bersih",
+    ],
+    captionTitle: "Lapor Titik Liar",
+    captionHint: "Foto + GPS langsung masuk antrean",
+    ctaLabel: "Buat Laporan Sampah Liar",
+    loginTarget: "/lapor-sampah",
+    imageSrc: "/images/wf-03-lapor-warga.jpg",
+    imageAlt: "Ilustrasi minimal warga memotret tumpukan sampah di tepi sungai menggunakan ponsel",
+    sourceName: "Alur Pengaduan Geotag Warga & SWK DLH",
+    sourceYear: "2026",
+    icon: AlertTriangle,
+  },
+  {
+    id: "ai-warga",
+    code: "04",
+    title: "Alur AI Daur Ulang Warga",
+    shortTitle: "AI Daur Ulang Warga",
+    audience: "Akun Warga (Tanpa Batas Harian)",
+    summary:
+      "Dari dashboard warga, foto sampah rumah tangga dipindai AI untuk mengenali jenis material organik/anorganik beserta ide olahan dan estimasi nilai ekonominya.",
+    flowSteps: [
+      "Foto atau pilih kategori sampah rumah",
+      "AI klasifikasi material & nilai jual",
+      "Rekomendasi daur ulang sebelum ke TPS",
+    ],
+    captionTitle: "AI Daur Ulang",
+    captionHint: "Kenali jenis & nilai ekonomi sampah",
+    ctaLabel: "Coba Studio AI Daur Ulang",
+    loginTarget: "/rekomendasi-ai",
+    imageSrc: "/images/wf-04-ai-daur-ulang.jpg",
+    imageAlt: "Ilustrasi minimal pemilahan botol plastik PET, kardus, dan sampah organik",
+    sourceName: "Katalog Nilai Ekonomi TPS 3R Bandung",
+    sourceYear: "2026",
+    icon: Recycle,
+  },
+];
 
 export function OperationalPillars({
   pins,
   sarimuktiRit2025,
 }: {
   pins: PillarPin[];
-  sarimuktiRit2025: number;
+  sarimuktiRit2025?: number;
 }) {
+  const prefersReduced = useReducedMotion();
   const { openLogin } = useLoginModal();
+  const { data: session } = useSession();
 
   const safePins: PillarPin[] =
     pins.length > 0
@@ -62,7 +166,7 @@ export function OperationalPillars({
             code: "TU001",
             name: "TPS Kota Bandung",
             kecamatan: "Bandung",
-            pct: 0,
+            pct: 48,
             status: "Aman",
             color: "#1D5C53",
             x: "54%",
@@ -70,400 +174,372 @@ export function OperationalPillars({
           },
         ];
 
+  const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
+  const [stageIdx, setStageIdx] = useState(0);
+  const [isStageHovered, setIsStageHovered] = useState(false);
   const [selectedPinId, setSelectedPinId] = useState(safePins[0].id);
-  const [showAiOverlay, setShowAiOverlay] = useState(true);
-  const [aiScanKey, setAiScanKey] = useState(1);
 
+  // Auto-rotate gambar kanan tiap 5 detik (tetap jalan saat reduced-motion aktif, jeda hanya saat menu dibuka atau hover)
+  const isPaused = expandedIdx !== null || isStageHovered;
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = window.setInterval(() => {
+      setStageIdx((prev) => (prev + 1) % WORKFLOWS.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  function toggleRow(idx: number) {
+    setExpandedIdx((prev) => (prev === idx ? null : idx));
+    setStageIdx(idx);
+  }
+
+  const activeWorkflow = WORKFLOWS[stageIdx] ?? WORKFLOWS[0];
   const activePin = safePins.find((p) => p.id === selectedPinId) ?? safePins[0];
 
-  function handleToggleAi() {
-    setShowAiOverlay((prev) => {
-      const next = !prev;
-      if (next) setAiScanKey((k) => k + 1);
-      return next;
-    });
+  function handleWorkflowAction(wf: WorkflowDef) {
+    if (wf.loginTarget && !session?.user) {
+      openLogin(wf.loginTarget);
+    }
   }
 
   return (
     <section
-      id="empat-pilar"
+      id="panduan"
       aria-labelledby="empat-pilar-heading"
       className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
     >
-      {/* Header Section 12 kolom */}
-      <div className="grid gap-4 pb-8 lg:grid-cols-12 lg:items-end lg:gap-8">
-        <div className="lg:col-span-7">
-          <p className="text-xs font-semibold text-[#1D5C53]">Empat pilar operasional</p>
+      {/* Header Section */}
+      <ScrollReveal className="border-b border-[#D1DDD9] pb-8">
+        <div className="max-w-3xl">
+          <p className="text-xs font-semibold text-[#1D5C53]">Alur kerja terintegrasi</p>
           <h2 id="empat-pilar-heading" className="section-title mt-1.5 text-[#1B2A28]">
-            Satu alur kerja dari titik warga hingga TPA
+            Empat alur mudah dari rumah warga hingga TPS terdekat
           </h2>
         </div>
-        <p className="text-sm leading-relaxed text-[#4B5E5B] lg:col-span-5 lg:text-right">
-          Setiap modul terpisah rapi agar mudah digunakan oleh warga, petugas lapangan TPS, hingga
-          pemantau DLH Kota dan Kabupaten Bandung.
-        </p>
-      </div>
+      </ScrollReveal>
 
-      {/* Daftar 4 Baris Terbuka dalam <ol> */}
-      <ol className="divide-y divide-[#D1DDD9] border-y border-[#D1DDD9]">
-        {/* PILAR 01 */}
-        <li className="py-8 lg:py-10">
-          <ScrollReveal className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-            <div className="lg:col-span-2">
-              <span className="font-mono text-xl font-bold tabular-nums text-[#1D5C53] sm:text-2xl">
-                01
-              </span>
-            </div>
+      {/* Wastex-Style Asymmetric Vertical Domino (Kiri, Klik-Only) + Preloaded Crossfade Stage (Kanan) */}
+      <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+        {/* Kolom Kiri: Vertical Domino — Melebar ke Atas & Bawah saat Diklik, Tanpa Scroll Internal */}
+        <div className="flex flex-col divide-y divide-[#D1DDD9] border-y border-[#D1DDD9] lg:col-span-6 lg:h-[528px]">
+          {WORKFLOWS.map((wf, idx) => {
+            const Icon = wf.icon;
+            const isExpanded = expandedIdx === idx;
+            const isCompressed = expandedIdx !== null && !isExpanded;
+            const heightClass =
+              expandedIdx === null
+                ? "lg:h-1/4"
+                : isExpanded
+                  ? "lg:h-[67%]"
+                  : "lg:h-[11%]";
 
-            <div className="space-y-3 lg:col-span-5">
-              <h3 className="text-xl font-bold tracking-[-0.02em] text-[#1B2A28]">
-                Peta GIS &amp; Indikasi Kondisi Sekitar TPS
-              </h3>
-              <p className="max-w-[50ch] text-sm leading-relaxed text-[#4B5E5B]">
-                Zoom progresif dari batas makro 431 kelurahan/desa Kota dan Kabupaten Bandung hingga
-                157 titik TPS berkoordinat GPS, kontur elevasi DEM, dan jalur rute jalan OSRM.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
-                <Link
-                  href={`/peta?tab=tps&tps=${encodeURIComponent(activePin.code)}`}
-                  className={ORANGE_ACTION_CLASS}
+            return (
+              <div
+                key={wf.id}
+                className={`overflow-hidden transition-[height,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${heightClass} ${
+                  isExpanded
+                    ? "rounded-xl bg-[#1D5C53] text-white shadow-sm"
+                    : "bg-transparent text-[#1B2A28] hover:bg-[#E6F2EF]/45"
+                }`}
+              >
+                <div
+                  className={`flex h-full flex-col justify-between ${
+                    isExpanded
+                      ? "px-5 py-4 sm:px-6"
+                      : isCompressed
+                        ? "px-3 py-1"
+                        : "px-3 py-2"
+                  }`}
                 >
-                  <span>Lihat cuplikan peta interaktif</span>
-                  <ArrowDown
-                    className="h-4 w-4 shrink-0 text-[#EA580C] transition-transform duration-150 group-hover:translate-y-0.5 group-hover:text-[#92400E]"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
-            </div>
-
-            <div className="space-y-2 lg:col-span-5">
-              <div className="relative overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#E6F2EF]">
-                <ImageReveal>
-                  <Image
-                    src="/images/bandung-3d-map.jpg"
-                    alt="Visualisasi peta 3D wilayah Bandung Raya dengan titik TPS resmi"
-                    width={800}
-                    height={500}
-                    className="aspect-[16/10] w-full object-cover"
-                  />
-                </ImageReveal>
-
-                {safePins.map((pin) => {
-                  const isSelected = pin.id === activePin.id;
-                  return (
-                    <button
-                      key={pin.id}
-                      type="button"
-                      onClick={() => setSelectedPinId(pin.id)}
-                      aria-label={`Pilih ${pin.name} (${pin.status} ${pin.pct}%)`}
-                      aria-pressed={isSelected}
-                      style={{ left: pin.x, top: pin.y }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-md"
-                    >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="pillar-gis-pulse"
-                          transition={{ duration: 0.22, ease: EASE_STANDARD }}
-                          style={{ backgroundColor: pin.color }}
-                          className="absolute h-7 w-7 rounded-md opacity-30"
-                        />
-                      )}
+                  <button
+                    type="button"
+                    onClick={() => toggleRow(idx)}
+                    aria-expanded={isExpanded}
+                    className={`group flex min-h-[44px] w-full items-center justify-between gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5C53] ${
+                      isExpanded ? "shrink-0" : "flex-1"
+                    }`}
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span
-                        style={{ backgroundColor: pin.color }}
-                        className="relative h-3.5 w-3.5 rounded-sm border-2 border-white shadow-sm"
-                      />
-                    </button>
-                  );
-                })}
-
-                <div className="absolute right-3 bottom-3 left-3 rounded-lg border border-[#D1DDD9] bg-white px-3 py-2 text-xs shadow-sm">
-                  <div className="split-bar">
-                    <span className="truncate font-semibold text-[#1B2A28]">
-                      <MapPin className="mr-1 inline h-3.5 w-3.5 text-[#1D5C53]" aria-hidden="true" />
-                      {activePin.name}
-                    </span>
-                    <span
-                      style={{ color: activePin.color }}
-                      className="font-mono font-semibold tabular-nums"
-                    >
-                      {activePin.status} ({activePin.pct}%)
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <DataSourceTag
-                source="Koordinat TPS DLH Kota Bandung & envbandung (Ilustrasi Peta 3D)"
-                date="2025"
-                kind="REAL_OPEN_DATA"
-              />
-            </div>
-          </ScrollReveal>
-        </li>
-
-        {/* PILAR 02 */}
-        <li className="py-8 lg:py-10">
-          <ScrollReveal className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-            <div className="lg:col-span-2">
-              <span className="font-mono text-xl font-bold tabular-nums text-[#1D5C53] sm:text-2xl">
-                02
-              </span>
-            </div>
-
-            <div className="space-y-3 lg:col-span-5">
-              <h3 className="text-xl font-bold tracking-[-0.02em] text-[#1B2A28]">
-                AI Pendeteksi &amp; Rekomendasi Daur Ulang TPS
-              </h3>
-              <p className="max-w-[50ch] text-sm leading-relaxed text-[#4B5E5B]">
-                Foto dokumentasi TPS dan sampah warga dipindai dengan klasifikasi berkode warna:
-                Organik, Anorganik Bernilai (Plastik PET/Kardus), dan Residu lengkap dengan estimasi
-                nilai olahan berbasis panduan KLHK/Bank Sampah.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleToggleAi}
-                  aria-pressed={showAiOverlay}
-                  className={ORANGE_ACTION_CLASS}
-                >
-                  <span>
-                    {showAiOverlay ? "Sembunyikan audit foto AI" : "Tampilkan audit foto AI"}
-                  </span>
-                  {showAiOverlay ? (
-                    <EyeOff
-                      className="h-4 w-4 shrink-0 text-[#EA580C] transition-colors duration-150 group-hover:text-[#92400E]"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Eye
-                      className="h-4 w-4 shrink-0 text-[#EA580C] transition-colors duration-150 group-hover:text-[#92400E]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-                <Link href="/rekomendasi-ai" className={SECONDARY_LINK_CLASS}>
-                  Buka AI Daur Ulang
-                </Link>
-              </div>
-            </div>
-
-            <div className="space-y-2 lg:col-span-5">
-              <div className="relative overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#0E2B26]">
-                <Image
-                  src="/images/about-tps3r-sorting.jpg"
-                  alt="Dokumentasi area pemilahan sampah TPS 3R di Bandung"
-                  width={800}
-                  height={500}
-                  className="aspect-[16/10] w-full object-cover"
-                />
-
-                {showAiOverlay && (
-                  <div key={aiScanKey} className="pointer-events-none absolute inset-0">
-                    <div className="ai-scan-line absolute inset-x-0 top-0 h-0.5 bg-[#F59E0B] shadow-[0_0_12px_2px_rgba(245,158,11,0.75)]" />
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.26, delay: 0.14 }}
-                      className="absolute top-[50%] left-[3%] h-[44%] w-[44%] rounded-md border-2 border-[#D97706] bg-[#B45309]/15"
-                    >
-                      <span className="inline-block rounded-br-md bg-[#B45309] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
-                        Plastik PET 94%
-                      </span>
-                    </motion.div>
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.26, delay: 0.21 }}
-                      className="absolute top-[54%] right-[3%] h-[34%] w-[46%] rounded-md border-2 border-[#1D5C53] bg-[#1D5C53]/20"
-                    >
-                      <span className="inline-block rounded-br-md bg-[#1D5C53] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white">
-                        Organik 89%
-                      </span>
-                    </motion.div>
-                  </div>
-                )}
-              </div>
-              <DataSourceTag
-                source="Foto Lapangan TPS 3R Bandung + Contoh Overlay Klasifikasi"
-                date="2026"
-                kind="RISET_PRIMER"
-              />
-            </div>
-          </ScrollReveal>
-        </li>
-
-        {/* PILAR 03 — Alur Penjadwalan & QR Absensi Truk (Tanpa Live Tracking/Data Sopir Publik) */}
-        <li className="py-8 lg:py-10">
-          <ScrollReveal className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-            <div className="lg:col-span-2">
-              <span className="font-mono text-xl font-bold tabular-nums text-[#1D5C53] sm:text-2xl">
-                03
-              </span>
-            </div>
-
-            <div className="space-y-3 lg:col-span-5">
-              <h3 className="text-xl font-bold tracking-[-0.02em] text-[#1B2A28]">
-                Penjadwalan &amp; Pencatatan Truk TPS–TPA
-              </h3>
-              <p className="max-w-[50ch] text-sm leading-relaxed text-[#4B5E5B]">
-                Pengaturan arus armada dari TPS menuju TPA Sarimukti memakai QR statis di setiap
-                lokasi TPS/TPA dengan validasi GPS radius 500 meter. Data log sopir dan posisi
-                armada hanya dapat diakses oleh Admin TPS dan Pemantau DLH.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openLogin("/histori-truk")}
-                  className={ORANGE_ACTION_CLASS}
-                >
-                  <span>Masuk ke konsol armada petugas</span>
-                  <Truck
-                    className="h-4 w-4 shrink-0 text-[#EA580C] transition-transform duration-150 group-hover:translate-x-1 group-hover:text-[#92400E]"
-                    aria-hidden="true"
-                  />
-                </button>
-                <Link href="/peta" className={SECONDARY_LINK_CLASS}>
-                  Lihat Jalur TPS–TPA di Peta
-                </Link>
-              </div>
-            </div>
-
-            <div className="space-y-2 lg:col-span-5">
-              <div className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
-                <div className="surface-dark bg-[#0E2B26] px-4 py-4 text-white sm:px-5">
-                  <div className="split-bar">
-                    <div className="min-w-0">
-                      <p className="font-mono text-xs font-semibold text-[#E6F2EF]">
-                        KORIDOR TPS → TPA SARIMUKTI
-                      </p>
-                      <p className="mt-0.5 text-sm font-bold text-white">
-                        Alur Verifikasi QR Statis &amp; GPS 500m
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#E6F2EF]">
-                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Khusus Admin</span>
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-3 p-4">
-                  <ol className="grid grid-cols-5 gap-1.5">
-                    {WORKFLOW_STAGES.map((st, idx) => (
-                      <li
-                        key={st.key}
-                        className="rounded-md border border-[#D1DDD9] bg-[#F9FBF9] px-1.5 py-2 text-center"
+                        className={`font-mono text-sm font-bold tabular-nums transition-colors duration-200 ${
+                          isExpanded ? "text-[#FEF3C7]" : "text-[#1D5C53]"
+                        }`}
                       >
-                        <div className="font-mono text-[10px] font-bold text-[#1D5C53]">
-                          0{idx + 1}
-                        </div>
-                        <div className="mt-0.5 truncate text-[11px] font-bold text-[#1B2A28]">
-                          {st.label}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-
-                  <dl className="grid grid-cols-3 divide-x divide-[#D1DDD9] rounded-md border border-[#D1DDD9] bg-[#F9FBF9] py-2.5 text-center text-[11px]">
-                    <div className="px-2">
-                      <dt className="text-[#4B5E5B]">Ritasi 2025</dt>
-                      <dd className="mt-0.5 font-mono font-bold tabular-nums text-[#1B2A28]">
-                        {sarimuktiRit2025.toLocaleString("id-ID")} RIT
-                      </dd>
+                        {wf.code}
+                      </span>
+                      <span
+                        className={`flex shrink-0 items-center justify-center rounded-lg transition-colors duration-200 ${
+                          isCompressed ? "h-7 w-7" : "h-9 w-9"
+                        } ${
+                          isExpanded
+                            ? "bg-white/15 text-white"
+                            : "bg-[#E6F2EF] text-[#1D5C53] group-hover:bg-[#1D5C53] group-hover:text-white"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3
+                          className={`truncate font-bold leading-snug transition-colors duration-200 ${
+                            isExpanded
+                              ? "text-base text-white sm:text-lg"
+                              : isCompressed
+                                ? "text-sm text-[#1B2A28]"
+                                : "text-base text-[#1B2A28]"
+                          }`}
+                        >
+                          {isCompressed ? wf.shortTitle : wf.title}
+                        </h3>
+                        {!isCompressed && (
+                          <p
+                            className={`truncate text-xs transition-colors duration-200 ${
+                              isExpanded ? "text-[#E6F2EF]" : "text-[#4B5E5B]"
+                            }`}
+                          >
+                            {wf.audience}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <div className="px-2">
-                      <dt className="text-[#4B5E5B]">Validasi QR</dt>
-                      <dd className="mt-0.5 font-mono font-bold tabular-nums text-[#1D5C53]">
-                        Radius ≤500m
-                      </dd>
-                    </div>
-                    <div className="px-2">
-                      <dt className="text-[#4B5E5B]">Status Jalan</dt>
-                      <dd className="mt-0.5 font-mono font-bold tabular-nums text-[#B45309]">
-                        +30 menit
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="flex items-center gap-2.5 rounded-md border border-[#1D5C53]/20 bg-[#E6F2EF] px-3 py-2 text-xs text-[#1B2A28]">
-                    <QrCode className="h-4 w-4 shrink-0 text-[#1D5C53]" aria-hidden="true" />
-                    <span>
-                      Sopir scan QR lokasi tanpa akun; histori akumulatif tersimpan di dashboard
-                      Admin TPS &amp; DLH.
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors duration-200 ${
+                        isExpanded
+                          ? "bg-white/15 text-[#FEF3C7]"
+                          : "text-[#4B5E5B] group-hover:text-[#1D5C53]"
+                      }`}
+                    >
+                      {isExpanded ? (
+                        <X className="h-4 w-4" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                      )}
                     </span>
-                  </div>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        key={`${wf.id}-body`}
+                        initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                        transition={{ duration: 0.24, ease: EASE_STANDARD }}
+                        className="mt-2.5 flex flex-1 flex-col justify-between"
+                      >
+                        <div className="space-y-2.5">
+                          <p className="text-[13px] leading-relaxed text-[#E6F2EF] sm:text-sm">
+                            {wf.summary}
+                          </p>
+
+                          {/* 3 Tahap Alur Ringkas */}
+                          <ol className="grid gap-2 border-t border-white/15 pt-2.5 sm:grid-cols-3">
+                            {wf.flowSteps.map((stepText, stepIdx) => (
+                              <li key={stepText} className="min-w-0">
+                                <span className="font-mono text-[11px] font-bold tabular-nums text-[#FEF3C7]">
+                                  Tahap {stepIdx + 1}
+                                </span>
+                                <p className="mt-0.5 text-xs font-medium leading-snug text-white">
+                                  {stepText}
+                                </p>
+                              </li>
+                            ))}
+                          </ol>
+
+                          {wf.adminOnlyNote && (
+                            <p className="flex items-center gap-1.5 text-xs font-medium text-[#FEF3C7]">
+                              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                              <span>{wf.adminOnlyNote}</span>
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                          {wf.ctaHref ? (
+                            <Link
+                              href={`${wf.ctaHref}?tab=tps&tps=${encodeURIComponent(activePin.code)}`}
+                              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              <span>{wf.ctaLabel}</span>
+                              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            </Link>
+                          ) : session?.user ? (
+                            <Link
+                              href={wf.loginTarget ?? "/dashboard"}
+                              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              <span>{wf.ctaLabel}</span>
+                              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleWorkflowAction(wf)}
+                              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              <span>{wf.ctaLabel}</span>
+                              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            </button>
+                          )}
+
+                          {wf.id === "gis" &&
+                            typeof sarimuktiRit2025 === "number" &&
+                            sarimuktiRit2025 > 0 && (
+                              <span className="font-mono text-[11px] tabular-nums text-[#E6F2EF]">
+                                Data TPA 2025: {sarimuktiRit2025.toLocaleString("id-ID")} ritasi
+                              </span>
+                            )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
-              <DataSourceTag
-                source="Total Ritasi Sarimukti 2025 — Galura Data Jabar"
-                date="2025"
-                kind="REAL_OPEN_DATA"
-              />
-            </div>
-          </ScrollReveal>
-        </li>
+            );
+          })}
+        </div>
 
-        {/* PILAR 04 */}
-        <li className="py-8 lg:py-10">
-          <ScrollReveal className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-            <div className="lg:col-span-2">
-              <span className="font-mono text-xl font-bold tabular-nums text-[#1D5C53] sm:text-2xl">
-                04
-              </span>
-            </div>
+        {/* Kolom Kanan: Panggung Visual Crossfade GPU (Auto-rotate 5 detik, jeda saat interaksi) */}
+        <div
+          className="lg:col-span-6"
+          onMouseEnter={() => setIsStageHovered(true)}
+          onMouseLeave={() => setIsStageHovered(false)}
+        >
+          <figure className="space-y-3">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#E6F2EF]">
+              {WORKFLOWS.map((wf, idx) => {
+                const isCurrent = idx === stageIdx;
+                return (
+                  <motion.div
+                    key={wf.id}
+                    initial={false}
+                    animate={{
+                      opacity: isCurrent ? 1 : 0,
+                      scale: prefersReduced ? 1 : isCurrent ? 1 : 1.025,
+                    }}
+                    transition={{ duration: 0.36, ease: EASE_STANDARD }}
+                    style={{ zIndex: isCurrent ? 1 : 0 }}
+                    className={`absolute inset-0 ${isCurrent ? "pointer-events-auto" : "pointer-events-none"}`}
+                  >
+                    <Image
+                      src={wf.imageSrc}
+                      alt={wf.imageAlt}
+                      fill
+                      priority={idx === 0}
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                  </motion.div>
+                );
+              })}
 
-            <div className="space-y-3 lg:col-span-5">
-              <h3 className="text-xl font-bold tracking-[-0.02em] text-[#1B2A28]">
-                Jadwal Angkut &amp; Pelaporan Sampah Warga
-              </h3>
-              <p className="max-w-[50ch] text-sm leading-relaxed text-[#4B5E5B]">
-                Warga dapat memeriksa kesiapan TPS sekitar, melaporkan tumpukan sampah liar beserta
-                foto bukti setelah masuk ke akun (kuota 5 laporan/hari), dan memantau tindak lanjut
-                petugas hingga lokasi kembali bersih.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openLogin("/dashboard")}
-                  className={ORANGE_ACTION_CLASS}
+              {/* Interaksi Pin Khusus Alur 01 (Peta GIS) + Bar Teks Seragam 1 Baris */}
+              <AnimatePresence initial={false}>
+                {activeWorkflow.id === "gis" && (
+                  <motion.div
+                    key="stage-gis-pins"
+                    initial={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.24, ease: EASE_STANDARD }}
+                    className="pointer-events-none absolute inset-0 z-10"
+                  >
+                    {safePins.map((pin) => {
+                      const isSelected = pin.id === activePin.id;
+                      return (
+                        <button
+                          key={pin.id}
+                          type="button"
+                          onClick={() => setSelectedPinId(pin.id)}
+                          style={{ left: pin.x, top: pin.y }}
+                          aria-label={`Pilih ${pin.name} (${pin.status} ${pin.pct}%)`}
+                          aria-pressed={isSelected}
+                          className="pointer-events-auto absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5C53]"
+                        >
+                          {isSelected && (
+                            <motion.span
+                              layoutId="workflow-gis-pin"
+                              className="absolute h-8 w-8 rounded-md"
+                              style={{ backgroundColor: pin.color, opacity: 0.3 }}
+                              transition={{ duration: 0.22, ease: EASE_STANDARD }}
+                            />
+                          )}
+                          <span
+                            className="relative flex h-4 w-4 items-center justify-center rounded-[4px] border-2 border-white shadow-sm"
+                            style={{ backgroundColor: pin.color }}
+                          />
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Bar Teks Seragam 1 Baris untuk Keempat Gambar */}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`stage-caption-${activeWorkflow.id}`}
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -3 }}
+                  transition={{ duration: 0.22, ease: EASE_STANDARD }}
+                  className="absolute right-3 bottom-3.5 left-3 z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md border border-[#D1DDD9] bg-white/95 px-3.5 py-2 text-xs shadow-sm"
                 >
-                  <span>Masuk ke Akun</span>
-                  <User
-                    className="h-4 w-4 shrink-0 text-[#EA580C] transition-transform duration-150 group-hover:scale-105 group-hover:text-[#92400E]"
-                    aria-hidden="true"
-                  />
-                </button>
-                <Link href="/lapor-sampah" className={SECONDARY_LINK_CLASS}>
-                  Kirim Laporan Warga
-                </Link>
-              </div>
+                  <span className="flex min-w-0 items-center gap-1.5 font-bold text-[#1B2A28]">
+                    <activeWorkflow.icon
+                      className="h-3.5 w-3.5 shrink-0 text-[#1D5C53]"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{activeWorkflow.captionTitle}</span>
+                  </span>
+                  <span className="text-[11px] font-medium text-[#4B5E5B]">
+                    {activeWorkflow.captionHint}
+                  </span>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Progress Bar Halus 5 Detik (Terlihat Berjalan saat Auto-Rotate Aktif) */}
+              {!isPaused && (
+                <motion.div
+                  key={`progress-${stageIdx}`}
+                  aria-hidden="true"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 5, ease: "linear" }}
+                  style={{ transformOrigin: "left center" }}
+                  className="absolute right-0 bottom-0 left-0 z-20 h-[3px] bg-[#D97706]"
+                />
+              )}
             </div>
 
-            <div className="space-y-2 lg:col-span-5">
-              <figure className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
-                <ImageReveal>
-                  <Image
-                    src="/images/hero-bandung-waste.jpg"
-                    alt="Dokumentasi operasional pengelolaan sampah dan TPS di wilayah Bandung"
-                    width={800}
-                    height={500}
-                    className="aspect-[16/10] w-full object-cover"
-                  />
-                </ImageReveal>
-                <figcaption className="split-bar border-t border-[#D1DDD9] px-3.5 py-2.5 text-xs text-[#4B5E5B]">
-                  <span className="truncate">Pelaporan Terverifikasi Akun Warga</span>
-                  <span className="font-mono font-semibold text-[#1D5C53]">Maks 5/hari</span>
-                </figcaption>
-              </figure>
-              <DataSourceTag
-                source="Dokumentasi Lapangan Pengelolaan Sampah Bandung"
-                date="2026"
-                kind="RISET_PRIMER"
-              />
-            </div>
-          </ScrollReveal>
-        </li>
-      </ol>
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4B5E5B]">
+              <span>
+                {activeWorkflow.sourceName} ({activeWorkflow.sourceYear})
+              </span>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1" role="group" aria-label="Pilih pratinjau alur">
+                  {WORKFLOWS.map((wf, idx) => (
+                    <button
+                      key={wf.id}
+                      type="button"
+                      onClick={() => setStageIdx(idx)}
+                      aria-label={`Tampilkan gambar ${wf.code} ${wf.shortTitle}`}
+                      aria-current={idx === stageIdx ? "true" : undefined}
+                      className={`h-1.5 rounded-[2px] transition-[width,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5C53] ${
+                        idx === stageIdx
+                          ? "w-5 bg-[#1D5C53]"
+                          : "w-2 bg-[#D1DDD9] hover:bg-[#1D5C53]/50"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="font-mono tabular-nums">Alur {activeWorkflow.code}/04</span>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
   );
 }
