@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ChevronRight, X } from "lucide-react";
 import { ScrollReveal, EASE_STANDARD } from "@/components/motion/Primitives";
 
@@ -94,8 +94,8 @@ export function ProblemSolutionSection() {
           </div>
         </ScrollReveal>
 
-        {/* 4-Step Editorial Domino Rail — Melebar Horizontal Mulus, Tanpa Teks Terpotong */}
-        <ol className="flex flex-col gap-4 md:min-h-[268px] md:flex-row md:items-stretch md:gap-4">
+        {/* 4-Step Editorial Domino Rail — Tinggi Terkunci di Desktop agar Zero Jump & Zero Teks Tergencet */}
+        <ol className="flex flex-col gap-4 md:h-[284px] md:flex-row md:items-stretch md:gap-4">
           {STEPS.map((item, idx) => {
             const isExpanded = expandedIdx === idx;
             const isCompressed = expandedIdx !== null && !isExpanded;
@@ -128,7 +128,7 @@ export function ProblemSolutionSection() {
                       setExpandedIdx((prev) => (prev === idx ? null : idx));
                     }
                   }}
-                  className={`flex h-full cursor-pointer flex-col justify-between rounded-xl border-l-2 p-5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5C53] ${
+                  className={`flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border-l-2 p-5 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5C53] ${
                     isExpanded
                       ? "border-[#D97706] bg-white shadow-sm ring-1 ring-[#D1DDD9]"
                       : isActive
@@ -169,41 +169,43 @@ export function ProblemSolutionSection() {
                   </div>
 
                   {/* Konten Tengah: Ringkas saat tertutup, Kiri-Kanan Horizontal saat melebar */}
-                  <div className="mt-4 flex flex-1 flex-col gap-4 md:flex-row md:items-start">
-                    <div className={isExpanded ? "md:w-[43%] md:shrink-0" : "w-full"}>
+                  <div className="mt-3 flex min-h-0 flex-1 flex-col gap-4 md:flex-row md:items-start">
+                    <div className={isExpanded ? "min-w-0 md:w-[42%] md:shrink-0" : "min-w-0 w-full"}>
                       <h3 className="text-[15px] font-bold leading-snug tracking-normal text-[#1B2A28]">
                         {item.title}
                       </h3>
                       {!isCompressed && (
-                        <p className="mt-2 text-[13px] leading-[1.6] tracking-normal text-[#4B5E5B]">
+                        <p className="mt-1.5 text-[13px] leading-[1.55] tracking-normal text-[#4B5E5B]">
                           {item.body}
                         </p>
                       )}
                     </div>
 
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 18 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={prefersReduced ? { opacity: 0 } : { opacity: 0, x: 12 }}
-                          transition={{ duration: 0.26, ease: EASE_STANDARD }}
-                          className="flex flex-1 flex-col justify-between border-t border-[#D1DDD9] pt-3 md:border-t-0 md:border-l md:pt-0 md:pl-5"
-                        >
-                          <div className="space-y-1.5">
-                            <p className="text-xs font-semibold text-[#1D5C53]">
-                              Rincian Kondisi Lapangan &amp; Dampak
-                            </p>
-                            <p className="text-[13px] leading-[1.5] text-[#1B2A28]">
-                              {item.expandedDetail}
-                            </p>
-                          </div>
-                          <p className="mt-2 font-mono text-[11px] leading-snug text-[#4B5E5B]">
-                            Sumber: {item.sourceLabel}
+                    {isExpanded && (
+                      <motion.div
+                        key={`${item.code}-detail`}
+                        initial={prefersReduced ? { opacity: 1 } : { opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          duration: 0.22,
+                          delay: prefersReduced ? 0 : 0.12,
+                          ease: EASE_STANDARD,
+                        }}
+                        className="flex min-w-0 flex-1 flex-col justify-between border-t border-[#D1DDD9] pt-3 md:border-t-0 md:border-l md:pt-0 md:pl-5"
+                      >
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-semibold text-[#1D5C53]">
+                            Rincian Kondisi Lapangan &amp; Dampak
                           </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          <p className="text-[13px] leading-[1.5] text-[#1B2A28]">
+                            {item.expandedDetail}
+                          </p>
+                        </div>
+                        <p className="mt-2 font-mono text-[11px] leading-snug text-[#4B5E5B]">
+                          Sumber: {item.sourceLabel}
+                        </p>
+                      </motion.div>
+                    )}
                   </div>
 
                   <p className="mt-2 text-[11px] font-semibold text-[#1D5C53]">
