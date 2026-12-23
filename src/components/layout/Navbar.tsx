@@ -193,9 +193,20 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile top-right CTA only (hamburger floats top-left below navbar like Foto 2) */}
         <div className="flex items-center gap-2 md:hidden">
-          {!session?.user && status !== "loading" && (
+          {status === "loading" ? (
+            <span className="inline-flex min-h-[44px] items-center px-3 text-xs font-medium text-[#4B5E5B]">
+              Memuat...
+            </span>
+          ) : session?.user ? (
+            <Link
+              href="/dashboard"
+              className="btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#1D5C53] px-4 text-sm font-bold text-white hover:bg-[#15453E]"
+            >
+              Dashboard
+            </Link>
+          ) : (
             <button
               type="button"
               onClick={() => openLogin()}
@@ -204,35 +215,49 @@ export function Navbar() {
               Masuk
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-lg border border-[#D1DDD9] bg-white text-[#1B2A28] transition-colors duration-150 hover:border-[#1D5C53] hover:text-[#1D5C53]"
-          >
-            {mobileOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
         </div>
       </div>
 
-      {/* Mobile drawer */}
+      {/* Floating Amber Hamburger Button — Top-Left below Navbar on Mobile (referensi Foto 2) */}
+      <button
+        type="button"
+        onClick={() => setMobileOpen((v) => !v)}
+        aria-expanded={mobileOpen}
+        aria-controls="mobile-nav-drawer"
+        aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+        className="btn-tactile fixed top-[78px] left-4 z-50 inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl border border-[#B45309]/25 bg-[#D97706] text-[#1B2A28] shadow-md hover:bg-[#C76C06] md:hidden"
+      >
+        {mobileOpen ? (
+          <X className="h-5 w-5" aria-hidden="true" />
+        ) : (
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        )}
+      </button>
+
+      {/* Mobile floating drawer & backdrop */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            id="mobile-nav-drawer"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-[#D1DDD9] bg-[#F8F9FA] px-4 md:hidden"
-          >
-            <nav aria-label="Navigasi seluler" className="flex flex-col gap-1 py-3">
+          <>
+            <motion.div
+              key="mobile-nav-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 z-40 bg-[#1B2A28]/35 md:hidden"
+              aria-hidden="true"
+            />
+            <motion.div
+              key="mobile-nav-drawer"
+              id="mobile-nav-drawer"
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed top-[130px] right-4 left-4 z-50 overflow-hidden rounded-xl border border-[#D1DDD9] bg-white px-3 shadow-xl md:hidden"
+            >
+              <nav aria-label="Navigasi seluler" className="flex flex-col gap-1 py-3">
               {navItems.map((item) => {
                 const isActive =
                   item.href === pathname ||
@@ -265,7 +290,8 @@ export function Navbar() {
                 </Link>
               )}
             </nav>
-          </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

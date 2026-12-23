@@ -103,7 +103,7 @@ export function Footer() {
                       rel="noopener noreferrer"
                       title={item.shortName}
                       aria-label={item.shortName}
-                      className="group relative flex h-12 w-12 items-center justify-center rounded-full bg-white p-2 shadow-sm ring-2 ring-white/25 transition-transform duration-150 hover:scale-105 hover:ring-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+                      className="group relative flex h-10 w-10 items-center justify-center rounded-full bg-white p-1.5 shadow-sm ring-2 ring-white/25 transition-transform duration-150 hover:scale-105 hover:ring-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] sm:h-12 sm:w-12 sm:p-2"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -111,7 +111,7 @@ export function Footer() {
                         alt={item.shortName}
                         className="h-full w-full object-contain"
                       />
-                      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#0E2B26] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <span className="pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[#0E2B26] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 sm:block">
                         {item.shortName}
                       </span>
                     </a>
@@ -195,11 +195,11 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Teks besar GEOSIRKUL dengan gradasi pudar ke bawah (referensi Foto 1) */}
-        <div className="select-none overflow-hidden pt-2 text-center" aria-hidden="true">
+        {/* Teks besar GEOSIRKUL dengan gradasi pudar ke bawah — aman di layar HP 320px+ */}
+        <div className="w-full select-none overflow-hidden pt-2 text-center" aria-hidden="true">
           <p
-            className="whitespace-nowrap bg-gradient-to-b from-white/85 via-white/35 to-transparent bg-clip-text font-extrabold tracking-[0.12em] text-transparent"
-            style={{ fontSize: "clamp(3rem, 13vw, 11rem)", lineHeight: 0.92 }}
+            className="whitespace-nowrap bg-gradient-to-b from-white/85 via-white/35 to-transparent bg-clip-text font-extrabold tracking-[0.06em] text-transparent sm:tracking-[0.12em]"
+            style={{ fontSize: "clamp(2rem, 11vw, 10rem)", lineHeight: 0.94 }}
           >
             GEOSIRKUL
           </p>

@@ -88,7 +88,7 @@ export default async function LandingPage() {
           <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F9FBF9] to-transparent" />
         </div>
 
-        <div className="relative mx-auto max-w-[1280px] px-4 pt-12 pb-10 sm:px-6 lg:px-8 lg:pt-16 lg:pb-14">
+        <div className="relative mx-auto max-w-[1280px] px-4 pt-[72px] pb-10 sm:px-6 md:pt-14 lg:px-8 lg:pt-16 lg:pb-14">
           <div className="max-w-2xl space-y-5">
             <h1 className="text-balance text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#1B2A28] sm:text-5xl">
               Satu Peta, Seribu Manfaat, Untuk Bandung Bebas Sampah
@@ -100,88 +100,88 @@ export default async function LandingPage() {
             <HeroCtaButtons />
           </div>
 
-          {/* Kartu 4 KPI Bawah dengan Tautan Sumber Resmi (Klik Panah ↗) */}
-          <dl className="mt-12 grid grid-cols-1 divide-y divide-[#D1DDD9] rounded-2xl border border-[#D1DDD9] bg-white/95 shadow-sm backdrop-blur-sm sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-            <div className="flex items-start gap-3.5 p-5 sm:border-b sm:border-r sm:border-[#D1DDD9] lg:border-b-0 lg:border-r-0">
-              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
+          {/* Kartu 4 KPI Bawah dengan Tautan Sumber Resmi — 2x2 rapi di HP */}
+          <dl className="mt-10 grid grid-cols-2 rounded-2xl border border-[#D1DDD9] bg-white/95 shadow-sm backdrop-blur-sm sm:mt-12 lg:grid-cols-4 lg:divide-x lg:divide-[#D1DDD9]">
+            <div className="flex items-start gap-2.5 border-r border-b border-[#D1DDD9] p-3.5 sm:gap-3.5 sm:p-5 lg:border-r-0 lg:border-b-0">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53] sm:h-9 sm:w-9">
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <dd className="text-2xl font-extrabold tabular-nums text-[#1B2A28]">
+                <dd className="text-xl font-extrabold tabular-nums text-[#1B2A28] sm:text-2xl">
                   <RollingNumber value={tpsCount} />
                 </dd>
-                <dt className="text-xs font-semibold text-[#1B2A28]">Total TPS Terpetakan</dt>
+                <dt className="text-[11px] font-semibold text-[#1B2A28] sm:text-xs">Total TPS Terpetakan</dt>
                 <a
                   href="https://opendata.bandung.go.id/pencarian?organization=dinas_lingkungan_hidup"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#1D5C53] hover:underline underline-offset-2"
+                  className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-medium text-[#1D5C53] hover:underline underline-offset-2 sm:text-[11px]"
                 >
-                  <span>DLH Bandung 2025</span>
+                  <span className="truncate">DLH Bandung 2025</span>
                   <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            <div className="flex items-start gap-3.5 p-5 sm:border-b sm:border-[#D1DDD9] lg:border-b-0">
-              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
+            <div className="flex items-start gap-2.5 border-b border-[#D1DDD9] p-3.5 sm:gap-3.5 sm:p-5 lg:border-b-0">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53] sm:h-9 sm:w-9">
                 <MapPin className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <dd className="text-2xl font-extrabold tabular-nums text-[#1B2A28]">
+                <dd className="text-xl font-extrabold tabular-nums text-[#1B2A28] sm:text-2xl">
                   <RollingNumber value={kelurahanCount} />
                 </dd>
-                <dt className="text-xs font-semibold text-[#1B2A28]">Kelurahan &amp; Desa</dt>
+                <dt className="text-[11px] font-semibold text-[#1B2A28] sm:text-xs">Kelurahan &amp; Desa</dt>
                 <a
                   href="https://satudata.bandungkab.go.id/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#1D5C53] hover:underline underline-offset-2"
+                  className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-medium text-[#1D5C53] hover:underline underline-offset-2 sm:text-[11px]"
                 >
-                  <span>BIG &amp; Kemendagri</span>
+                  <span className="truncate">BIG &amp; Kemendagri</span>
                   <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            <div className="flex items-start gap-3.5 p-5 sm:border-r sm:border-[#D1DDD9] lg:border-r-0">
-              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#B45309]">
+            <div className="flex items-start gap-2.5 border-r border-[#D1DDD9] p-3.5 sm:gap-3.5 sm:p-5 lg:border-r-0">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#B45309] sm:h-9 sm:w-9">
                 <BarChart3 className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <dd className="text-2xl font-extrabold tabular-nums text-[#1B2A28]">
+                <dd className="text-xl font-extrabold tabular-nums text-[#1B2A28] sm:text-2xl">
                   <RollingNumber value={KOTA_BANDUNG_2025_SUMMARY.avgDailyTonPerDay} decimals={1} />{" "}
-                  <span className="text-xs font-bold text-[#4B5E5B]">t/hr</span>
+                  <span className="text-[11px] font-bold text-[#4B5E5B] sm:text-xs">t/hr</span>
                 </dd>
-                <dt className="text-xs font-semibold text-[#1B2A28]">Timbulan Sampah</dt>
+                <dt className="text-[11px] font-semibold text-[#1B2A28] sm:text-xs">Timbulan Sampah</dt>
                 <a
                   href="https://opendata.bandung.go.id/dataset/jumlah-produksi-sampah-menurut-jenisnya-di-kota-bandung"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#1D5C53] hover:underline underline-offset-2"
+                  className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-medium text-[#1D5C53] hover:underline underline-offset-2 sm:text-[11px]"
                 >
-                  <span>Open Data DLH 2025</span>
+                  <span className="truncate">Open Data DLH 2025</span>
                   <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            <div className="flex items-start gap-3.5 p-5">
-              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
+            <div className="flex items-start gap-2.5 p-3.5 sm:gap-3.5 sm:p-5">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53] sm:h-9 sm:w-9">
                 <Leaf className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <dd className="text-2xl font-extrabold tabular-nums text-[#1D5C53]">
+                <dd className="text-xl font-extrabold tabular-nums text-[#1D5C53] sm:text-2xl">
                   <RollingNumber value={KOTA_BANDUNG_2025_SUMMARY.managedPercent} decimals={1} suffix="%" />
                 </dd>
-                <dt className="text-xs font-semibold text-[#1B2A28]">Sampah Terkelola</dt>
+                <dt className="text-[11px] font-semibold text-[#1B2A28] sm:text-xs">Sampah Terkelola</dt>
                 <a
                   href="https://opendata.bandung.go.id/dataset/jumlah-capaian-penanganan-sampah-di-kota-bandung"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#1D5C53] hover:underline underline-offset-2"
+                  className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] font-medium text-[#1D5C53] hover:underline underline-offset-2 sm:text-[11px]"
                 >
-                  <span>Capaian DLH 2025</span>
+                  <span className="truncate">Capaian DLH 2025</span>
                   <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 </a>
               </div>

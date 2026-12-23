@@ -29,6 +29,8 @@ html {
   color: #1B2A28;
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -38,6 +40,7 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  max-width: 100%;
 }
 
 ::selection {
