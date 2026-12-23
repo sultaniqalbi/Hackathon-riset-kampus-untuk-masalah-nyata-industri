@@ -57,6 +57,13 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  icons: {
+    icon: [
+      { url: "/images/geosirkul-icon.png", type: "image/png", sizes: "463x463" },
+    ],
+    shortcut: "/images/geosirkul-icon.png",
+    apple: "/images/geosirkul-icon.png",
+  },
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,
