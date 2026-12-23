@@ -5,7 +5,6 @@ import { Role } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
-import { verifyRecaptchaToken } from "@/lib/recaptcha";
 
 const MAX_FAILED_ATTEMPTS = 5;
 
@@ -19,7 +18,6 @@ class CustomAuthError extends CredentialsSignin {
 const loginSchema = z.object({
   email: z.string().email().max(254),
   password: z.string().min(6).max(128),
-  recaptchaToken: z.string().optional(),
 });
 
 export function isGoogleAuthConfigured(): boolean {
@@ -32,17 +30,11 @@ const providers = [
     credentials: {
       email: { label: "Email", type: "email" },
       password: { label: "Kata Sandi", type: "password" },
-      recaptchaToken: { label: "reCAPTCHA", type: "text" },
     },
     async authorize(raw) {
       const parsed = loginSchema.safeParse(raw);
       if (!parsed.success) {
         throw new CustomAuthError("invalid_format");
-      }
-
-      const captcha = await verifyRecaptchaToken(parsed.data.recaptchaToken);
-      if (!captcha.ok) {
-        throw new CustomAuthError("captcha_failed");
       }
 
       const normalizedEmail = parsed.data.email.toLowerCase().trim();

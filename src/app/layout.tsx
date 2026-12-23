@@ -76,11 +76,6 @@ export default async function RootLayout({
 }>) {
   const session = await auth();
   const googleEnabled = isGoogleAuthConfigured();
-  const recaptchaSiteKey =
-    process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ||
-    (process.env.NODE_ENV !== "production"
-      ? "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
-      : "");
 
   return (
     <html lang="id" className={`${hostGrotesk.variable} ${ibmPlexMono.variable}`}>
@@ -94,7 +89,6 @@ export default async function RootLayout({
         <AuthProvider
           session={session}
           googleEnabled={googleEnabled}
-          recaptchaSiteKey={recaptchaSiteKey}
         >
           <Navbar />
           <PersistentPortalFrame>{children}</PersistentPortalFrame>

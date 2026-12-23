@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { signIn } from "next-auth/react";
@@ -14,35 +13,15 @@ import {
   EyeOff,
   Lock,
   Mail,
-  RefreshCw,
   User,
   X,
 } from "lucide-react";
-
-declare global {
-  interface Window {
-    grecaptcha?: {
-      ready: (cb: () => void) => void;
-      render: (
-        el: HTMLElement,
-        opts: {
-          sitekey: string;
-          size?: "normal" | "compact";
-          callback: (token: string) => void;
-          "expired-callback": () => void;
-        }
-      ) => number;
-      reset: (id?: number) => void;
-    };
-  }
-}
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
   nextPath: string | null;
   googleEnabled: boolean;
-  recaptchaSiteKey: string;
 }
 
 const IS_DEV = process.env.NODE_ENV !== "production";
@@ -78,7 +57,6 @@ export function LoginModal({
   onClose,
   nextPath,
   googleEnabled,
-  recaptchaSiteKey,
 }: LoginModalProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -87,11 +65,8 @@ export function LoginModal({
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const forgotEmailRef = useRef<HTMLInputElement | null>(null);
   const otpInputRef = useRef<HTMLInputElement | null>(null);
-  const captchaContainerRef = useRef<HTMLDivElement | null>(null);
-  const widgetIdRef = useRef<number | null>(null);
   const pressedOutsideRef = useRef(false);
 
-  const [isCompactCaptcha, setIsCompactCaptcha] = useState(false);
   const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
 
   // Login & Register state
@@ -100,10 +75,6 @@ export function LoginModal({
   const [password, setPassword] = useState("");
   const [regConfirmPassword, setRegConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [recaptchaToken, setRecaptchaToken] = useState("");
-  const [scriptLoaded, setScriptLoaded] = useState(false);
-  const [widgetMounted, setWidgetMounted] = useState(false);
-  const [captchaFailed, setCaptchaFailed] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
   const [loginLoading, setLoginLoading] = useState(false);
@@ -136,13 +107,8 @@ export function LoginModal({
     if (!dialog) return;
 
     if (isOpen) {
-      const compact = typeof window !== "undefined" && window.innerWidth < 420;
-      setIsCompactCaptcha(compact);
       if (!dialog.open) {
         dialog.showModal();
-      }
-      if (typeof window !== "undefined" && window.grecaptcha) {
-        setScriptLoaded(true);
       }
       // Focus email input instead of Close X button
       requestAnimationFrame(() => {
@@ -152,13 +118,6 @@ export function LoginModal({
       if (dialog.open) {
         dialog.close();
       }
-      // Clear reCAPTCHA container so reopening after viewport resize uses fresh size
-      if (captchaContainerRef.current) {
-        captchaContainerRef.current.textContent = "";
-      }
-      widgetIdRef.current = null;
-      setWidgetMounted(false);
-      setRecaptchaToken("");
       // Reset transient modal state on close
       setMode("login");
       setLoginError(null);
@@ -191,74 +150,6 @@ export function LoginModal({
       }
     });
   }, [isOpen, mode, forgotStep]);
-
-  // Render Google reCAPTCHA v2 checkbox cleanly once when modal opens (shared across login & register)
-  useEffect(() => {
-    if (!isOpen || mode === "forgot" || !recaptchaSiteKey) {
-      return;
-    }
-    const container = captchaContainerRef.current;
-    if (!container) return;
-
-    if (widgetIdRef.current !== null && window.grecaptcha) {
-      try {
-        window.grecaptcha.reset(widgetIdRef.current);
-        setRecaptchaToken("");
-      } catch {
-        // ignore
-      }
-      return;
-    }
-
-    let cancelled = false;
-    let pollId: number | null = null;
-
-    const tryRender = () => {
-      const grecaptcha = typeof window !== "undefined" ? window.grecaptcha : undefined;
-      if (!grecaptcha || !captchaContainerRef.current || widgetIdRef.current !== null) return false;
-      try {
-        grecaptcha.ready(() => {
-          if (
-            cancelled ||
-            !captchaContainerRef.current ||
-            widgetIdRef.current !== null ||
-            !window.grecaptcha
-          ) {
-            return;
-          }
-          if (captchaContainerRef.current.childElementCount > 0) {
-            captchaContainerRef.current.textContent = "";
-          }
-          widgetIdRef.current = window.grecaptcha.render(captchaContainerRef.current, {
-            sitekey: recaptchaSiteKey,
-            size: isCompactCaptcha ? "compact" : "normal",
-            callback: (token: string) => setRecaptchaToken(token),
-            "expired-callback": () => setRecaptchaToken(""),
-          });
-          setWidgetMounted(true);
-          setCaptchaFailed(false);
-        });
-        return true;
-      } catch {
-        setCaptchaFailed(true);
-        return true;
-      }
-    };
-
-    if (!tryRender()) {
-      pollId = window.setInterval(() => {
-        if (tryRender() && pollId !== null) {
-          window.clearInterval(pollId);
-          pollId = null;
-        }
-      }, 120);
-    }
-
-    return () => {
-      cancelled = true;
-      if (pollId !== null) window.clearInterval(pollId);
-    };
-  }, [isOpen, mode, scriptLoaded, recaptchaSiteKey, isCompactCaptcha]);
 
   function isPointerOutsideDialog(e: React.PointerEvent<HTMLDialogElement>): boolean {
     const dialog = dialogRef.current;
@@ -309,26 +200,17 @@ export function LoginModal({
     e.preventDefault();
     setLoginError(null);
     setLoginNotice(null);
-
-    if (!recaptchaToken) {
-      setLoginError("Selesaikan verifikasi Google reCAPTCHA terlebih dahulu.");
-      return;
-    }
-
     setLoginLoading(true);
     try {
       const res = await signIn("credentials", {
         email: email.trim(),
         password,
-        recaptchaToken,
         redirect: false,
       });
 
       if (!res || res.error) {
         const code = (res as { code?: string } | undefined)?.code || "";
-        if (code === "captcha_failed") {
-          setLoginError("Verifikasi Google reCAPTCHA gagal atau kedaluwarsa. Silakan centang ulang.");
-        } else if (code.startsWith("locked:")) {
+        if (code.startsWith("locked:")) {
           const mins = code.split(":")[1] || "5";
           setLoginError(
             `Terlalu banyak percobaan kata sandi salah. Akun dibekukan sementara selama ${mins} menit.`
@@ -341,20 +223,11 @@ export function LoginModal({
         } else {
           setLoginError("Email atau kata sandi salah.");
         }
-        if (widgetIdRef.current !== null && window.grecaptcha) {
-          try {
-            window.grecaptcha.reset(widgetIdRef.current);
-          } catch {
-            // ignore
-          }
-          setRecaptchaToken("");
-        }
         return;
       }
 
       const target = nextPath || (pathname === "/" ? "/dashboard" : pathname);
       setPassword("");
-      setRecaptchaToken("");
       onClose();
       if (target !== pathname) {
         router.push(target);
@@ -374,10 +247,6 @@ export function LoginModal({
       setLoginError("Konfirmasi kata sandi tidak cocok.");
       return;
     }
-    if (!recaptchaToken) {
-      setLoginError("Selesaikan verifikasi Google reCAPTCHA terlebih dahulu.");
-      return;
-    }
 
     setLoginLoading(true);
     try {
@@ -388,20 +257,11 @@ export function LoginModal({
           name: regName.trim(),
           email: email.trim(),
           password,
-          recaptchaToken,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string };
       if (!res.ok || !data.ok) {
         setLoginError(data.error || "Gagal membuat akun.");
-        if (widgetIdRef.current !== null && window.grecaptcha) {
-          try {
-            window.grecaptcha.reset(widgetIdRef.current);
-          } catch {
-            // ignore
-          }
-          setRecaptchaToken("");
-        }
         return;
       }
       setMode("login");
@@ -535,15 +395,6 @@ export function LoginModal({
 
   return (
     <>
-      {recaptchaSiteKey && (
-        <Script
-          src="https://www.google.com/recaptcha/api.js?render=explicit&hl=id"
-          strategy="afterInteractive"
-          onLoad={() => setScriptLoaded(true)}
-          onError={() => setCaptchaFailed(true)}
-        />
-      )}
-
       <dialog
         ref={dialogRef}
         aria-labelledby="login-modal-title"
@@ -840,54 +691,9 @@ export function LoginModal({
               </div>
             ) : null}
 
-            {/* Shared reCAPTCHA + Action Buttons for Login & Register (never unmounts between tabs!) */}
+            {/* Shared Action Buttons for Login & Register */}
             {mode !== "forgot" && (
-              <div className="mt-2.5 space-y-2.5">
-                <div className="relative flex min-h-[78px] w-full flex-col items-center justify-center rounded-lg bg-[#F9FBF9] py-1">
-                  {!widgetMounted && !captchaFailed && recaptchaSiteKey && (
-                    <div
-                      aria-hidden="true"
-                      className={`skeleton-shimmer rounded border border-[#D1DDD9] bg-[#E6F2EF]/60 ${
-                        isCompactCaptcha ? "h-[144px] w-[164px]" : "h-[78px] w-[304px] max-w-full"
-                      }`}
-                    />
-                  )}
-                  <div
-                    ref={captchaContainerRef}
-                    className={widgetMounted ? "flex justify-center" : "flex h-0 overflow-hidden justify-center"}
-                  />
-                  {!recaptchaSiteKey && (
-                    <p className="text-center text-xs text-[#B91C1C]">
-                      Konfigurasi Google reCAPTCHA belum aktif pada server.
-                    </p>
-                  )}
-                  {captchaFailed && IS_DEV && (
-                    <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-xs font-medium text-[#1B2A28]">
-                      <input
-                        type="checkbox"
-                        checked={recaptchaToken === "dev-recaptcha-bypass"}
-                        onChange={(e) =>
-                          setRecaptchaToken(e.target.checked ? "dev-recaptcha-bypass" : "")
-                        }
-                        className="h-4 w-4 accent-[#D97706]"
-                      />
-                      <span>Verifikasi anti-bot (mode dev lokal offline)</span>
-                    </label>
-                  )}
-                  {captchaFailed && !IS_DEV && (
-                    <div className="flex flex-col items-center gap-2 py-1 text-center text-xs text-[#B91C1C]">
-                      <span>Widget Google reCAPTCHA gagal dimuat. Periksa koneksi Anda.</span>
-                      <button
-                        type="button"
-                        onClick={() => window.location.reload()}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#D1DDD9] bg-white px-3 py-1 font-semibold text-[#1D5C53] hover:bg-[#E6F2EF]"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Muat Ulang</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
+              <div className="mt-3 space-y-2.5">
 
                 {mode === "register" ? (
                   <button

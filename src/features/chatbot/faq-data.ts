@@ -90,8 +90,8 @@ export const FAQ_ITEMS: FaqItem[] = [
     category: "Umum",
     question: "Bagaimana aturan keamanan akun, lupa kata sandi OTP, dan daftar akun?",
     answer:
-      "Semua akses masuk dan daftar akun dilindungi Google reCAPTCHA v2. Sandi baru minimal 8 karakter (kombinasi huruf, angka, dan simbol). Salah sandi 5 kali membekukan akun bertahap (5, 10, 15 menit, dst.), dan sesi keluar otomatis jika tidak aktif atau offline lebih dari 5 menit. Untuk lupa sandi, masukkan email, verifikasi OTP 6 digit dari inbox, lalu buat sandi baru.",
-    keywords: "login lupa sandi otp email recaptcha captcha keamanan daftar register beku logout",
+      "Sandi baru minimal 8 karakter (kombinasi huruf, angka, dan simbol). Salah sandi 5 kali membekukan akun bertahap (5, 10, 15 menit, dst.), dan sesi keluar otomatis jika tidak aktif atau offline lebih dari 5 menit. Untuk lupa sandi, masukkan email, verifikasi OTP 6 digit dari inbox, lalu buat sandi baru.",
+    keywords: "login lupa sandi otp email keamanan daftar register beku logout",
   },
 ];
 
