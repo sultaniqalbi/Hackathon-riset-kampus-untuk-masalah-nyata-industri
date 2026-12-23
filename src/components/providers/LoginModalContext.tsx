@@ -44,9 +44,11 @@ function LoginQueryTrigger({ onOpen }: { onOpen: (nextPath?: string) => void }) 
 export function LoginModalProvider({
   children,
   googleEnabled,
+  recaptchaSiteKey,
 }: {
   children: React.ReactNode;
   googleEnabled: boolean;
+  recaptchaSiteKey: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [nextPath, setNextPath] = useState<string | null>(null);
@@ -77,6 +79,7 @@ export function LoginModalProvider({
         onClose={closeLogin}
         nextPath={nextPath}
         googleEnabled={googleEnabled}
+        recaptchaSiteKey={recaptchaSiteKey}
       />
     </LoginModalContext.Provider>
   );

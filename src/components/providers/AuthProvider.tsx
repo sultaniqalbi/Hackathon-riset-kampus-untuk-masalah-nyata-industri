@@ -95,17 +95,22 @@ export function AuthProvider({
   children,
   session,
   googleEnabled,
+  recaptchaSiteKey,
 }: {
   children: React.ReactNode;
   session: Session | null;
   googleEnabled: boolean;
+  recaptchaSiteKey: string;
 }) {
   return (
     <SessionProvider session={session}>
       <IdleLogoutGuard />
       <OfflineOverlay />
       <MotionConfig reducedMotion="never">
-        <LoginModalProvider googleEnabled={googleEnabled}>
+        <LoginModalProvider
+          googleEnabled={googleEnabled}
+          recaptchaSiteKey={recaptchaSiteKey}
+        >
           {children}
         </LoginModalProvider>
       </MotionConfig>

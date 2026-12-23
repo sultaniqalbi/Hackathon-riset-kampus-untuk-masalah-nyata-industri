@@ -3,11 +3,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, validateStrongPassword } from "@/lib/password";
+import { verifyRecaptchaToken } from "@/lib/recaptcha";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(80),
   email: z.string().trim().email("Format alamat email tidak valid.").max(254),
   password: z.string().min(8).max(128),
+  recaptchaToken: z.string().optional(),
 });
 
 export async function POST(req: Request) {
@@ -17,6 +19,14 @@ export async function POST(req: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Isian pendaftaran tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    const captcha = await verifyRecaptchaToken(parsed.data.recaptchaToken);
+    if (!captcha.ok) {
+      return NextResponse.json(
+        { error: captcha.reason || "Verifikasi reCAPTCHA gagal." },
         { status: 400 }
       );
     }
