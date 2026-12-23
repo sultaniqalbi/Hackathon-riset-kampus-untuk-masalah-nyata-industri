@@ -28,10 +28,10 @@ export function ScrollReveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0.92, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.4, delay, ease: EASE_STANDARD }}
+      viewport={{ once: true, amount: 0.02 }}
+      transition={{ duration: 0.32, delay, ease: EASE_STANDARD }}
       className={className}
     >
       {children}
@@ -81,9 +81,9 @@ export function StaggerGroup({
 
   return (
     <motion.div
-      initial="hidden"
+      initial="visible"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.02 }}
       variants={{
         hidden: {},
         visible: {

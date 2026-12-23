@@ -318,82 +318,73 @@ export function OperationalPillars({
                     </span>
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        key={`${wf.id}-body`}
-                        initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
-                        transition={{ duration: 0.24, ease: EASE_STANDARD }}
-                        className="mt-2.5 flex flex-1 flex-col justify-between"
-                      >
-                        <div className="space-y-2.5">
-                          <p className="text-[13px] leading-relaxed text-[#E6F2EF] sm:text-sm">
-                            {wf.summary}
-                          </p>
+                  {isExpanded && (
+                    <div className="mt-2.5 flex flex-1 flex-col justify-between">
+                      <div className="space-y-2.5">
+                        <p className="text-[13px] leading-relaxed text-[#E6F2EF] sm:text-sm">
+                          {wf.summary}
+                        </p>
 
-                          {/* 3 Tahap Alur Ringkas */}
-                          <ol className="grid gap-2 border-t border-white/15 pt-2.5 sm:grid-cols-3">
-                            {wf.flowSteps.map((stepText, stepIdx) => (
-                              <li key={stepText} className="min-w-0">
-                                <span className="font-mono text-[11px] font-bold tabular-nums text-[#FEF3C7]">
-                                  Tahap {stepIdx + 1}
-                                </span>
-                                <p className="mt-0.5 text-xs font-medium leading-snug text-white">
-                                  {stepText}
-                                </p>
-                              </li>
-                            ))}
-                          </ol>
-
-                          {wf.adminOnlyNote && (
-                            <p className="flex items-center gap-1.5 text-xs font-medium text-[#FEF3C7]">
-                              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>{wf.adminOnlyNote}</span>
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                          {wf.ctaHref ? (
-                            <Link
-                              href={`${wf.ctaHref}?tab=tps&tps=${encodeURIComponent(activePin.code)}`}
-                              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                            >
-                              <span>{wf.ctaLabel}</span>
-                              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            </Link>
-                          ) : session?.user ? (
-                            <Link
-                              href={wf.loginTarget ?? "/dashboard"}
-                              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                            >
-                              <span>{wf.ctaLabel}</span>
-                              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            </Link>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleWorkflowAction(wf)}
-                              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                            >
-                              <span>{wf.ctaLabel}</span>
-                              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                            </button>
-                          )}
-
-                          {wf.id === "gis" &&
-                            typeof sarimuktiRit2025 === "number" &&
-                            sarimuktiRit2025 > 0 && (
-                              <span className="font-mono text-[11px] tabular-nums text-[#E6F2EF]">
-                                Data TPA 2025: {sarimuktiRit2025.toLocaleString("id-ID")} ritasi
+                        {/* 3 Tahap Alur Ringkas */}
+                        <ol className="grid gap-2 border-t border-white/15 pt-2.5 sm:grid-cols-3">
+                          {wf.flowSteps.map((stepText, stepIdx) => (
+                            <li key={stepText} className="min-w-0">
+                              <span className="font-mono text-[11px] font-bold tabular-nums text-[#FEF3C7]">
+                                Tahap {stepIdx + 1}
                               </span>
-                            )}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                              <p className="mt-0.5 text-xs font-medium leading-snug text-white">
+                                {stepText}
+                              </p>
+                            </li>
+                          ))}
+                        </ol>
+
+                        {wf.adminOnlyNote && (
+                          <p className="flex items-center gap-1.5 text-xs font-medium text-[#FEF3C7]">
+                            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{wf.adminOnlyNote}</span>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                        {wf.ctaHref ? (
+                          <Link
+                            href={`${wf.ctaHref}?tab=tps&tps=${encodeURIComponent(activePin.code)}`}
+                            className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          >
+                            <span>{wf.ctaLabel}</span>
+                            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          </Link>
+                        ) : session?.user ? (
+                          <Link
+                            href={wf.loginTarget ?? "/dashboard"}
+                            className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          >
+                            <span>{wf.ctaLabel}</span>
+                            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleWorkflowAction(wf)}
+                            className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D97706] px-4 py-2 text-sm font-bold text-[#1B2A28] hover:bg-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          >
+                            <span>{wf.ctaLabel}</span>
+                            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          </button>
+                        )}
+
+                        {wf.id === "gis" &&
+                          typeof sarimuktiRit2025 === "number" &&
+                          sarimuktiRit2025 > 0 && (
+                            <span className="font-mono text-[11px] tabular-nums text-[#E6F2EF]">
+                              Data TPA 2025: {sarimuktiRit2025.toLocaleString("id-ID")} ritasi
+                            </span>
+                          )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             );
