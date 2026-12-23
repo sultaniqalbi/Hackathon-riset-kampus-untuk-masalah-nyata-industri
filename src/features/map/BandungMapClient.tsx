@@ -694,7 +694,14 @@ export function BandungMapClient({
           const el = document.createElement("div");
           el.style.cssText =
             "display:flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:#D97706;color:#fff;font-size:10px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.32);white-space:nowrap;";
-          el.innerHTML = `<img src="/images/icon-truk.jpg" alt="" style="width:20px;height:20px;border-radius:999px;object-fit:cover;background:#fff;" /><span>${tk.plateNumber}</span>`;
+          const truckImg = document.createElement("img");
+          truckImg.src = "/images/icon-truk.jpg";
+          truckImg.alt = "";
+          truckImg.style.cssText = "width:20px;height:20px;border-radius:999px;object-fit:cover;background:#fff;";
+          const plateSpan = document.createElement("span");
+          plateSpan.textContent = tk.plateNumber;
+          el.appendChild(truckImg);
+          el.appendChild(plateSpan);
           markersRef.current.push(new ml.Marker({ element: el }).setLngLat([tk.currentLng, tk.currentLat]).addTo(map));
         }
       }
