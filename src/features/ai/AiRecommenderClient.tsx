@@ -146,6 +146,14 @@ export function AiRecommenderClient() {
     let sumS = 0;
     let sumV = 0;
     let edgeHits = 0;
+    let sharpEdgeHits = 0;
+    let silverHits = 0;
+    let specularHits = 0;
+    let greenHits = 0;
+    let blueClearHits = 0;
+    let brownMatteHits = 0;
+    let brightWhiteHits = 0;
+    let darkDullHits = 0;
     const total = size * size;
 
     if (ctx) {
@@ -164,13 +172,25 @@ export function AiRecommenderClient() {
         sumS += s;
         sumV += v;
         lums[i] = v;
+
+        if (v >= 0.86 && s <= 0.24) specularHits++;
+        if (s <= 0.2 && v >= 0.28 && v <= 0.86) silverHits++;
+        if (h >= 55 && h <= 160 && s >= 0.22 && v >= 0.18) greenHits++;
+        if (h >= 175 && h <= 245 && s >= 0.15 && v >= 0.32) blueClearHits++;
+        if (h >= 16 && h <= 46 && s >= 0.22 && s <= 0.65 && v >= 0.24 && v <= 0.78) {
+          brownMatteHits++;
+        }
+        if (s <= 0.14 && v >= 0.74) brightWhiteHits++;
+        if (v < 0.22) darkDullHits++;
       }
       for (let y = 1; y < size - 1; y++) {
         for (let x = 1; x < size - 1; x++) {
           const idx = y * size + x;
           const gx = Math.abs(lums[idx + 1] - lums[idx - 1]);
           const gy = Math.abs(lums[idx + size] - lums[idx - size]);
-          if (gx + gy > 0.16) edgeHits++;
+          const grad = gx + gy;
+          if (grad > 0.16) edgeHits++;
+          if (grad > 0.28) sharpEdgeHits++;
         }
       }
     }
@@ -179,6 +199,14 @@ export function AiRecommenderClient() {
     const avgS = sumS / total;
     const avgV = sumV / total;
     const edgeDensity = edgeHits / total;
+    const sharpDensity = sharpEdgeHits / total;
+    const silverRatio = silverHits / total;
+    const specularRatio = specularHits / total;
+    const greenRatio = greenHits / total;
+    const blueClearRatio = blueClearHits / total;
+    const brownMatteRatio = brownMatteHits / total;
+    const brightWhiteRatio = brightWhiteHits / total;
+    const darkDullRatio = darkDullHits / total;
     const name = file.name.toLowerCase();
 
     const ranked = patterns
@@ -186,12 +214,48 @@ export function AiRecommenderClient() {
         const kws = pat.keywords.split(",").map((k) => k.trim()).filter(Boolean);
         const kwMatch = kws.some((k) => name.includes(k));
         const hueDiff = Math.min(Math.abs(avgHue - pat.hueCenterDeg), 360 - Math.abs(avgHue - pat.hueCenterDeg));
-        const hueScore = Math.max(0, 1 - hueDiff / 120) * 0.4;
-        const satScore = (avgS >= pat.satMin ? 1 : Math.max(0, 1 - (pat.satMin - avgS) * 3)) * 0.2;
-        const valScore = (avgV >= pat.valMin ? 1 : Math.max(0, 1 - (pat.valMin - avgV) * 2.5)) * 0.2;
+        const hueScore = Math.max(0, 1 - hueDiff / 120) * 0.22;
+        const satScore = (avgS >= pat.satMin ? 1 : Math.max(0, 1 - (pat.satMin - avgS) * 3)) * 0.1;
+        const valScore = (avgV >= pat.valMin ? 1 : Math.max(0, 1 - (pat.valMin - avgV) * 2.5)) * 0.1;
         const edgeInRange = edgeDensity >= pat.edgeDensityMin && edgeDensity <= pat.edgeDensityMax;
-        const edgeScore = (edgeInRange ? 1 : 0.4) * 0.2;
-        const totalScore = hueScore + satScore + valScore + edgeScore + (kwMatch ? 0.45 : 0);
+        const edgeScore = (edgeInRange ? 1 : 0.35) * 0.12;
+
+        // Material-specific pixel distribution bonus/penalty so colorful metallic cans don't collapse to Kardus/Residu
+        let materialScore = 0;
+        const cat = pat.wasteCategory.toLowerCase();
+        if (cat.includes("logam") || cat.includes("kaleng") || pat.classCode === "TN_METAL") {
+          materialScore =
+            Math.min(1, silverRatio * 2.4) * 0.28 +
+            Math.min(1, specularRatio * 5.0) * 0.26 +
+            Math.min(1, sharpDensity * 3.0) * 0.18;
+        } else if (cat.includes("organik")) {
+          materialScore = Math.min(1, greenRatio * 2.8) * 0.55;
+        } else if (cat.includes("botol") || cat.includes("pet") || cat.includes("plastik")) {
+          materialScore =
+            Math.min(1, blueClearRatio * 2.8) * 0.32 +
+            Math.min(1, specularRatio * 3.5) * 0.22;
+        } else if (cat.includes("kardus")) {
+          const shinyPenalty = Math.min(0.28, (specularRatio + silverRatio) * 0.55);
+          materialScore = Math.min(1, brownMatteRatio * 2.5) * 0.52 - shinyPenalty;
+        } else if (cat.includes("kertas")) {
+          materialScore =
+            Math.min(1, brightWhiteRatio * 2.5) * 0.48 - Math.min(0.18, sharpDensity * 0.8);
+        } else if (cat.includes("kaca")) {
+          materialScore =
+            Math.min(1, greenRatio * 1.8) * 0.25 + Math.min(1, specularRatio * 4.0) * 0.25;
+        } else if (cat.includes("residu")) {
+          const recyclableSignal = Math.max(
+            silverRatio + specularRatio,
+            greenRatio,
+            blueClearRatio,
+            brownMatteRatio,
+            brightWhiteRatio
+          );
+          materialScore = Math.min(1, darkDullRatio * 2.2) * 0.38 - recyclableSignal * 0.45;
+        }
+
+        const totalScore =
+          hueScore + satScore + valScore + edgeScore + materialScore + (kwMatch ? 0.55 : 0);
         return { pat, totalScore, kwMatch };
       })
       .sort((a, b) => b.totalScore - a.totalScore);
