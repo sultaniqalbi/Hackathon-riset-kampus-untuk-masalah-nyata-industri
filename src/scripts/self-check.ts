@@ -15,6 +15,7 @@ import { parseCsvLine, escapeCsvCell } from "../lib/csv";
 import { sanitizeNextPath } from "../lib/constants";
 import { runRecyclingInference } from "../lib/ml/recycling-recommender";
 import { REAL_RECYCLING_RULES } from "../../prisma/seeds/real/recycling-knowledge.real";
+import { findOfficialDlhTpsForKelurahan, getDlhTpsOps } from "../lib/data/bandung-real-ops";
 
 async function run() {
   // 1. Password hash & timing-safe verify (async scrypt)
@@ -60,6 +61,13 @@ async function run() {
   const fcEmpty = forecastTps30Days(0, 10000, []);
   assert.equal(fcEmpty.hasDepositData, false);
   assert.equal(fcEmpty.daysToFull, null);
+
+  // 2b. Official DLH sumberSampah TPS-to-Kelurahan coverage parser
+  const sarijadiMatches = findOfficialDlhTpsForKelurahan("Sarijadi");
+  assert.ok(sarijadiMatches.some((m) => m.tpsCode === "TU001"), "Expected TU001 ORARI for Sarijadi");
+  const gerlongMatches = findOfficialDlhTpsForKelurahan("Gegerkalong");
+  assert.ok(gerlongMatches.some((m) => m.tpsCode === "TU002"), "Expected TU002 SARIMADU for Gegerkalong (Gerlong)");
+  assert.ok((getDlhTpsOps("TU001")?.masukKgPerHari ?? 0) > 5000);
 
   // 3. ML local recommender
   const rules = REAL_RECYCLING_RULES.map((r, i) => ({

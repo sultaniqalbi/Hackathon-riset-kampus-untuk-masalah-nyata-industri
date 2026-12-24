@@ -54,12 +54,29 @@ interface EnrichedTps {
   };
   forecast: {
     hasDepositData?: boolean;
+    isBalancedDaily?: boolean;
+    calibrationSource?: string;
+    seasonalFactor?: number;
     avgDailyInKg: number;
     netGrowthPerDay: number;
     projected30dKg: number;
     willOverflow30d: boolean;
     daysToFull: number | null;
     estFullDateIso: string | null;
+  };
+  volumeSource?: "LIVE_PETUGAS" | "BASELINE_DLH_OPEN_DATA";
+  dlhOps?: {
+    masukKgPerHari: number;
+    diangkutKgPerHari: number;
+    ritasi: string | null;
+    jadwalPengangkutan: string | null;
+    sumberSampah: string | null;
+  } | null;
+  galuraCalibration?: {
+    seasonalFactor: number;
+    latestMonthTons: number | null;
+    periodLabel: string;
+    liveFromApi: boolean;
   };
   diversion: {
     id: string;
@@ -86,6 +103,7 @@ interface EnrichedKelurahan {
   lng: number;
   dailyVolumeKg: number;
   status: { level: "HIJAU" | "KUNING" | "MERAH"; label: string; color: string };
+  coverageSource?: "OFFICIAL_DLH" | "SPATIAL_HAVERSINE";
   recommendedTps: {
     code: string;
     name: string;
@@ -94,6 +112,8 @@ interface EnrichedKelurahan {
     distanceKm: number;
     remainingKg: number;
     slopePct: number;
+    isOfficialDlhCoverage?: boolean;
+    officialCoverageDetail?: string | null;
   } | null;
   recommendationText: string;
 }
@@ -1153,11 +1173,29 @@ export function BandungMapClient({
                 )}
               </div>
               {selectedKel.recommendedTps && (
-                <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-3 space-y-1">
-                  <div className="text-[#4B5E5B]">TPS Pengampu Terdekat</div>
+                <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-3 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-[#4B5E5B]">TPS Pengampu</span>
+                    <span
+                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                        selectedKel.recommendedTps.isOfficialDlhCoverage
+                          ? "bg-[#E6F2EF] text-[#1D5C53]"
+                          : "bg-[#FEF3C7] text-[#B45309]"
+                      }`}
+                    >
+                      {selectedKel.recommendedTps.isOfficialDlhCoverage
+                        ? "Cakupan Resmi DLH"
+                        : "Estimasi Spasial Terdekat"}
+                    </span>
+                  </div>
                   <div className="text-sm font-bold text-[#1B2A28]">
                     {selectedKel.recommendedTps.name}
                   </div>
+                  {selectedKel.recommendedTps.officialCoverageDetail && (
+                    <div className="text-[11px] font-medium text-[#1D5C53]">
+                      Cakupan tercatat: {selectedKel.recommendedTps.officialCoverageDetail}
+                    </div>
+                  )}
                   <div className="tabular-nums text-[#1D5C53] font-semibold">
                     Kapasitas TPS:{" "}
                     {tpsByCode.get(selectedKel.recommendedTps.code)?.capacity.percent ?? 0}% (
@@ -1210,6 +1248,14 @@ export function BandungMapClient({
                     className="h-full rounded-md transition-[width] duration-300"
                   />
                 </div>
+                <p className="mt-1 text-[11px] text-[#4B5E5B]">
+                  Sumber volume:{" "}
+                  <span className="font-semibold text-[#1B2A28]">
+                    {selectedTps.volumeSource === "LIVE_PETUGAS"
+                      ? "Input Operasional Petugas TPS"
+                      : "Baseline Open Data DLH + Input Petugas"}
+                  </span>
+                </p>
               </div>
 
               {/* 1. Saran TPS Lain Jika Hampir Penuh */}
@@ -1248,7 +1294,7 @@ export function BandungMapClient({
                   </div>
                 </div>
                 <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
-                  <div className="text-[#4B5E5B]">Kapan Penuh?</div>
+                  <div className="text-[#4B5E5B]">Prediksi 30 Hari</div>
                   <div
                     className={`mt-0.5 font-bold tabular-nums ${
                       selectedTps.forecast.daysToFull !== null && selectedTps.forecast.daysToFull <= 14
@@ -1256,11 +1302,13 @@ export function BandungMapClient({
                         : "text-[#1D5C53]"
                     }`}
                   >
-                    {selectedTps.forecast.daysToFull === null
-                      ? "Data setoran belum tersedia"
-                      : selectedTps.forecast.daysToFull <= 1
-                        ? "Besok bisa penuh!"
-                        : `Sekitar ${selectedTps.forecast.daysToFull} hari lagi`}
+                    {selectedTps.forecast.isBalancedDaily
+                      ? "Terkendali (habis terangkut)"
+                      : selectedTps.forecast.daysToFull === null
+                        ? "Data setoran belum tersedia"
+                        : selectedTps.forecast.daysToFull <= 1
+                          ? "Besok bisa penuh!"
+                          : `Sekitar ${selectedTps.forecast.daysToFull} hari lagi`}
                   </div>
                 </div>
                 <div className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-2.5">
@@ -1292,6 +1340,36 @@ export function BandungMapClient({
                   </div>
                 </div>
               </div>
+
+              {(selectedTps.dlhOps || selectedTps.galuraCalibration) && (
+                <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-2.5 text-xs space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-bold text-[#1B2A28]">Data Operasional DLH &amp; Galura Jabar</span>
+                    {selectedTps.galuraCalibration && (
+                      <span className="rounded bg-[#E6F2EF] px-1.5 py-0.5 text-[10px] font-bold text-[#1D5C53] tabular-nums">
+                        Musiman ×{selectedTps.galuraCalibration.seasonalFactor}
+                      </span>
+                    )}
+                  </div>
+                  {selectedTps.dlhOps && selectedTps.dlhOps.masukKgPerHari > 0 && (
+                    <div className="text-[11px] text-[#1B2A28] tabular-nums">
+                      Aliran harian DLH: <strong>{formatKg(selectedTps.dlhOps.masukKgPerHari)}</strong> masuk ·{" "}
+                      <strong>{formatKg(selectedTps.dlhOps.diangkutKgPerHari)}</strong> terangkut
+                      {selectedTps.dlhOps.ritasi ? ` (${selectedTps.dlhOps.ritasi} rit)` : ""}
+                    </div>
+                  )}
+                  {selectedTps.dlhOps?.jadwalPengangkutan && (
+                    <div className="text-[11px] text-[#4B5E5B]">
+                      Jadwal angkut: <span className="font-medium text-[#1B2A28]">{selectedTps.dlhOps.jadwalPengangkutan}</span>
+                    </div>
+                  )}
+                  {selectedTps.dlhOps?.sumberSampah && (
+                    <div className="text-[11px] text-[#4B5E5B]">
+                      Cakupan resmi DLH: <span className="font-medium text-[#1B2A28]">{selectedTps.dlhOps.sumberSampah}</span>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* 2. Jenis Sampah & Aturan */}
               <div className="rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-2.5 text-xs space-y-1.5">
