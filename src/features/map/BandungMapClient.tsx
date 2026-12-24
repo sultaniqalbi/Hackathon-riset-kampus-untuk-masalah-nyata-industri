@@ -135,6 +135,7 @@ interface IllegalDumpItem {
   resolvedNote?: string | null;
   resolvedAt?: string | null;
   handledBy?: { name: string } | null;
+  assignedTpsId?: string | null;
   reporterName?: string | null;
   createdAt: string;
 }
@@ -225,6 +226,8 @@ export function BandungMapClient({
 
   const [activeTab, setActiveTab] = useState<MapTab>(initialTab);
   const [showAllData, setShowAllData] = useState(false);
+  const [showOtherTps, setShowOtherTps] = useState(false);
+  const initialAdminFocusDoneRef = useRef(false);
   const [mapReady, setMapReady] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
   const [mapError, setMapError] = useState<string | null>(null);
@@ -267,6 +270,31 @@ export function BandungMapClient({
   const canManageTpa = userRole === Role.PEMANTAU || userRole === Role.SUPER_ADMIN;
   const canBookTruck = userRole === Role.ADMIN_TPS || userRole === Role.SUPER_ADMIN;
   const lockBookingTps = userRole === Role.ADMIN_TPS && Boolean(assignedTpsId);
+  const isScopedAdminTps = userRole === Role.ADMIN_TPS && Boolean(assignedTpsId);
+
+  const visibleTpsList = useMemo(
+    () =>
+      isScopedAdminTps && !showOtherTps
+        ? tpsList.filter((t) => t.id === assignedTpsId)
+        : tpsList,
+    [isScopedAdminTps, showOtherTps, tpsList, assignedTpsId]
+  );
+
+  const visibleDumps = useMemo(
+    () =>
+      isScopedAdminTps
+        ? dumps.filter((d) => !d.assignedTpsId || d.assignedTpsId === assignedTpsId)
+        : dumps,
+    [isScopedAdminTps, dumps, assignedTpsId]
+  );
+
+  const visibleTickets = useMemo(
+    () =>
+      isScopedAdminTps
+        ? tickets.filter((tk) => tk.tpsId === assignedTpsId)
+        : tickets,
+    [isScopedAdminTps, tickets, assignedTpsId]
+  );
 
   const tpsByCode = useMemo(() => {
     const map = new Map<string, EnrichedTps>();
@@ -334,6 +362,21 @@ export function BandungMapClient({
       setDrawerOpen(true);
     }
   }, [activeTab]);
+
+  // Auto-focus & auto-open own TPS detail when Admin TPS opens /peta
+  useEffect(() => {
+    if (!mapReady || !isScopedAdminTps || initialAdminFocusDoneRef.current || tpsList.length === 0) {
+      return;
+    }
+    const ownTps = tpsList.find((t) => t.id === assignedTpsId);
+    if (!ownTps) return;
+    initialAdminFocusDoneRef.current = true;
+    setSelectedTps(ownTps);
+    if (activeTab === "tps") {
+      setDrawerOpen(true);
+      mapRef.current?.flyTo({ center: [ownTps.lng, ownTps.lat], zoom: 13.2, duration: 750 });
+    }
+  }, [mapReady, isScopedAdminTps, tpsList, assignedTpsId, activeTab]);
 
   // Init MapLibre GL JS (clean, full-screen, pure administrative boundaries)
   useEffect(() => {
@@ -751,7 +794,7 @@ export function BandungMapClient({
       }
 
       if (activeTab === "tps") {
-        for (const tps of tpsList) {
+        for (const tps of visibleTpsList) {
           const isSelected = selectedTps?.code === tps.code;
           const el = buildPinElement({
             tag: "button",
@@ -779,7 +822,7 @@ export function BandungMapClient({
       }
 
       if (activeTab === "liar") {
-        for (const dump of dumps) {
+        for (const dump of visibleDumps) {
           const color = dump.status === "SELESAI" ? "#1D5C53" : dump.status === "DIPROSES" ? "#D97706" : "#B91C1C";
           const el = buildPinElement({
             tag: "button",
@@ -803,7 +846,7 @@ export function BandungMapClient({
       }
 
       if (activeTab === "truk") {
-        for (const tk of tickets) {
+        for (const tk of visibleTickets) {
           if (tk.currentLat == null || tk.currentLng == null) continue;
           const el = buildPinElement({
             tag: "div",
@@ -825,7 +868,7 @@ export function BandungMapClient({
     return () => {
       cancelled = true;
     };
-  }, [activeTab, mapReady, tpsList, dumps, tickets, selectedTps, selectedDump]);
+  }, [activeTab, mapReady, visibleTpsList, visibleDumps, visibleTickets, selectedTps, selectedDump]);
 
   // Sync active route line
   useEffect(() => {
@@ -1033,6 +1076,21 @@ export function BandungMapClient({
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             <span>{showAllData ? "Sembunyikan Warna Wilayah" : "Lihat Semua Data"}</span>
+          </button>
+        )}
+        {activeTab === "tps" && isScopedAdminTps && (
+          <button
+            type="button"
+            aria-pressed={showOtherTps}
+            onClick={() => setShowOtherTps((v) => !v)}
+            className={
+              showOtherTps
+                ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#D97706] px-3.5 py-2 text-xs font-bold text-[#1B2A28] shadow-sm transition-colors duration-150 hover:bg-[#C76C06]"
+                : "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
+            }
+          >
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{showOtherTps ? "Fokus TPS Saya" : "Tampilkan Semua TPS"}</span>
           </button>
         )}
       </div>
@@ -1473,7 +1531,7 @@ export function BandungMapClient({
           {!dataLoading && activeTab === "liar" && (
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-[#1B2A28]">{dumps.length} titik laporan</span>
+                <span className="font-bold text-[#1B2A28]">{visibleDumps.length} titik laporan</span>
                 <Link
                   href="/lapor-sampah"
                   className="inline-flex min-h-[44px] items-center rounded-lg bg-[#D97706] px-3 py-1.5 font-bold text-[#1B2A28] transition-colors duration-150 hover:bg-[#C76C06]"
@@ -1623,7 +1681,12 @@ export function BandungMapClient({
               )}
 
               <div className="space-y-2">
-                {dumps.map((d) => (
+                {visibleDumps.length === 0 ? (
+                  <p className="rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-3 text-center text-xs text-[#4B5E5B]">
+                    Belum ada laporan sampah liar untuk TPS Anda.
+                  </p>
+                ) : (
+                  visibleDumps.map((d) => (
                   <button
                     key={d.id}
                     type="button"
@@ -1641,7 +1704,8 @@ export function BandungMapClient({
                     </div>
                     <div className="mt-0.5 text-[#4B5E5B]">{d.riverOrArea}</div>
                   </button>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           )}
@@ -1786,14 +1850,14 @@ export function BandungMapClient({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-[#1B2A28]">Armada ({tickets.length})</span>
+                  <span className="font-bold text-[#1B2A28]">Armada ({visibleTickets.length})</span>
                   {isFallbackDate && (
                     <span className="rounded bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#B45309]">
                       Riwayat Terbaru
                     </span>
                   )}
                 </div>
-                {tickets.map((tk) => (
+                {visibleTickets.map((tk) => (
                   <div key={tk.id} className="space-y-1.5 rounded-lg border border-[#D1DDD9] p-2.5">
                     <div className="flex items-center justify-between">
                       <span className="font-bold tabular-nums text-[#1B2A28]">{tk.plateNumber} · {tk.slotWindow}</span>
