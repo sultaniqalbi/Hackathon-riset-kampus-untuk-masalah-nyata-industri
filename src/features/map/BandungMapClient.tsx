@@ -624,14 +624,76 @@ export function BandungMapClient({
         else map.flyTo({ center, zoom });
       };
 
+      const buildPinElement = (opts: {
+        tag: "button" | "div";
+        ariaLabel?: string;
+        size: number;
+        pinColor: string;
+        iconSrc: string;
+        label?: string;
+        labelBg?: string;
+        badgeText?: string;
+        badgeBg?: string;
+        selected?: boolean;
+      }) => {
+        // Root element MUST NOT have CSS transform/transition so MapLibre's GPU translate3d never drifts.
+        const root = document.createElement(opts.tag);
+        if (opts.tag === "button") {
+          (root as HTMLButtonElement).type = "button";
+        }
+        if (opts.ariaLabel) root.setAttribute("aria-label", opts.ariaLabel);
+        const h = Math.round(opts.size * 1.18);
+        root.style.cssText = `position:relative;width:${opts.size}px;height:${h}px;padding:0;margin:0;border:0;background:transparent;cursor:${opts.tag === "button" ? "pointer" : "default"};overflow:visible;`;
+
+        const inner = document.createElement("div");
+        inner.style.cssText = `position:absolute;left:0;bottom:0;width:${opts.size}px;height:${h}px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transform-origin:50% 100%;transform:${opts.selected ? "scale(1.14)" : "scale(1)"};transition:transform 0.15s ease;pointer-events:none;`;
+
+        const circleSize = opts.size;
+        const head = document.createElement("div");
+        head.style.cssText = `position:relative;z-index:2;width:${circleSize}px;height:${circleSize}px;border-radius:999px;background:${opts.pinColor};border:${opts.selected ? "3px solid #1B2A28" : "2.5px solid #FFFFFF"};box-shadow:0 4px 12px rgba(27,42,40,.35);display:flex;align-items:center;justify-content:center;padding:3px;box-sizing:border-box;`;
+
+        const img = document.createElement("img");
+        img.src = opts.iconSrc;
+        img.alt = "";
+        img.draggable = false;
+        img.style.cssText = "width:100%;height:100%;border-radius:999px;object-fit:cover;background:#FFFFFF;display:block;";
+        head.appendChild(img);
+
+        if (opts.badgeText) {
+          const badge = document.createElement("span");
+          badge.textContent = opts.badgeText;
+          badge.style.cssText = `position:absolute;top:-7px;right:-10px;padding:1px 5px;border-radius:999px;background:${opts.badgeBg || opts.pinColor};color:#FFFFFF;font-size:10px;font-weight:800;line-height:1.25;border:1.5px solid #FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.28);font-variant-numeric:tabular-nums;white-space:nowrap;`;
+          head.appendChild(badge);
+        }
+
+        const tipSize = Math.max(10, Math.round(opts.size * 0.28));
+        const tip = document.createElement("div");
+        tip.style.cssText = `position:relative;z-index:1;width:${tipSize}px;height:${tipSize}px;margin-top:${-Math.round(tipSize * 0.58)}px;background:${opts.pinColor};border-right:${opts.selected ? "3px solid #1B2A28" : "2.5px solid #FFFFFF"};border-bottom:${opts.selected ? "3px solid #1B2A28" : "2.5px solid #FFFFFF"};transform:rotate(45deg);box-shadow:3px 3px 6px rgba(27,42,40,.22);box-sizing:border-box;`;
+
+        if (opts.label) {
+          const pill = document.createElement("div");
+          pill.textContent = opts.label;
+          pill.style.cssText = `position:absolute;bottom:${h + 4}px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:${opts.labelBg || opts.pinColor};color:#FFFFFF;font-size:11px;font-weight:800;line-height:1.2;border:1.5px solid #FFFFFF;box-shadow:0 3px 10px rgba(0,0,0,.3);white-space:nowrap;`;
+          inner.appendChild(pill);
+        }
+
+        inner.appendChild(head);
+        inner.appendChild(tip);
+        root.appendChild(inner);
+        return root;
+      };
+
       // Always render TPA Sarimukti & TPPAS Legok Nangka markers on TPS & Truk tabs
       if (activeTab === "tps" || activeTab === "truk") {
-        const tpaEl = document.createElement("button");
-        tpaEl.type = "button";
-        tpaEl.setAttribute("aria-label", "TPA Sarimukti");
-        tpaEl.style.cssText =
-          "display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:#1B2A28;color:#fff;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer;";
-        tpaEl.innerHTML = `<img src="/images/icon-tpa.jpg" alt="" style="width:22px;height:22px;border-radius:999px;object-fit:cover;background:#fff;border:1px solid rgba(255,255,255,.6);" /><span>TPA Sarimukti</span>`;
+        const tpaEl = buildPinElement({
+          tag: "button",
+          ariaLabel: "TPA Sarimukti",
+          size: 44,
+          pinColor: "#1B2A28",
+          iconSrc: "/images/icon-tpa.jpg",
+          label: "TPA Sarimukti",
+          labelBg: "#1B2A28",
+        });
         tpaEl.addEventListener("click", () => {
           setSelectedTpa("SARIMUKTI");
           setSelectedTps(null);
@@ -640,15 +702,20 @@ export function BandungMapClient({
           moveCamera([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat], 12.5);
         });
         markersRef.current.push(
-          new ml.Marker({ element: tpaEl }).setLngLat([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat]).addTo(map)
+          new ml.Marker({ element: tpaEl, anchor: "bottom" })
+            .setLngLat([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat])
+            .addTo(map)
         );
 
-        const legokEl = document.createElement("button");
-        legokEl.type = "button";
-        legokEl.setAttribute("aria-label", "TPPAS Regional Legok Nangka");
-        legokEl.style.cssText =
-          "display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border-radius:999px;background:#134E4A;color:#fff;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer;";
-        legokEl.innerHTML = `<img src="/images/icon-tpa.jpg" alt="" style="width:22px;height:22px;border-radius:999px;object-fit:cover;background:#fff;border:1px solid rgba(255,255,255,.6);" /><span>TPPAS Legok Nangka</span>`;
+        const legokEl = buildPinElement({
+          tag: "button",
+          ariaLabel: "TPPAS Regional Legok Nangka",
+          size: 44,
+          pinColor: "#134E4A",
+          iconSrc: "/images/icon-tpa.jpg",
+          label: "TPPAS Legok Nangka",
+          labelBg: "#134E4A",
+        });
         legokEl.addEventListener("click", () => {
           setSelectedTpa("LEGOK_NANGKA");
           setSelectedTps(null);
@@ -657,18 +724,25 @@ export function BandungMapClient({
           moveCamera([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat], 12.5);
         });
         markersRef.current.push(
-          new ml.Marker({ element: legokEl }).setLngLat([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat]).addTo(map)
+          new ml.Marker({ element: legokEl, anchor: "bottom" })
+            .setLngLat([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat])
+            .addTo(map)
         );
       }
 
       if (activeTab === "tps") {
         for (const tps of tpsList) {
           const isSelected = selectedTps?.code === tps.code;
-          const el = document.createElement("button");
-          el.type = "button";
-          el.setAttribute("aria-label", `${tps.name} — ${tps.capacity.percent}% (${tps.capacity.label})`);
-          el.style.cssText = `height:30px;padding:2px 8px 2px 2px;border-radius:999px;background:${tps.capacity.color};border:${isSelected ? "3px solid #1B2A28" : "2px solid #FFFFFF"};box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;gap:5px;color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;transform:${isSelected ? "scale(1.12)" : "scale(1)"};transition:transform 0.15s ease;`;
-          el.innerHTML = `<img src="/images/icon-tps.jpg" alt="" style="width:22px;height:22px;border-radius:999px;object-fit:cover;background:#fff;" /><span>${tps.capacity.percent}%</span>`;
+          const el = buildPinElement({
+            tag: "button",
+            ariaLabel: `${tps.name} — ${tps.capacity.percent}% (${tps.capacity.label})`,
+            size: 40,
+            pinColor: tps.capacity.color,
+            iconSrc: "/images/icon-tps.jpg",
+            badgeText: `${tps.capacity.percent}%`,
+            badgeBg: tps.capacity.color,
+            selected: isSelected,
+          });
           el.addEventListener("click", () => {
             setSelectedTpa(null);
             setSelectedTps(tps);
@@ -676,42 +750,54 @@ export function BandungMapClient({
             setDrawerOpen(true);
             moveCamera([tps.lng, tps.lat], Math.max(map.getZoom(), 12.2));
           });
-          markersRef.current.push(new ml.Marker({ element: el }).setLngLat([tps.lng, tps.lat]).addTo(map));
+          markersRef.current.push(
+            new ml.Marker({ element: el, anchor: "bottom" })
+              .setLngLat([tps.lng, tps.lat])
+              .addTo(map)
+          );
         }
       }
 
       if (activeTab === "liar") {
         for (const dump of dumps) {
           const color = dump.status === "SELESAI" ? "#1D5C53" : dump.status === "DIPROSES" ? "#D97706" : "#B91C1C";
-          const el = document.createElement("button");
-          el.type = "button";
-          el.setAttribute("aria-label", `Peringatan: ${dump.title}`);
-          el.style.cssText = `width:36px;height:36px;padding:2px;border-radius:999px;background:${color};border:2px solid #FFFFFF;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;`;
-          el.innerHTML = `<img src="/images/icon-sampah.jpg" alt="" style="width:100%;height:100%;border-radius:999px;object-fit:cover;background:#fff;" />`;
+          const el = buildPinElement({
+            tag: "button",
+            ariaLabel: `Peringatan: ${dump.title}`,
+            size: 48,
+            pinColor: color,
+            iconSrc: "/images/icon-sampah.jpg",
+            selected: selectedDump?.id === dump.id,
+          });
           el.addEventListener("click", () => {
             setSelectedDump(dump);
             setDrawerOpen(true);
             moveCamera([dump.lng, dump.lat], 14);
           });
-          markersRef.current.push(new ml.Marker({ element: el }).setLngLat([dump.lng, dump.lat]).addTo(map));
+          markersRef.current.push(
+            new ml.Marker({ element: el, anchor: "bottom" })
+              .setLngLat([dump.lng, dump.lat])
+              .addTo(map)
+          );
         }
       }
 
       if (activeTab === "truk") {
         for (const tk of tickets) {
           if (tk.currentLat == null || tk.currentLng == null) continue;
-          const el = document.createElement("div");
-          el.style.cssText =
-            "display:flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:#D97706;color:#fff;font-size:10px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.32);white-space:nowrap;";
-          const truckImg = document.createElement("img");
-          truckImg.src = "/images/icon-truk.jpg";
-          truckImg.alt = "";
-          truckImg.style.cssText = "width:20px;height:20px;border-radius:999px;object-fit:cover;background:#fff;";
-          const plateSpan = document.createElement("span");
-          plateSpan.textContent = tk.plateNumber;
-          el.appendChild(truckImg);
-          el.appendChild(plateSpan);
-          markersRef.current.push(new ml.Marker({ element: el }).setLngLat([tk.currentLng, tk.currentLat]).addTo(map));
+          const el = buildPinElement({
+            tag: "div",
+            size: 40,
+            pinColor: "#D97706",
+            iconSrc: "/images/icon-truk.jpg",
+            label: tk.plateNumber,
+            labelBg: "#D97706",
+          });
+          markersRef.current.push(
+            new ml.Marker({ element: el, anchor: "bottom" })
+              .setLngLat([tk.currentLng, tk.currentLat])
+              .addTo(map)
+          );
         }
       }
     }
@@ -719,7 +805,7 @@ export function BandungMapClient({
     return () => {
       cancelled = true;
     };
-  }, [activeTab, mapReady, tpsList, dumps, tickets, selectedTps]);
+  }, [activeTab, mapReady, tpsList, dumps, tickets, selectedTps, selectedDump]);
 
   // Sync active route line
   useEffect(() => {
@@ -1731,7 +1817,7 @@ export function BandungMapClient({
                   onClick={() => setActiveTab("tps")}
                   className="flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-[#134E4A] uppercase hover:underline"
                 >
-                  <img src="/images/icon-tps.jpg" alt="" className="h-4 w-4 rounded-full border border-[#D1DDD9] object-cover" />
+                  <img src="/images/icon-tps.jpg" alt="" className="h-6 w-6 rounded-full border-2 border-[#1D5C53] bg-white object-cover" />
                   <span>TPS (%) &amp; Poligon</span>
                 </button>
                 <div className="flex items-center gap-2">
@@ -1772,7 +1858,7 @@ export function BandungMapClient({
                   }}
                   className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left font-semibold transition-colors hover:bg-[#E6F2EF]"
                 >
-                  <img src="/images/icon-tpa.jpg" alt="TPA Sarimukti" className="h-5 w-5 shrink-0 rounded-full border border-[#1B2A28] object-cover" />
+                  <img src="/images/icon-tpa.jpg" alt="TPA Sarimukti" className="h-6 w-6 shrink-0 rounded-full border-2 border-[#1B2A28] bg-white object-cover" />
                   <span>TPA Sarimukti</span>
                 </button>
                 <button
@@ -1782,7 +1868,7 @@ export function BandungMapClient({
                     activeTab === "liar" ? "bg-[#FEE2E2]/70 text-[#B91C1C]" : ""
                   }`}
                 >
-                  <img src="/images/icon-sampah.jpg" alt="Tumpukan Sampah" className="h-5 w-5 shrink-0 rounded-full border border-[#B91C1C] object-cover" />
+                  <img src="/images/icon-sampah.jpg" alt="Tumpukan Sampah" className="h-6 w-6 shrink-0 rounded-full border-2 border-[#B91C1C] bg-white object-cover" />
                   <span>Tumpukan Sampah</span>
                 </button>
                 {canViewTrucks && (
@@ -1793,7 +1879,7 @@ export function BandungMapClient({
                       activeTab === "truk" ? "bg-[#FEF3C7]/70 text-[#B45309]" : ""
                     }`}
                   >
-                    <img src="/images/icon-truk.jpg" alt="Mobil Truk" className="h-5 w-5 shrink-0 rounded-md border border-[#D97706] object-cover" />
+                    <img src="/images/icon-truk.jpg" alt="Mobil Truk" className="h-6 w-6 shrink-0 rounded-full border-2 border-[#D97706] bg-white object-cover" />
                     <span>Mobil Truk &amp; Rute</span>
                   </button>
                 )}
