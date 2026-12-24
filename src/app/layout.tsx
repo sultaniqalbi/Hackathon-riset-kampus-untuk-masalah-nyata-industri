@@ -81,9 +81,41 @@ export default async function RootLayout({
     process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ||
     "6LcAdE8uAAAAAGPbODJX6dZcinBAZxKqvkXqiJxa";
 
+  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://geosirkul.web.id";
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        url: siteUrl,
+        name: "GeoSirkul",
+        alternateName: ["GeoSirkul Bandung", "Sistem Informasi Geospasial Pengelolaan Sampah Bandung Raya"],
+        inLanguage: "id-ID",
+        publisher: { "@id": `${siteUrl}/#organization` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: "GeoSirkul",
+        url: siteUrl,
+        logo: {
+          "@type": "ImageObject",
+          url: `${siteUrl}/images/geosirkul-icon-192.png`,
+          width: 192,
+          height: 192,
+        },
+      },
+    ],
+  };
+
   return (
     <html lang="id" className={`${hostGrotesk.variable} ${ibmPlexMono.variable}`}>
       <body className="min-h-dvh bg-[#F9FBF9] font-sans text-[#1B2A28] antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-[#1D5C53] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
