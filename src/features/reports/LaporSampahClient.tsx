@@ -18,6 +18,12 @@ interface MyReportRow {
   title: string;
   locationName: string;
   status: "BARU" | "DIPROSES" | "SELESAI";
+  processProofUrl?: string | null;
+  processNote?: string | null;
+  processedAt?: string | null;
+  resolvedProofUrl?: string | null;
+  resolvedNote?: string | null;
+  resolvedAt?: string | null;
   createdAt: string;
   handledBy?: { name: string } | null;
 }
@@ -431,25 +437,83 @@ export function LaporSampahClient({
         ) : (
           <div className="divide-y divide-[#D1DDD9]">
             {myReports.map((item) => (
-              <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#1B2A28]">{item.title}</p>
-                  <p className="truncate text-xs text-[#4B5E5B]">
-                    {item.locationName} · {new Date(item.createdAt).toLocaleDateString("id-ID")}
-                    {item.handledBy?.name ? ` · Ditangani: ${item.handledBy.name}` : ""}
-                  </p>
+              <div key={item.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-[#1B2A28]">{item.title}</p>
+                    <p className="truncate text-xs text-[#4B5E5B]">
+                      {item.locationName} · {new Date(item.createdAt).toLocaleDateString("id-ID")}
+                      {item.handledBy?.name ? ` · Ditangani: ${item.handledBy.name}` : ""}
+                    </p>
+                  </div>
+                  <span
+                    className={
+                      item.status === "SELESAI"
+                        ? "rounded-md bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]"
+                        : item.status === "DIPROSES"
+                          ? "rounded-md bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#B45309]"
+                          : "rounded-md bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-bold text-[#B91C1C]"
+                    }
+                  >
+                    {item.status === "BARU" ? "Menunggu (SLA 48j)" : item.status}
+                  </span>
                 </div>
-                <span
-                  className={
-                    item.status === "SELESAI"
-                      ? "rounded-md bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]"
-                      : item.status === "DIPROSES"
-                        ? "rounded-md bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-bold text-[#B45309]"
-                        : "rounded-md bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-bold text-[#B91C1C]"
-                  }
-                >
-                  {item.status === "BARU" ? "Menunggu (SLA 48j)" : item.status}
-                </span>
+                {(item.processProofUrl || item.resolvedProofUrl) && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {item.processProofUrl && (
+                      <a
+                        href={item.processProofUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-start gap-2.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.processProofUrl}
+                          alt={`Bukti diproses ${item.title}`}
+                          className="h-14 w-16 shrink-0 rounded object-cover"
+                        />
+                        <div className="min-w-0 text-[11px]">
+                          <p className="font-bold text-[#B45309]">Bukti Diproses</p>
+                          {item.processNote && (
+                            <p className="line-clamp-2 text-[#1B2A28]">{item.processNote}</p>
+                          )}
+                          {item.processedAt && (
+                            <p className="text-[10px] text-[#4B5E5B]">
+                              {new Date(item.processedAt).toLocaleString("id-ID")}
+                            </p>
+                          )}
+                        </div>
+                      </a>
+                    )}
+                    {item.resolvedProofUrl && (
+                      <a
+                        href={item.resolvedProofUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-start gap-2.5 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.resolvedProofUrl}
+                          alt={`Bukti selesai ${item.title}`}
+                          className="h-14 w-16 shrink-0 rounded object-cover"
+                        />
+                        <div className="min-w-0 text-[11px]">
+                          <p className="font-bold text-[#1D5C53]">Bukti Selesai</p>
+                          {item.resolvedNote && (
+                            <p className="line-clamp-2 text-[#1B2A28]">{item.resolvedNote}</p>
+                          )}
+                          {item.resolvedAt && (
+                            <p className="text-[10px] text-[#4B5E5B]">
+                              {new Date(item.resolvedAt).toLocaleString("id-ID")}
+                            </p>
+                          )}
+                        </div>
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>

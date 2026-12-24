@@ -146,9 +146,15 @@ model IllegalDumpReport {
   riverOrArea   String
   lat           Float
   lng           Float
-  photoUrl      String?
-  status        ReportStatus @default(BARU)
-  reporterName  String?
+  photoUrl          String?
+  status            ReportStatus @default(BARU)
+  processProofUrl   String?
+  processNote       String?
+  processedAt       DateTime?
+  resolvedProofUrl  String?
+  resolvedNote      String?
+  resolvedAt        DateTime?
+  reporterName      String?
   reporterPhone String?
   reporterId    String?
   reporter      User?        @relation("Reporter", fields: [reporterId], references: [id])

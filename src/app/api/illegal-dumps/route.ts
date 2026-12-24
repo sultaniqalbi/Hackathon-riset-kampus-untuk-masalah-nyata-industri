@@ -71,6 +71,12 @@ export async function GET(req: Request) {
           title: true,
           locationName: true,
           status: true,
+          processProofUrl: true,
+          processNote: true,
+          processedAt: true,
+          resolvedProofUrl: true,
+          resolvedNote: true,
+          resolvedAt: true,
           createdAt: true,
           updatedAt: true,
           handledBy: { select: { name: true } },
@@ -250,23 +256,110 @@ export async function PATCH(req: Request) {
   const { session, error } = await requireApiRole([Role.PEMANTAU, Role.ADMIN_TPS, Role.SUPER_ADMIN]);
   if (error) return error;
 
-  const body = await req.json().catch(() => null);
-  const parsed = patchStatusSchema.safeParse(body);
+  const contentType = req.headers.get("content-type") || "";
+  let id = "";
+  let statusRaw: string | null = null;
+  let note = "";
+  let proofFile: File | null = null;
+
+  if (contentType.includes("multipart/form-data")) {
+    let formData: FormData;
+    try {
+      formData = await req.formData();
+    } catch {
+      return NextResponse.json({ error: "Format form bukti tidak valid." }, { status: 400 });
+    }
+    id = String(formData.get("id") || "").trim();
+    statusRaw = String(formData.get("status") || "").trim();
+    note = String(formData.get("note") || "").trim().slice(0, 400);
+    const maybeFile = formData.get("proofPhoto");
+    if (maybeFile instanceof File && maybeFile.size > 0) proofFile = maybeFile;
+  } else {
+    const body = await req.json().catch(() => null);
+    id = typeof body?.id === "string" ? body.id.trim() : "";
+    statusRaw = typeof body?.status === "string" ? body.status.trim() : null;
+    note = typeof body?.note === "string" ? body.note.trim().slice(0, 400) : "";
+  }
+
+  const parsed = patchStatusSchema.safeParse({ id, status: statusRaw });
   if (!parsed.success) {
     return NextResponse.json({ error: "Status laporan tidak valid." }, { status: 400 });
   }
 
+  if (note) {
+    const xssErr = assertSafeText(note, "catatan tindak lanjut");
+    if (xssErr) return NextResponse.json({ error: xssErr }, { status: 400 });
+  }
+
   const existing = await prisma.illegalDumpReport.findUnique({
     where: { id: parsed.data.id },
-    select: { id: true },
+    select: {
+      id: true,
+      processProofUrl: true,
+      resolvedProofUrl: true,
+    },
   });
   if (!existing) {
     return NextResponse.json({ error: "Laporan tidak ditemukan." }, { status: 404 });
   }
 
+  const needsProcessProof =
+    parsed.data.status === ReportStatus.DIPROSES && !existing.processProofUrl && !proofFile;
+  const needsResolvedProof =
+    parsed.data.status === ReportStatus.SELESAI && !existing.resolvedProofUrl && !proofFile;
+
+  if (needsProcessProof) {
+    return NextResponse.json(
+      { error: "Bukti foto wajib diunggah saat menandai laporan DIPROSES." },
+      { status: 400 }
+    );
+  }
+  if (needsResolvedProof) {
+    return NextResponse.json(
+      { error: "Bukti foto wajib diunggah saat menandai laporan SELESAI." },
+      { status: 400 }
+    );
+  }
+
+  let uploadedUrl: string | null = null;
+  if (proofFile) {
+    const uploaded = await uploadReportPhoto(proofFile);
+    if (uploaded.error) {
+      return NextResponse.json({ error: uploaded.error }, { status: 400 });
+    }
+    uploadedUrl = uploaded.url ?? null;
+  }
+
+  const data: {
+    status: ReportStatus;
+    handledById: string;
+    processProofUrl?: string;
+    processNote?: string | null;
+    processedAt?: Date;
+    resolvedProofUrl?: string;
+    resolvedNote?: string | null;
+    resolvedAt?: Date;
+  } = {
+    status: parsed.data.status,
+    handledById: session!.user.id,
+  };
+
+  if (parsed.data.status === ReportStatus.DIPROSES) {
+    if (uploadedUrl) data.processProofUrl = uploadedUrl;
+    if (note) data.processNote = note;
+    data.processedAt = new Date();
+  } else if (parsed.data.status === ReportStatus.SELESAI) {
+    if (uploadedUrl) data.resolvedProofUrl = uploadedUrl;
+    if (note) data.resolvedNote = note;
+    data.resolvedAt = new Date();
+  }
+
   const updated = await prisma.illegalDumpReport.update({
     where: { id: parsed.data.id },
-    data: { status: parsed.data.status, handledById: session!.user.id },
+    data,
+    include: {
+      handledBy: { select: { name: true } },
+    },
   });
   return NextResponse.json({ report: updated });
 }

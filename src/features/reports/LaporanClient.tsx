@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ReportStatus, Role } from "@prisma/client";
-import { Download, FileText, CheckCircle2, AlertCircle, Trash2, X } from "lucide-react";
+import { Download, FileText, CheckCircle2, AlertCircle, Trash2, X, Camera, Clock } from "lucide-react";
 import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
 import { getJakartaDateIso } from "@/lib/constants";
 import { SharedPill } from "@/components/motion/Primitives";
@@ -29,6 +29,13 @@ interface DumpReportItem {
   riverOrArea: string;
   photoUrl: string | null;
   status: ReportStatus;
+  processProofUrl?: string | null;
+  processNote?: string | null;
+  processedAt?: string | null;
+  resolvedProofUrl?: string | null;
+  resolvedNote?: string | null;
+  resolvedAt?: string | null;
+  handledByName?: string | null;
   dataSource: "REAL_OPEN_DATA" | "SIMULATED_DUMMY";
   createdAt: string;
   reporterName: string;
@@ -54,6 +61,15 @@ export function LaporanClient({
   const [deleteTarget, setDeleteTarget] = useState<DumpReportItem | null>(null);
   const [deletingOne, setDeletingOne] = useState(false);
   const deleteDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [proofTarget, setProofTarget] = useState<{
+    report: DumpReportItem;
+    nextStatus: "DIPROSES" | "SELESAI";
+  } | null>(null);
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [proofPreview, setProofPreview] = useState<string | null>(null);
+  const [proofNote, setProofNote] = useState("");
+  const [proofError, setProofError] = useState<string | null>(null);
+  const proofDialogRef = useRef<HTMLDialogElement | null>(null);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [tpsPage, setTpsPage] = useState(1);
   const [reportPage, setReportPage] = useState(1);
@@ -68,6 +84,53 @@ export function LaporanClient({
       dialog.close();
     }
   }, [deleteTarget]);
+
+  useEffect(() => {
+    const dialog = proofDialogRef.current;
+    if (!dialog) return;
+    if (proofTarget && !dialog.open) {
+      dialog.showModal();
+    } else if (!proofTarget && dialog.open) {
+      dialog.close();
+    }
+  }, [proofTarget]);
+
+  function openProofModal(report: DumpReportItem, nextStatus: "DIPROSES" | "SELESAI") {
+    if (proofPreview) URL.revokeObjectURL(proofPreview);
+    setProofPreview(null);
+    setProofFile(null);
+    setProofNote(
+      nextStatus === "DIPROSES" ? report.processNote || "" : report.resolvedNote || ""
+    );
+    setProofError(null);
+    setProofTarget({ report, nextStatus });
+  }
+
+  function closeProofModal() {
+    if (proofPreview) URL.revokeObjectURL(proofPreview);
+    setProofPreview(null);
+    setProofFile(null);
+    setProofNote("");
+    setProofError(null);
+    setProofTarget(null);
+  }
+
+  function handleProofFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] || null;
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setProofError("Unggah file gambar yang valid (JPG, PNG, atau WebP).");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setProofError("Ukuran foto bukti maksimal 8 MB.");
+      return;
+    }
+    if (proofPreview) URL.revokeObjectURL(proofPreview);
+    setProofError(null);
+    setProofFile(file);
+    setProofPreview(URL.createObjectURL(file));
+  }
 
   async function confirmDeleteOne() {
     if (!deleteTarget) return;
@@ -146,10 +209,74 @@ export function LaporanClient({
         setNotice({ type: "err", text: data.error || "Gagal memperbarui status laporan." });
         return;
       }
-      setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+      setReports((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, status } : r))
+      );
       setNotice({ type: "ok", text: `Status laporan berhasil diperbarui menjadi ${status}.` });
     } catch {
       setNotice({ type: "err", text: "Tidak dapat terhubung ke server." });
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  async function submitProofStatus(e: React.FormEvent) {
+    e.preventDefault();
+    if (!proofTarget) return;
+    const { report, nextStatus } = proofTarget;
+    const alreadyHasProof =
+      nextStatus === "DIPROSES"
+        ? Boolean(report.processProofUrl)
+        : Boolean(report.resolvedProofUrl);
+    if (!alreadyHasProof && !proofFile) {
+      setProofError(`Foto bukti wajib diunggah untuk menandai laporan ${nextStatus}.`);
+      return;
+    }
+
+    setProofError(null);
+    setNotice(null);
+    setUpdatingId(report.id);
+    try {
+      const fd = new FormData();
+      fd.append("id", report.id);
+      fd.append("status", nextStatus);
+      if (proofNote.trim()) fd.append("note", proofNote.trim());
+      if (proofFile) fd.append("proofPhoto", proofFile);
+
+      const res = await fetch("/api/illegal-dumps", {
+        method: "PATCH",
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setProofError(data.error || "Gagal menyimpan bukti tindak lanjut.");
+        return;
+      }
+      const updated = data.report;
+      setReports((prev) =>
+        prev.map((r) =>
+          r.id === report.id
+            ? {
+                ...r,
+                status: updated.status,
+                processProofUrl: updated.processProofUrl ?? r.processProofUrl,
+                processNote: updated.processNote ?? r.processNote,
+                processedAt: updated.processedAt ?? r.processedAt,
+                resolvedProofUrl: updated.resolvedProofUrl ?? r.resolvedProofUrl,
+                resolvedNote: updated.resolvedNote ?? r.resolvedNote,
+                resolvedAt: updated.resolvedAt ?? r.resolvedAt,
+                handledByName: updated.handledBy?.name ?? r.handledByName,
+              }
+            : r
+        )
+      );
+      setNotice({
+        type: "ok",
+        text: `Laporan "${report.title}" ditandai ${nextStatus} beserta bukti tindak lanjut.`,
+      });
+      closeProofModal();
+    } catch {
+      setProofError("Tidak dapat terhubung ke server.");
     } finally {
       setUpdatingId(null);
     }
@@ -359,20 +486,76 @@ export function LaporanClient({
                   className="h-44 w-full rounded-lg border border-[#D1DDD9] object-cover"
                 />
               )}
+              {(r.processProofUrl || r.resolvedProofUrl) && (
+                <div className="grid gap-2 sm:grid-cols-2 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-3">
+                  {r.processProofUrl && (
+                    <a
+                      href={r.processProofUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block space-y-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2"
+                    >
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B45309]">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        Bukti Diproses
+                      </span>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={r.processProofUrl}
+                        alt={`Bukti diproses ${r.title}`}
+                        className="h-24 w-full rounded-md object-cover"
+                      />
+                      {r.processNote && (
+                        <p className="line-clamp-2 text-[11px] text-[#4B5E5B]">{r.processNote}</p>
+                      )}
+                    </a>
+                  )}
+                  {r.resolvedProofUrl && (
+                    <a
+                      href={r.resolvedProofUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block space-y-1.5 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2"
+                    >
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1D5C53]">
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        Bukti Selesai
+                      </span>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={r.resolvedProofUrl}
+                        alt={`Bukti selesai ${r.title}`}
+                        className="h-24 w-full rounded-md object-cover"
+                      />
+                      {r.resolvedNote && (
+                        <p className="line-clamp-2 text-[11px] text-[#4B5E5B]">{r.resolvedNote}</p>
+                      )}
+                    </a>
+                  )}
+                </div>
+              )}
               <div className="flex flex-wrap gap-2 pt-2 border-t border-[#D1DDD9]">
                 {([ReportStatus.BARU, ReportStatus.DIPROSES, ReportStatus.SELESAI] as const).map((st) => (
                   <button
                     key={st}
                     type="button"
                     disabled={updatingId === r.id}
-                    onClick={() => updateReportStatus(r.id, st)}
+                    onClick={() =>
+                      st === ReportStatus.BARU
+                        ? updateReportStatus(r.id, st)
+                        : openProofModal(r, st)
+                    }
                     className={
                       r.status === st
                         ? "min-h-[44px] rounded-lg bg-[#D97706] px-3 py-1.5 text-xs font-bold text-[#1B2A28] disabled:opacity-60"
                         : "min-h-[44px] rounded-lg border border-[#D1DDD9] px-3 py-1.5 text-xs font-semibold text-[#1B2A28] transition-colors hover:bg-[#E6F2EF] disabled:opacity-60"
                     }
                   >
-                    {updatingId === r.id ? "Menyimpan..." : `Tandai ${st}`}
+                    {updatingId === r.id
+                      ? "Menyimpan..."
+                      : st === ReportStatus.BARU
+                        ? "Tandai BARU"
+                        : `Tandai ${st} + Bukti`}
                   </button>
                 ))}
               </div>
@@ -449,6 +632,126 @@ export function LaporanClient({
               </button>
             </div>
           </div>
+        )}
+      </dialog>
+
+      {/* Modal Upload Bukti Tindak Lanjut (DIPROSES / SELESAI) */}
+      <dialog
+        ref={proofDialogRef}
+        onCancel={(e) => {
+          e.preventDefault();
+          if (updatingId === null) closeProofModal();
+        }}
+        onClick={(e) => {
+          if (e.target === proofDialogRef.current && updatingId === null) {
+            closeProofModal();
+          }
+        }}
+        className="m-auto w-[min(460px,calc(100vw-2rem))] rounded-xl border border-[#D1DDD9] bg-white p-0 shadow-xl"
+      >
+        {proofTarget && (
+          <form onSubmit={submitProofStatus} className="space-y-4 p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-[#1B2A28]">
+                  Bukti Tindak Lanjut ({proofTarget.nextStatus})
+                </h2>
+                <p className="mt-1 text-xs text-[#4B5E5B]">
+                  Unggah foto bukti agar warga dapat memverifikasi bahwa laporan{" "}
+                  <span className="font-semibold text-[#1B2A28]">&ldquo;{proofTarget.report.title}&rdquo;</span>{" "}
+                  benar-benar ditindaklanjuti.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={updatingId !== null}
+                onClick={closeProofModal}
+                aria-label="Tutup dialog"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#4B5E5B] hover:bg-[#E6F2EF] hover:text-[#1B2A28] disabled:opacity-50"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {proofError && (
+              <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
+                {proofError}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <label className="block text-xs font-bold text-[#1B2A28]">
+                Foto Bukti ({proofTarget.nextStatus === "DIPROSES" ? "Saat Proses / Armada di Lokasi" : "Setelah Dibersihkan"})
+              </label>
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#1D5C53]/50 bg-[#F9FBF9] px-4 py-3 text-xs font-bold text-[#1D5C53] hover:bg-[#E6F2EF]">
+                <Camera className="h-4 w-4" aria-hidden="true" />
+                <span>{proofFile ? proofFile.name : "Ambil Foto / Pilih dari Galeri"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProofFileChange}
+                  className="hidden"
+                />
+              </label>
+              {(proofPreview ||
+                (proofTarget.nextStatus === "DIPROSES"
+                  ? proofTarget.report.processProofUrl
+                  : proofTarget.report.resolvedProofUrl)) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={
+                    proofPreview ||
+                    (proofTarget.nextStatus === "DIPROSES"
+                      ? proofTarget.report.processProofUrl!
+                      : proofTarget.report.resolvedProofUrl!)
+                  }
+                  alt="Preview bukti tindak lanjut"
+                  className="h-40 w-full rounded-lg border border-[#D1DDD9] object-cover"
+                />
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-[#1B2A28]">
+                Catatan Petugas (Opsional)
+              </label>
+              <textarea
+                rows={3}
+                maxLength={400}
+                value={proofNote}
+                onChange={(e) => setProofNote(e.target.value)}
+                placeholder={
+                  proofTarget.nextStatus === "DIPROSES"
+                    ? "Contoh: Tim armada DLH sedang menuju/mengangkut tumpukan di lokasi."
+                    : "Contoh: Sampah sudah dibersihkan seluruhnya dan diangkut ke TPS terdekat."
+                }
+                className="w-full rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] px-3 py-2 text-xs text-[#1B2A28] focus:border-[#1D5C53] focus:outline-none"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 border-t border-[#D1DDD9] pt-4">
+              <button
+                type="button"
+                disabled={updatingId !== null}
+                onClick={closeProofModal}
+                className="min-h-[44px] rounded-lg border border-[#D1DDD9] bg-white px-4 text-xs font-bold text-[#1B2A28] hover:bg-[#F9FBF9] disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={updatingId !== null}
+                className="btn-tactile inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#1D5C53] px-4 text-xs font-bold text-white hover:bg-[#164A43] disabled:opacity-60"
+              >
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {updatingId !== null
+                    ? "Menyimpan..."
+                    : `Simpan Bukti & Tandai ${proofTarget.nextStatus}`}
+                </span>
+              </button>
+            </div>
+          </form>
         )}
       </dialog>
     </div>

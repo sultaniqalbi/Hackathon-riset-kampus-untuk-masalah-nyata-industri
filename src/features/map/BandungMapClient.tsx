@@ -107,6 +107,13 @@ interface IllegalDumpItem {
   lng: number;
   photoUrl: string | null;
   status: "BARU" | "DIPROSES" | "SELESAI";
+  processProofUrl?: string | null;
+  processNote?: string | null;
+  processedAt?: string | null;
+  resolvedProofUrl?: string | null;
+  resolvedNote?: string | null;
+  resolvedAt?: string | null;
+  handledBy?: { name: string } | null;
   reporterName?: string | null;
   createdAt: string;
 }
@@ -1328,16 +1335,90 @@ export function BandungMapClient({
                       className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold ${
                         selectedDump.status === "SELESAI"
                           ? "bg-[#E6F2EF] text-[#1D5C53]"
-                          : "bg-[#FEF2F2] text-[#B91C1C]"
+                          : selectedDump.status === "DIPROSES"
+                            ? "bg-[#FEF3C7] text-[#B45309]"
+                            : "bg-[#FEF2F2] text-[#B91C1C]"
                       }`}
                     >
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      {selectedDump.status === "SELESAI" ? "Sudah ditangani" : "Belum ditangani"}
+                      {selectedDump.status === "SELESAI"
+                        ? "Sudah ditangani"
+                        : selectedDump.status === "DIPROSES"
+                          ? "Sedang diproses"
+                          : "Belum ditangani"}
                     </span>
                   </div>
                   <h3 className="text-sm font-extrabold text-[#1B2A28]">{selectedDump.title}</h3>
                   <p className="text-[#4B5E5B]">{selectedDump.riverOrArea} · {selectedDump.locationName}</p>
                   <p className="leading-relaxed text-[#1B2A28]">{selectedDump.description}</p>
+                  {(selectedDump.processProofUrl || selectedDump.resolvedProofUrl || selectedDump.status !== "BARU") && (
+                    <div className="mt-2 space-y-2 rounded-lg border border-[#D1DDD9] bg-white p-2.5">
+                      <p className="text-[11px] font-bold text-[#1B2A28]">
+                        Bukti Tindak Lanjut Petugas
+                        {selectedDump.handledBy?.name ? ` · ${selectedDump.handledBy.name}` : ""}
+                      </p>
+                      {!selectedDump.processProofUrl && !selectedDump.resolvedProofUrl ? (
+                        <p className="text-[11px] text-[#4B5E5B]">
+                          Belum ada foto bukti yang diunggah petugas.
+                        </p>
+                      ) : (
+                        <div className="grid gap-2">
+                          {selectedDump.processProofUrl && (
+                            <a
+                              href={selectedDump.processProofUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block space-y-1 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2"
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-[#B45309]">
+                                <span>Bukti Diproses</span>
+                                {selectedDump.processedAt && (
+                                  <span className="font-normal text-[#4B5E5B]">
+                                    {formatTimestamp(selectedDump.processedAt)}
+                                  </span>
+                                )}
+                              </div>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={selectedDump.processProofUrl}
+                                alt={`Bukti diproses ${selectedDump.title}`}
+                                className="h-28 w-full rounded object-cover"
+                              />
+                              {selectedDump.processNote && (
+                                <p className="text-[11px] text-[#1B2A28]">{selectedDump.processNote}</p>
+                              )}
+                            </a>
+                          )}
+                          {selectedDump.resolvedProofUrl && (
+                            <a
+                              href={selectedDump.resolvedProofUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block space-y-1 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2"
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-[#1D5C53]">
+                                <span>Bukti Selesai</span>
+                                {selectedDump.resolvedAt && (
+                                  <span className="font-normal text-[#4B5E5B]">
+                                    {formatTimestamp(selectedDump.resolvedAt)}
+                                  </span>
+                                )}
+                              </div>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={selectedDump.resolvedProofUrl}
+                                alt={`Bukti selesai ${selectedDump.title}`}
+                                className="h-28 w-full rounded object-cover"
+                              />
+                              {selectedDump.resolvedNote && (
+                                <p className="text-[11px] text-[#1B2A28]">{selectedDump.resolvedNote}</p>
+                              )}
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </article>
               )}
 

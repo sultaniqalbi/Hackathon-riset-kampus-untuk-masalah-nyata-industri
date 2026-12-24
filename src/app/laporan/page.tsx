@@ -36,7 +36,10 @@ export default async function LaporanPage() {
     canViewRanking ? prisma.tps.findMany({ orderBy: { code: "asc" } }) : Promise.resolve([]),
     prisma.illegalDumpReport.findMany({
       orderBy: { createdAt: "desc" },
-      include: { reporter: { select: { name: true } } },
+      include: {
+        reporter: { select: { name: true } },
+        handledBy: { select: { name: true } },
+      },
     }),
   ]);
 
@@ -94,6 +97,13 @@ export default async function LaporanPage() {
             riverOrArea: r.riverOrArea,
             photoUrl: r.photoUrl,
             status: r.status,
+            processProofUrl: r.processProofUrl,
+            processNote: r.processNote,
+            processedAt: r.processedAt ? r.processedAt.toISOString() : null,
+            resolvedProofUrl: r.resolvedProofUrl,
+            resolvedNote: r.resolvedNote,
+            resolvedAt: r.resolvedAt ? r.resolvedAt.toISOString() : null,
+            handledByName: r.handledBy?.name || null,
             dataSource: r.dataSource,
             createdAt: r.createdAt.toISOString(),
             reporterName: r.reporterName || r.reporter?.name || "Warga Bandung",
