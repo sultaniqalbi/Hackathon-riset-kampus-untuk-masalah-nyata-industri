@@ -23,6 +23,7 @@ import { getJakartaDateIso, TRUCK_TIME_SLOTS } from "@/lib/constants";
 import { SkeletonMapPanel } from "@/components/ui/Skeleton";
 import { REGIONAL_TPA_SPECS } from "@/lib/data/official-bandung-waste";
 import { SharedPill } from "@/components/motion/Primitives";
+import { PhotoLightboxModal, type PhotoLightboxData } from "@/components/ui/PhotoLightboxModal";
 
 type MapTab = "tps" | "liar" | "truk";
 
@@ -219,6 +220,7 @@ export function BandungMapClient({
   const [selectedTpa, setSelectedTpa] = useState<"SARIMUKTI" | "LEGOK_NANGKA" | null>(null);
   const [selectedKel, setSelectedKel] = useState<EnrichedKelurahan | null>(null);
   const [selectedDump, setSelectedDump] = useState<IllegalDumpItem | null>(null);
+  const [lightboxPhoto, setLightboxPhoto] = useState<PhotoLightboxData | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
   const [activeBarIdx, setActiveBarIdx] = useState<number | null>(null);
@@ -1319,12 +1321,26 @@ export function BandungMapClient({
               {selectedDump && (
                 <article className="space-y-2 rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-3">
                   {selectedDump.photoUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={selectedDump.photoUrl}
-                      alt={`Foto laporan ${selectedDump.title}`}
-                      className="h-36 w-full rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] object-contain"
-                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxPhoto({
+                          src: selectedDump.photoUrl!,
+                          title: selectedDump.title,
+                          badge: "Foto Laporan",
+                          meta: formatTimestamp(selectedDump.createdAt),
+                          note: selectedDump.description,
+                        })
+                      }
+                      className="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] transition-opacity hover:opacity-90"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={selectedDump.photoUrl}
+                        alt={`Foto laporan ${selectedDump.title}`}
+                        className="h-36 w-full object-contain"
+                      />
+                    </button>
                   )}
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 text-[11px] text-[#4B5E5B]">
@@ -1364,11 +1380,21 @@ export function BandungMapClient({
                       ) : (
                         <div className="grid gap-2">
                           {selectedDump.processProofUrl && (
-                            <a
-                              href={selectedDump.processProofUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block space-y-1 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2"
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLightboxPhoto({
+                                  src: selectedDump.processProofUrl!,
+                                  title: selectedDump.title,
+                                  badge: "Bukti Diproses",
+                                  badgeTone: "process",
+                                  meta: selectedDump.processedAt
+                                    ? formatTimestamp(selectedDump.processedAt)
+                                    : undefined,
+                                  note: selectedDump.processNote,
+                                })
+                              }
+                              className="block w-full cursor-zoom-in space-y-1 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2 text-left transition-opacity hover:opacity-90"
                             >
                               <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-[#B45309]">
                                 <span>Bukti Diproses</span>
@@ -1387,14 +1413,24 @@ export function BandungMapClient({
                               {selectedDump.processNote && (
                                 <p className="text-[11px] text-[#1B2A28]">{selectedDump.processNote}</p>
                               )}
-                            </a>
+                            </button>
                           )}
                           {selectedDump.resolvedProofUrl && (
-                            <a
-                              href={selectedDump.resolvedProofUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block space-y-1 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2"
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLightboxPhoto({
+                                  src: selectedDump.resolvedProofUrl!,
+                                  title: selectedDump.title,
+                                  badge: "Bukti Selesai",
+                                  badgeTone: "done",
+                                  meta: selectedDump.resolvedAt
+                                    ? formatTimestamp(selectedDump.resolvedAt)
+                                    : undefined,
+                                  note: selectedDump.resolvedNote,
+                                })
+                              }
+                              className="block w-full cursor-zoom-in space-y-1 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2 text-left transition-opacity hover:opacity-90"
                             >
                               <div className="flex items-center justify-between gap-2 text-[10px] font-bold text-[#1D5C53]">
                                 <span>Bukti Selesai</span>
@@ -1413,7 +1449,7 @@ export function BandungMapClient({
                               {selectedDump.resolvedNote && (
                                 <p className="text-[11px] text-[#1B2A28]">{selectedDump.resolvedNote}</p>
                               )}
-                            </a>
+                            </button>
                           )}
                         </div>
                       )}
@@ -1789,6 +1825,7 @@ export function BandungMapClient({
           )}
         </div>
       </div>
+      <PhotoLightboxModal photo={lightboxPhoto} onClose={() => setLightboxPhoto(null)} />
     </div>
   );
 }

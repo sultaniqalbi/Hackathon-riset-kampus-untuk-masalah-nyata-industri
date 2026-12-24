@@ -7,6 +7,7 @@ import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
 import { getJakartaDateIso } from "@/lib/constants";
 import { SharedPill } from "@/components/motion/Primitives";
 import { DEFAULT_PAGE_SIZE, PaginationBar } from "@/components/ui/PaginationBar";
+import { PhotoLightboxModal, type PhotoLightboxData } from "@/components/ui/PhotoLightboxModal";
 
 interface RankedTps {
   id: string;
@@ -71,6 +72,7 @@ export function LaporanClient({
   const [proofError, setProofError] = useState<string | null>(null);
   const proofDialogRef = useRef<HTMLDialogElement | null>(null);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [lightboxPhoto, setLightboxPhoto] = useState<PhotoLightboxData | null>(null);
   const [tpsPage, setTpsPage] = useState(1);
   const [reportPage, setReportPage] = useState(1);
   const isSuperAdmin = role === Role.SUPER_ADMIN;
@@ -479,21 +481,45 @@ export function LaporanClient({
               </div>
               <p className="text-sm text-[#1B2A28]">{r.description}</p>
               {r.photoUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={r.photoUrl}
-                  alt={`Foto laporan ${r.title}`}
-                  className="h-44 w-full rounded-lg border border-[#D1DDD9] object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxPhoto({
+                      src: r.photoUrl!,
+                      title: r.title,
+                      badge: "Foto Laporan",
+                      meta: new Date(r.createdAt).toLocaleString("id-ID"),
+                      note: r.description,
+                    })
+                  }
+                  className="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#D1DDD9] transition-opacity hover:opacity-90"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={r.photoUrl}
+                    alt={`Foto laporan ${r.title}`}
+                    className="h-44 w-full object-cover"
+                  />
+                </button>
               )}
               {(r.processProofUrl || r.resolvedProofUrl) && (
                 <div className="grid gap-2 sm:grid-cols-2 rounded-lg border border-[#D1DDD9] bg-[#F9FBF9] p-3">
                   {r.processProofUrl && (
-                    <a
-                      href={r.processProofUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block space-y-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxPhoto({
+                          src: r.processProofUrl!,
+                          title: r.title,
+                          badge: "Bukti Diproses",
+                          badgeTone: "process",
+                          meta: r.processedAt
+                            ? new Date(r.processedAt).toLocaleString("id-ID")
+                            : undefined,
+                          note: r.processNote,
+                        })
+                      }
+                      className="block w-full cursor-zoom-in space-y-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2 text-left transition-opacity hover:opacity-90"
                     >
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B45309]">
                         <Clock className="h-3 w-3" aria-hidden="true" />
@@ -508,14 +534,24 @@ export function LaporanClient({
                       {r.processNote && (
                         <p className="line-clamp-2 text-[11px] text-[#4B5E5B]">{r.processNote}</p>
                       )}
-                    </a>
+                    </button>
                   )}
                   {r.resolvedProofUrl && (
-                    <a
-                      href={r.resolvedProofUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block space-y-1.5 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxPhoto({
+                          src: r.resolvedProofUrl!,
+                          title: r.title,
+                          badge: "Bukti Selesai",
+                          badgeTone: "done",
+                          meta: r.resolvedAt
+                            ? new Date(r.resolvedAt).toLocaleString("id-ID")
+                            : undefined,
+                          note: r.resolvedNote,
+                        })
+                      }
+                      className="block w-full cursor-zoom-in space-y-1.5 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2 text-left transition-opacity hover:opacity-90"
                     >
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1D5C53]">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -530,7 +566,7 @@ export function LaporanClient({
                       {r.resolvedNote && (
                         <p className="line-clamp-2 text-[11px] text-[#4B5E5B]">{r.resolvedNote}</p>
                       )}
-                    </a>
+                    </button>
                   )}
                 </div>
               )}
@@ -754,6 +790,7 @@ export function LaporanClient({
           </form>
         )}
       </dialog>
+      <PhotoLightboxModal photo={lightboxPhoto} onClose={() => setLightboxPhoto(null)} />
     </div>
   );
 }

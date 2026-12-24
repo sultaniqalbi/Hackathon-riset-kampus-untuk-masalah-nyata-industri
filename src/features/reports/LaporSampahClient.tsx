@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Camera, MapPin, CheckCircle2, AlertCircle, Upload } from "lucide-react";
 import { MorphButton } from "@/components/motion/Primitives";
+import { PhotoLightboxModal, type PhotoLightboxData } from "@/components/ui/PhotoLightboxModal";
 
 const AREA_PRESETS = [
   { label: "Sungai Cikapundung", lat: -6.8858, lng: 107.6085 },
@@ -49,6 +50,7 @@ export function LaporSampahClient({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [myReports, setMyReports] = useState<MyReportRow[]>([]);
+  const [lightboxPhoto, setLightboxPhoto] = useState<PhotoLightboxData | null>(null);
   const [userNumber, setUserNumber] = useState<number | null>(initialUserNumber);
   const [isNewUser, setIsNewUser] = useState(false);
   const [todayCount, setTodayCount] = useState(0);
@@ -461,11 +463,21 @@ export function LaporSampahClient({
                 {(item.processProofUrl || item.resolvedProofUrl) && (
                   <div className="grid gap-2 sm:grid-cols-2">
                     {item.processProofUrl && (
-                      <a
-                        href={item.processProofUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-start gap-2.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxPhoto({
+                            src: item.processProofUrl!,
+                            title: item.title,
+                            badge: "Bukti Diproses",
+                            badgeTone: "process",
+                            meta: item.processedAt
+                              ? new Date(item.processedAt).toLocaleString("id-ID")
+                              : undefined,
+                            note: item.processNote,
+                          })
+                        }
+                        className="flex w-full cursor-zoom-in items-start gap-2.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2 text-left transition-opacity hover:opacity-90"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -484,14 +496,24 @@ export function LaporSampahClient({
                             </p>
                           )}
                         </div>
-                      </a>
+                      </button>
                     )}
                     {item.resolvedProofUrl && (
-                      <a
-                        href={item.resolvedProofUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-start gap-2.5 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxPhoto({
+                            src: item.resolvedProofUrl!,
+                            title: item.title,
+                            badge: "Bukti Selesai",
+                            badgeTone: "done",
+                            meta: item.resolvedAt
+                              ? new Date(item.resolvedAt).toLocaleString("id-ID")
+                              : undefined,
+                            note: item.resolvedNote,
+                          })
+                        }
+                        className="flex w-full cursor-zoom-in items-start gap-2.5 rounded-lg border border-[#1D5C53]/25 bg-[#E6F2EF] p-2 text-left transition-opacity hover:opacity-90"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -510,7 +532,7 @@ export function LaporSampahClient({
                             </p>
                           )}
                         </div>
-                      </a>
+                      </button>
                     )}
                   </div>
                 )}
@@ -519,6 +541,7 @@ export function LaporSampahClient({
           </div>
         )}
       </section>
+      <PhotoLightboxModal photo={lightboxPhoto} onClose={() => setLightboxPhoto(null)} />
     </form>
   );
 }
