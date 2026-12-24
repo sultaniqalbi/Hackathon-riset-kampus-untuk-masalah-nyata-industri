@@ -83,7 +83,7 @@ export function LoginModal({
   const router = useRouter();
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const forgotEmailRef = useRef<HTMLInputElement | null>(null);
   const otpInputRef = useRef<HTMLInputElement | null>(null);
@@ -130,52 +130,55 @@ export function LoginModal({
     return () => window.clearInterval(timer);
   }, [resendCooldown]);
 
-  // Sync native <dialog> open/close & lifecycle reset
+  // Sync overlay modal lifecycle, Escape key, & body scroll lock (uses fixed z-[1000] instead of <dialog>.showModal() #top-layer so Google reCAPTCHA v2 puzzle popup in document.body renders in front)
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
     if (isOpen) {
       const compact = typeof window !== "undefined" && window.innerWidth < 420;
       setIsCompactCaptcha(compact);
-      if (!dialog.open) {
-        dialog.showModal();
-      }
       if (typeof window !== "undefined" && window.grecaptcha) {
         setScriptLoaded(true);
       }
-      // Focus email input instead of Close X button
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      const onKeyDown = (ev: KeyboardEvent) => {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          onClose();
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
       requestAnimationFrame(() => {
         emailInputRef.current?.focus();
       });
-    } else {
-      if (dialog.open) {
-        dialog.close();
-      }
-      if (captchaContainerRef.current) {
-        captchaContainerRef.current.textContent = "";
-      }
-      widgetIdRef.current = null;
-      setWidgetMounted(false);
-      setRecaptchaToken("");
-      // Reset transient modal state on close
-      setMode("login");
-      setLoginError(null);
-      setLoginNotice(null);
-      setRegName("");
-      setPassword("");
-      setRegConfirmPassword("");
-      setShowPassword(false);
-      setForgotStep("request");
-      setForgotError(null);
-      setForgotStatus(null);
-      setDevOtpPreview(null);
-      setOtpCode("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setShowNewPassword(false);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener("keydown", onKeyDown);
+      };
     }
-  }, [isOpen]);
+
+    if (captchaContainerRef.current) {
+      captchaContainerRef.current.textContent = "";
+    }
+    widgetIdRef.current = null;
+    setWidgetMounted(false);
+    setRecaptchaToken("");
+    // Reset transient modal state on close
+    setMode("login");
+    setLoginError(null);
+    setLoginNotice(null);
+    setRegName("");
+    setPassword("");
+    setRegConfirmPassword("");
+    setShowPassword(false);
+    setForgotStep("request");
+    setForgotError(null);
+    setForgotStatus(null);
+    setDevOtpPreview(null);
+    setOtpCode("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setShowNewPassword(false);
+  }, [isOpen, onClose]);
 
   // Focus first field when switching modes inside modal
   useEffect(() => {
@@ -257,24 +260,34 @@ export function LoginModal({
     };
   }, [isOpen, mode, scriptLoaded, recaptchaSiteKey, isCompactCaptcha]);
 
-  function isPointerOutsideDialog(e: React.PointerEvent<HTMLDialogElement>): boolean {
-    const dialog = dialogRef.current;
-    if (!dialog) return false;
-    const rect = dialog.getBoundingClientRect();
-    return (
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom
+  function isRecaptchaChallengeVisible(): boolean {
+    if (typeof document === "undefined") return false;
+    const frames = document.querySelectorAll<HTMLIFrameElement>(
+      'iframe[src*="recaptcha"][src*="bframe"]'
     );
+    for (const frame of frames) {
+      const bubble = frame.parentElement?.parentElement;
+      if (bubble) {
+        const style = window.getComputedStyle(bubble);
+        if (style.visibility === "visible" && style.opacity !== "0" && style.display !== "none") {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
-  function handleDialogPointerDown(e: React.PointerEvent<HTMLDialogElement>) {
-    pressedOutsideRef.current = isPointerOutsideDialog(e);
+  function handleBackdropPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    pressedOutsideRef.current =
+      e.target === backdropRef.current && !isRecaptchaChallengeVisible();
   }
 
-  function handleDialogPointerUp(e: React.PointerEvent<HTMLDialogElement>) {
-    if (pressedOutsideRef.current && isPointerOutsideDialog(e)) {
+  function handleBackdropPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    if (
+      pressedOutsideRef.current &&
+      e.target === backdropRef.current &&
+      !isRecaptchaChallengeVisible()
+    ) {
       onClose();
     }
     pressedOutsideRef.current = false;
@@ -541,18 +554,20 @@ export function LoginModal({
         />
       )}
 
-      <dialog
-        ref={dialogRef}
-        aria-labelledby="login-modal-title"
-        onCancel={(e) => {
-          e.preventDefault();
-          onClose();
-        }}
-        onPointerDown={handleDialogPointerDown}
-        onPointerUp={handleDialogPointerUp}
-        className="m-auto w-[calc(100%-1.25rem)] max-w-[calc(100vw-1.25rem)] overflow-hidden rounded-xl border border-[#D1DDD9] bg-white p-0 text-[#1B2A28] shadow-xl md:max-w-4xl"
-      >
-        <div className="grid max-h-[94dvh] overflow-y-auto md:grid-cols-12">
+      {isOpen && (
+        <div
+          ref={backdropRef}
+          onPointerDown={handleBackdropPointerDown}
+          onPointerUp={handleBackdropPointerUp}
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#1B2A28]/55 p-2.5 backdrop-blur-[2px]"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="login-modal-title"
+            className="w-full max-w-[calc(100vw-1.25rem)] overflow-hidden rounded-xl border border-[#D1DDD9] bg-white p-0 text-[#1B2A28] shadow-xl md:max-w-4xl"
+          >
+            <div className="grid max-h-[94dvh] overflow-y-auto md:grid-cols-12">
           {/* Left Panel: Deep Pine + Custom 3D GeoSirkul Illustration */}
           <aside className="surface-dark relative hidden flex-col items-center justify-between overflow-hidden bg-[#133B35] p-6 text-center text-[#FFFFFF] md:col-span-5 md:flex">
             <p className="relative z-10 text-balance text-base font-semibold leading-snug text-[#E6F2EF]">
@@ -1163,7 +1178,9 @@ export function LoginModal({
             )}
           </div>
         </div>
-      </dialog>
+          </div>
+        </div>
+      )}
     </>
   );
 }
