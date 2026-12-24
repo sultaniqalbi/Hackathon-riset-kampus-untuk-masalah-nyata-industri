@@ -636,14 +636,14 @@ export function BandungMapClient({
         badgeBg?: string;
         selected?: boolean;
       }) => {
-        // Root element MUST NOT have CSS transform/transition so MapLibre's GPU translate3d never drifts.
+        // Root element MUST NOT have CSS transform/transition or position:relative so MapLibre's absolute GPU translate3d never drifts or flows inline.
         const root = document.createElement(opts.tag);
         if (opts.tag === "button") {
           (root as HTMLButtonElement).type = "button";
         }
         if (opts.ariaLabel) root.setAttribute("aria-label", opts.ariaLabel);
         const h = Math.round(opts.size * 1.18);
-        root.style.cssText = `position:relative;width:${opts.size}px;height:${h}px;padding:0;margin:0;border:0;background:transparent;cursor:${opts.tag === "button" ? "pointer" : "default"};overflow:visible;`;
+        root.style.cssText = `width:${opts.size}px;height:${h}px;padding:0;margin:0;border:0;background:transparent;cursor:${opts.tag === "button" ? "pointer" : "default"};overflow:visible;`;
 
         const inner = document.createElement("div");
         inner.style.cssText = `position:absolute;left:0;bottom:0;width:${opts.size}px;height:${h}px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transform-origin:50% 100%;transform:${opts.selected ? "scale(1.14)" : "scale(1)"};transition:transform 0.15s ease;pointer-events:none;`;
