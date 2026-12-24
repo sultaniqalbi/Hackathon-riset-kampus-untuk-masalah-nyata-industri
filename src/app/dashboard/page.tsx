@@ -41,6 +41,8 @@ export default async function DashboardPage({
       address: true,
       kecamatan: true,
       kabupatenKode: true,
+      lat: true,
+      lng: true,
       currentVolumeKg: true,
       maxCapacityKg: true,
       recycledTotalKg: true,
@@ -49,9 +51,16 @@ export default async function DashboardPage({
     },
   });
 
+  const reportWhere = isAdminTps
+    ? { OR: [{ assignedTpsId: session.user.assignedTpsId ?? "__unassigned__" }, { assignedTpsId: null }] }
+    : role === Role.WARGA
+      ? { reporterId: session.user.id }
+      : undefined;
+
   const [kelurahanCount, reportRows, activeTrucks] = await Promise.all([
     prisma.kelurahan.count(),
     prisma.illegalDumpReport.findMany({
+      where: reportWhere,
       select: { status: true, reporterId: true, createdAt: true },
     }),
     prisma.truckTicket.count({

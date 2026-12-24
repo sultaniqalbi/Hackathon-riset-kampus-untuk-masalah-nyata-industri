@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Role, DataSource } from "@prisma/client";
 import {
   Map,
@@ -20,8 +21,9 @@ import {
   FileWarning,
   Recycle,
   Video,
+  Navigation,
 } from "lucide-react";
-import { formatKg, getCapacityInfo } from "@/lib/geo/bandung-math";
+import { formatKg, getCapacityInfo, haversineKm } from "@/lib/geo/bandung-math";
 import { AnimatedBar, RollingNumber, StaggerGroup, StaggerItem } from "@/components/motion/Primitives";
 import { DataSourceTag } from "@/components/ui/DataSourceTag";
 import { DEFAULT_PAGE_SIZE, PaginationBar } from "@/components/ui/PaginationBar";
@@ -34,6 +36,8 @@ export interface DashboardTpsRow {
   address: string;
   kecamatan: string;
   kabupatenKode: string;
+  lat: number;
+  lng: number;
   currentVolumeKg: number;
   maxCapacityKg: number;
   recycledTotalKg: number;
@@ -81,12 +85,56 @@ export function DashboardClient({
   metrics: DashboardMetrics;
   initialQuery?: string;
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
   const [regionFilter, setRegionFilter] = useState<"ALL" | "32.73" | "32.04">("ALL");
   const [sourceFilter, setSourceFilter] = useState<"ALL" | DataSource>("ALL");
   const [sortBy, setSortBy] = useState<"code" | "volume" | "percent" | "trust">("code");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number }>({
+    lat: -6.9175,
+    lng: 107.6191,
+  });
+  const [gpsActive, setGpsActive] = useState(false);
+  const [showAllWargaTps, setShowAllWargaTps] = useState(false);
+
+  function refreshGpsLocation() {
+    if (typeof window === "undefined" || !("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGpsActive(true);
+      },
+      () => {
+        // Fallback stays at Bandung center
+      },
+      { enableHighAccuracy: true, timeout: 7000 }
+    );
+  }
+
+  useEffect(() => {
+    if (role === Role.WARGA) {
+      refreshGpsLocation();
+    }
+  }, [role]);
+
+  // Silent real-time refresh every 15s + on tab focus (no indicator badge)
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        router.refresh();
+      }
+    }, 15_000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [router]);
   const [notifState, setNotifState] = useState<"idle" | "granted" | "denied" | "unsupported">(() => {
     if (typeof window === "undefined") return "idle";
     if (!("Notification" in window)) return "unsupported";
@@ -119,9 +167,20 @@ export function DashboardClient({
   const isAdminTps = role === Role.ADMIN_TPS;
   const isPemantau = role === Role.PEMANTAU;
 
+  const scopedRows = useMemo(() => {
+    const withDist = rows.map((r) => ({
+      ...r,
+      distanceKm: haversineKm(userCoords.lat, userCoords.lng, r.lat, r.lng),
+    }));
+    if (!isWarga || showAllWargaTps) return withDist;
+    const sorted = [...withDist].sort((a, b) => a.distanceKm - b.distanceKm);
+    const within8Km = sorted.filter((r) => r.distanceKm <= 8);
+    return within8Km.length > 0 ? within8Km : sorted.slice(0, 3);
+  }, [rows, userCoords, isWarga, showAllWargaTps]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = rows.filter((r) => {
+    const list = scopedRows.filter((r) => {
       if (regionFilter !== "ALL" && r.kabupatenKode !== regionFilter) return false;
       if (sourceFilter !== "ALL" && r.dataSource !== sourceFilter) return false;
       if (!q) return true;
@@ -139,9 +198,12 @@ export function DashboardClient({
         return (a.currentVolumeKg / Math.max(a.maxCapacityKg, 1) - b.currentVolumeKg / Math.max(b.maxCapacityKg, 1)) * dir;
       }
       if (sortBy === "trust") return (a.trustScore - b.trustScore) * dir;
+      if (isWarga && sortBy === "code" && sortDir === "asc") {
+        return a.distanceKm - b.distanceKm;
+      }
       return a.code.localeCompare(b.code) * dir;
     });
-  }, [rows, query, regionFilter, sourceFilter, sortBy, sortDir]);
+  }, [scopedRows, query, regionFilter, sourceFilter, sortBy, sortDir, isWarga]);
 
   const totalVolume = rows.reduce((s, r) => s + r.currentVolumeKg, 0);
   const totalRecycled = rows.reduce((s, r) => s + r.recycledTotalKg, 0);
@@ -278,11 +340,17 @@ export function DashboardClient({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
             <h1 className="text-balance text-2xl font-extrabold tracking-tight text-white lg:text-3xl">
-              Selamat Datang, {ROLE_DISPLAY[role]} {userName}!
+              Selamat Datang,{" "}
+              {userName.toLowerCase().startsWith(ROLE_DISPLAY[role].toLowerCase())
+                ? userName
+                : `${ROLE_DISPLAY[role]} ${userName}`}
+              !
             </h1>
             <p className="max-w-[60ch] text-sm text-[#E6F2EF]">
               {isWarga
-                ? `Pantau ${rows.length} TPS aktif di Bandung Raya dan laporkan titik sampah liar di sekitarmu.`
+                ? showAllWargaTps
+                  ? `Menampilkan seluruh ${rows.length} TPS aktif di Bandung Raya dan laporan titik sampah liar.`
+                  : `Menampilkan ${scopedRows.length} TPS terdekat (batas ≤ 8 km${gpsActive ? " dari lokasi GPS Anda" : " dari pusat Bandung"}).`
                 : `Ringkasan operasional hari ini: ${rows.length} TPS terpantau, ${kelurahanCount} kelurahan/desa terpetakan, dan ${metrics.pendingReports} laporan baru menunggu tindak lanjut.`}
             </p>
           </div>
@@ -503,6 +571,30 @@ export function DashboardClient({
             <option value="32.04">Kabupaten Bandung (32.04)</option>
           </select>
 
+          {isWarga && (
+            <>
+              <button
+                type="button"
+                onClick={refreshGpsLocation}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1D5C53] bg-white px-3 text-xs font-bold text-[#1D5C53] hover:bg-[#E6F2EF]"
+              >
+                <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{gpsActive ? "Perbarui GPS" : "Gunakan Lokasi Saya"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAllWargaTps((v) => !v)}
+                className={
+                  showAllWargaTps
+                    ? "inline-flex min-h-[44px] items-center rounded-lg bg-[#D97706] px-3 text-xs font-bold text-[#1B2A28] hover:bg-[#C76C06]"
+                    : "inline-flex min-h-[44px] items-center rounded-lg border border-[#D1DDD9] bg-white px-3 text-xs font-bold text-[#1B2A28] hover:bg-[#F9FBF9]"
+                }
+              >
+                {showAllWargaTps ? "Fokus Terdekat (≤8 km)" : "Tampilkan Semua"}
+              </button>
+            </>
+          )}
+
           {isSuperAdmin && (
             <select
               aria-label="Filter Sumber Data"
@@ -557,7 +649,10 @@ export function DashboardClient({
                 <tr key={tps.id} className="hover:bg-[#F9FBF9]">
                   <th scope="row" className="font-bold text-[#1B2A28]">
                     <div>{tps.name}</div>
-                    <div className="font-mono text-xs font-normal text-[#4B5E5B]">{tps.code} · Kec. {tps.kecamatan}</div>
+                    <div className="font-mono text-xs font-normal text-[#4B5E5B]">
+                      {tps.code} · Kec. {tps.kecamatan}
+                      {isWarga ? ` · ${tps.distanceKm.toFixed(1)} km` : ""}
+                    </div>
                   </th>
                   <td data-label="Alamat" className="max-w-xs text-[#4B5E5B]">{tps.address}</td>
                   <td data-label="Volume Terkini" className="tabular-nums font-semibold text-[#1B2A28]">

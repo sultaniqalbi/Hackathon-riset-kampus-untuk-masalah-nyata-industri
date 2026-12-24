@@ -18,7 +18,7 @@ import {
   Clock,
   CheckCircle2,
 } from "lucide-react";
-import { formatKg, getSlopeCategory } from "@/lib/geo/bandung-math";
+import { formatKg, getSlopeCategory, haversineKm } from "@/lib/geo/bandung-math";
 import { getJakartaDateIso, TRUCK_TIME_SLOTS } from "@/lib/constants";
 import { SkeletonMapPanel } from "@/components/ui/Skeleton";
 import { REGIONAL_TPA_SPECS } from "@/lib/data/official-bandung-waste";
@@ -227,6 +227,11 @@ export function BandungMapClient({
   const [activeTab, setActiveTab] = useState<MapTab>(initialTab);
   const [showAllData, setShowAllData] = useState(false);
   const [showOtherTps, setShowOtherTps] = useState(false);
+  const [wargaCoords, setWargaCoords] = useState<{ lat: number; lng: number }>({
+    lat: -6.9175,
+    lng: 107.6191,
+  });
+  const [wargaGpsActive, setWargaGpsActive] = useState(false);
   const initialAdminFocusDoneRef = useRef(false);
   const [mapReady, setMapReady] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
@@ -271,14 +276,43 @@ export function BandungMapClient({
   const canBookTruck = userRole === Role.ADMIN_TPS || userRole === Role.SUPER_ADMIN;
   const lockBookingTps = userRole === Role.ADMIN_TPS && Boolean(assignedTpsId);
   const isScopedAdminTps = userRole === Role.ADMIN_TPS && Boolean(assignedTpsId);
+  const isScopedWarga = userRole === Role.WARGA;
 
-  const visibleTpsList = useMemo(
-    () =>
-      isScopedAdminTps && !showOtherTps
-        ? tpsList.filter((t) => t.id === assignedTpsId)
-        : tpsList,
-    [isScopedAdminTps, showOtherTps, tpsList, assignedTpsId]
-  );
+  const refreshWargaGps = useCallback(() => {
+    if (typeof window === "undefined" || !("geolocation" in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const next = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setWargaCoords(next);
+        setWargaGpsActive(true);
+        mapRef.current?.flyTo({ center: [next.lng, next.lat], zoom: 12.6, duration: 750 });
+      },
+      () => {
+        // Keep Bandung center fallback
+      },
+      { enableHighAccuracy: true, timeout: 7000 }
+    );
+  }, []);
+
+  useEffect(() => {
+    if (isScopedWarga) {
+      refreshWargaGps();
+    }
+  }, [isScopedWarga, refreshWargaGps]);
+
+  const visibleTpsList = useMemo(() => {
+    if (isScopedAdminTps && !showOtherTps) {
+      return tpsList.filter((t) => t.id === assignedTpsId);
+    }
+    if (isScopedWarga && !showOtherTps) {
+      const sorted = [...tpsList]
+        .map((t) => ({ t, dist: haversineKm(wargaCoords.lat, wargaCoords.lng, t.lat, t.lng) }))
+        .sort((a, b) => a.dist - b.dist);
+      const within8 = sorted.filter((x) => x.dist <= 8);
+      return (within8.length > 0 ? within8 : sorted.slice(0, 3)).map((x) => x.t);
+    }
+    return tpsList;
+  }, [isScopedAdminTps, isScopedWarga, showOtherTps, tpsList, assignedTpsId, wargaCoords]);
 
   const visibleDumps = useMemo(
     () =>
@@ -746,51 +780,64 @@ export function BandungMapClient({
         return root;
       };
 
-      // Always render TPA Sarimukti & TPPAS Legok Nangka markers on TPS & Truk tabs
+      // Always render TPA Sarimukti & TPPAS Legok Nangka markers on TPS & Truk tabs (for Warga within 8km unless showOtherTps)
       if (activeTab === "tps" || activeTab === "truk") {
-        const tpaEl = buildPinElement({
-          tag: "button",
-          ariaLabel: "TPA Sarimukti",
-          size: 44,
-          pinColor: "#1B2A28",
-          iconSrc: "/images/icon-tpa.jpg",
-          label: "TPA Sarimukti",
-          labelBg: "#1B2A28",
-        });
-        tpaEl.addEventListener("click", () => {
-          setSelectedTpa("SARIMUKTI");
-          setSelectedTps(null);
-          setSelectedKel(null);
-          setDrawerOpen(true);
-          moveCamera([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat], 12.5);
-        });
-        markersRef.current.push(
-          new ml.Marker({ element: tpaEl, anchor: "bottom" })
-            .setLngLat([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat])
-            .addTo(map)
-        );
+        const showSarimukti =
+          !isScopedWarga ||
+          showOtherTps ||
+          haversineKm(wargaCoords.lat, wargaCoords.lng, TPA_SARIMUKTI.lat, TPA_SARIMUKTI.lng) <= 8;
+        const showLegokNangka =
+          !isScopedWarga ||
+          showOtherTps ||
+          haversineKm(wargaCoords.lat, wargaCoords.lng, TPPAS_LEGOK_NANGKA.lat, TPPAS_LEGOK_NANGKA.lng) <= 8;
 
-        const legokEl = buildPinElement({
-          tag: "button",
-          ariaLabel: "TPPAS Regional Legok Nangka",
-          size: 44,
-          pinColor: "#134E4A",
-          iconSrc: "/images/icon-tpa.jpg",
-          label: "TPPAS Legok Nangka",
-          labelBg: "#134E4A",
-        });
-        legokEl.addEventListener("click", () => {
-          setSelectedTpa("LEGOK_NANGKA");
-          setSelectedTps(null);
-          setSelectedKel(null);
-          setDrawerOpen(true);
-          moveCamera([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat], 12.5);
-        });
-        markersRef.current.push(
-          new ml.Marker({ element: legokEl, anchor: "bottom" })
-            .setLngLat([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat])
-            .addTo(map)
-        );
+        if (showSarimukti) {
+          const tpaEl = buildPinElement({
+            tag: "button",
+            ariaLabel: "TPA Sarimukti",
+            size: 44,
+            pinColor: "#1B2A28",
+            iconSrc: "/images/icon-tpa.jpg",
+            label: "TPA Sarimukti",
+            labelBg: "#1B2A28",
+          });
+          tpaEl.addEventListener("click", () => {
+            setSelectedTpa("SARIMUKTI");
+            setSelectedTps(null);
+            setSelectedKel(null);
+            setDrawerOpen(true);
+            moveCamera([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat], 12.5);
+          });
+          markersRef.current.push(
+            new ml.Marker({ element: tpaEl, anchor: "bottom" })
+              .setLngLat([TPA_SARIMUKTI.lng, TPA_SARIMUKTI.lat])
+              .addTo(map)
+          );
+        }
+
+        if (showLegokNangka) {
+          const legokEl = buildPinElement({
+            tag: "button",
+            ariaLabel: "TPPAS Regional Legok Nangka",
+            size: 44,
+            pinColor: "#134E4A",
+            iconSrc: "/images/icon-tpa.jpg",
+            label: "TPPAS Legok Nangka",
+            labelBg: "#134E4A",
+          });
+          legokEl.addEventListener("click", () => {
+            setSelectedTpa("LEGOK_NANGKA");
+            setSelectedTps(null);
+            setSelectedKel(null);
+            setDrawerOpen(true);
+            moveCamera([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat], 12.5);
+          });
+          markersRef.current.push(
+            new ml.Marker({ element: legokEl, anchor: "bottom" })
+              .setLngLat([TPPAS_LEGOK_NANGKA.lng, TPPAS_LEGOK_NANGKA.lat])
+              .addTo(map)
+          );
+        }
       }
 
       if (activeTab === "tps") {
@@ -868,7 +915,7 @@ export function BandungMapClient({
     return () => {
       cancelled = true;
     };
-  }, [activeTab, mapReady, visibleTpsList, visibleDumps, visibleTickets, selectedTps, selectedDump]);
+  }, [activeTab, mapReady, visibleTpsList, visibleDumps, visibleTickets, selectedTps, selectedDump, isScopedWarga, showOtherTps, wargaCoords]);
 
   // Sync active route line
   useEffect(() => {
@@ -1078,7 +1125,7 @@ export function BandungMapClient({
             <span>{showAllData ? "Sembunyikan Warna Wilayah" : "Lihat Semua Data"}</span>
           </button>
         )}
-        {activeTab === "tps" && isScopedAdminTps && (
+        {activeTab === "tps" && (isScopedAdminTps || isScopedWarga) && (
           <button
             type="button"
             aria-pressed={showOtherTps}
@@ -1090,7 +1137,23 @@ export function BandungMapClient({
             }
           >
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{showOtherTps ? "Fokus TPS Saya" : "Tampilkan Semua TPS"}</span>
+            <span>
+              {showOtherTps
+                ? isScopedAdminTps
+                  ? "Fokus TPS Saya"
+                  : "Fokus Terdekat (≤8 km)"
+                : "Tampilkan Semua TPS"}
+            </span>
+          </button>
+        )}
+        {activeTab === "tps" && isScopedWarga && (
+          <button
+            type="button"
+            onClick={refreshWargaGps}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
+          >
+            <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{wargaGpsActive ? "Perbarui GPS" : "Gunakan Lokasi Saya"}</span>
           </button>
         )}
       </div>
