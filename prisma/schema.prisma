@@ -97,8 +97,9 @@ model Tps {
   admins   User[]               @relation("AssignedAdmin")
   deposits WasteDeposit[]
   tickets  TruckTicket[]
-  products MarketplaceProduct[]
-  scanLogs TruckScanLog[]
+  products           MarketplaceProduct[]
+  scanLogs           TruckScanLog[]
+  illegalDumpReports IllegalDumpReport[] @relation("AssignedReportTps")
 }
 
 model WasteDeposit {
@@ -158,9 +159,13 @@ model IllegalDumpReport {
   reporterPhone String?
   reporterId    String?
   reporter      User?        @relation("Reporter", fields: [reporterId], references: [id])
-  handledById   String?
-  handledBy     User?        @relation("Handler", fields: [handledById], references: [id])
-  dataSource    DataSource   @default(SIMULATED_DUMMY)
+  handledById           String?
+  handledBy             User?        @relation("Handler", fields: [handledById], references: [id])
+  assignedTpsId         String?
+  assignedTps           Tps?         @relation("AssignedReportTps", fields: [assignedTpsId], references: [id])
+  assignedTpsDistanceKm Float?
+  assignedTpsRadiusKm   Int?
+  dataSource            DataSource   @default(SIMULATED_DUMMY)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 }

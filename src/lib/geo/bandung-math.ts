@@ -157,6 +157,35 @@ export function forecastTps30Days(
   };
 }
 
+export interface TpsLocationCandidate {
+  id: string;
+  code: string;
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+/**
+ * Mencari TPS terdekat untuk titik laporan sampah liar dengan radius bertingkat:
+ * prioritas 5 km -> 10 km -> 20 km -> TPS terdekat keseluruhan.
+ */
+export function findNearestTpsForReport<T extends TpsLocationCandidate>(
+  lat: number,
+  lng: number,
+  tpsList: T[]
+): { tps: T; distanceKm: number; radiusTierKm: number | null } | null {
+  if (tpsList.length === 0) return null;
+  const sorted = tpsList
+    .map((tps) => ({ tps, distanceKm: haversineKm(lat, lng, tps.lat, tps.lng) }))
+    .sort((a, b) => a.distanceKm - b.distanceKm);
+
+  for (const tier of [5, 10, 20]) {
+    const hit = sorted.find((item) => item.distanceKm <= tier);
+    if (hit) return { ...hit, radiusTierKm: tier };
+  }
+  return { ...sorted[0], radiusTierKm: null };
+}
+
 export function formatKg(kg: number): string {
   return `${Math.round(kg).toLocaleString("id-ID")} kg`;
 }

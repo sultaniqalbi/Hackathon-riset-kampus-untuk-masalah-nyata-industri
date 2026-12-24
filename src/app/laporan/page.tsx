@@ -31,14 +31,20 @@ export default async function LaporanPage() {
   }
 
   const canViewRanking = role === Role.PEMANTAU || role === Role.SUPER_ADMIN;
+  const reportWhere =
+    role === Role.ADMIN_TPS && session.user.assignedTpsId
+      ? { OR: [{ assignedTpsId: session.user.assignedTpsId }, { assignedTpsId: null }] }
+      : undefined;
 
   const [tpsList, reports] = await Promise.all([
     canViewRanking ? prisma.tps.findMany({ orderBy: { code: "asc" } }) : Promise.resolve([]),
     prisma.illegalDumpReport.findMany({
+      where: reportWhere,
       orderBy: { createdAt: "desc" },
       include: {
         reporter: { select: { name: true } },
         handledBy: { select: { name: true } },
+        assignedTps: { select: { name: true } },
       },
     }),
   ]);
@@ -104,6 +110,9 @@ export default async function LaporanPage() {
             resolvedNote: r.resolvedNote,
             resolvedAt: r.resolvedAt ? r.resolvedAt.toISOString() : null,
             handledByName: r.handledBy?.name || null,
+            assignedTpsName: r.assignedTps?.name || null,
+            assignedTpsDistanceKm: r.assignedTpsDistanceKm ?? null,
+            assignedTpsRadiusKm: r.assignedTpsRadiusKm ?? null,
             dataSource: r.dataSource,
             createdAt: r.createdAt.toISOString(),
             reporterName: r.reporterName || r.reporter?.name || "Warga Bandung",

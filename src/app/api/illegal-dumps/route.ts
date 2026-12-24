@@ -7,6 +7,7 @@ import { requireApiRole } from "@/lib/rbac";
 import { uploadReportPhoto } from "@/lib/storage";
 import { sendAdminReportAlertEmail } from "@/lib/mailer";
 import { assertSafeText, checkRateLimit, getClientIp } from "@/lib/sanitize";
+import { findNearestTpsForReport } from "@/lib/geo/bandung-math";
 
 export const dynamic = "force-dynamic";
 
@@ -110,6 +111,7 @@ export async function GET(req: Request) {
     include: {
       reporter: { select: { name: true, role: true } },
       handledBy: { select: { name: true } },
+      assignedTps: { select: { id: true, code: true, name: true } },
     },
   });
   return NextResponse.json({ reports });
@@ -224,25 +226,48 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: uploaded.error }, { status: 400 });
   }
 
+  const allTps = await prisma.tps.findMany({
+    select: { id: true, code: true, name: true, lat: true, lng: true },
+  });
+  const nearest = findNearestTpsForReport(parsed.data.lat, parsed.data.lng, allTps);
+
   const report = await prisma.illegalDumpReport.create({
     data: {
       ...parsed.data,
       photoUrl: uploaded.url ?? null,
       reporterId: session.user.id,
+      assignedTpsId: nearest?.tps.id ?? null,
+      assignedTpsDistanceKm: nearest?.distanceKm ?? null,
+      assignedTpsRadiusKm: nearest?.radiusTierKm ?? null,
       status: ReportStatus.BARU,
       dataSource: DataSource.REAL_OPEN_DATA,
     },
+    include: {
+      assignedTps: { select: { id: true, code: true, name: true } },
+    },
   });
+
+  // Kirim notifikasi hanya ke Admin TPS terdekat (wajib ambil) + Pemantau & Super Admin
+  const recipientWhere = nearest
+    ? {
+        OR: [
+          { role: Role.ADMIN_TPS, assignedTpsId: nearest.tps.id },
+          { role: { in: [Role.PEMANTAU, Role.SUPER_ADMIN] } },
+        ],
+      }
+    : { role: { in: [Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN] } };
 
   prisma.user
     .findMany({
-      where: { role: { in: [Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN] } },
+      where: recipientWhere,
       select: { email: true },
     })
     .then((admins) =>
       sendAdminReportAlertEmail({
         recipients: admins.map((a) => a.email),
-        title: report.title,
+        title: nearest
+          ? `${report.title} [Wajib Ambil: ${nearest.tps.name} · ${nearest.distanceKm} km]`
+          : report.title,
         locationName: report.locationName,
         reporterName: parsed.data.reporterName,
       })
@@ -295,12 +320,24 @@ export async function PATCH(req: Request) {
     where: { id: parsed.data.id },
     select: {
       id: true,
+      assignedTpsId: true,
       processProofUrl: true,
       resolvedProofUrl: true,
     },
   });
   if (!existing) {
     return NextResponse.json({ error: "Laporan tidak ditemukan." }, { status: 404 });
+  }
+  if (
+    session!.user.role === Role.ADMIN_TPS &&
+    existing.assignedTpsId &&
+    session!.user.assignedTpsId &&
+    existing.assignedTpsId !== session!.user.assignedTpsId
+  ) {
+    return NextResponse.json(
+      { error: "Laporan ini ditugaskan ke TPS lain yang lebih dekat." },
+      { status: 403 }
+    );
   }
 
   const needsProcessProof =
@@ -375,15 +412,26 @@ export async function DELETE(req: Request) {
   const targetId = queryId || bodyId;
 
   if (targetId) {
-    const { error } = await requireApiRole([Role.PEMANTAU, Role.ADMIN_TPS, Role.SUPER_ADMIN]);
+    const { session, error } = await requireApiRole([Role.PEMANTAU, Role.ADMIN_TPS, Role.SUPER_ADMIN]);
     if (error) return error;
 
     const existing = await prisma.illegalDumpReport.findUnique({
       where: { id: targetId },
-      select: { id: true },
+      select: { id: true, assignedTpsId: true },
     });
     if (!existing) {
       return NextResponse.json({ error: "Laporan tidak ditemukan." }, { status: 404 });
+    }
+    if (
+      session!.user.role === Role.ADMIN_TPS &&
+      existing.assignedTpsId &&
+      session!.user.assignedTpsId &&
+      existing.assignedTpsId !== session!.user.assignedTpsId
+    ) {
+      return NextResponse.json(
+        { error: "Laporan ini ditugaskan ke TPS lain yang lebih dekat." },
+        { status: 403 }
+      );
     }
     await prisma.illegalDumpReport.delete({ where: { id: targetId } });
     return NextResponse.json({ ok: true, deletedId: targetId });

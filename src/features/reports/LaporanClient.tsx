@@ -37,6 +37,9 @@ interface DumpReportItem {
   resolvedNote?: string | null;
   resolvedAt?: string | null;
   handledByName?: string | null;
+  assignedTpsName?: string | null;
+  assignedTpsDistanceKm?: number | null;
+  assignedTpsRadiusKm?: number | null;
   dataSource: "REAL_OPEN_DATA" | "SIMULATED_DUMMY";
   createdAt: string;
   reporterName: string;
@@ -452,9 +455,20 @@ export function LaporanClient({
           {pagedReports.map((r) => (
             <article key={r.id} className="rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-5 space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <span className="rounded-md bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]">
-                  {r.status}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-md bg-[#E6F2EF] px-2.5 py-0.5 text-xs font-bold text-[#1D5C53]">
+                    {r.status}
+                  </span>
+                  {r.assignedTpsName && (
+                    <span className="rounded-md bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-bold text-[#B45309] tabular-nums">
+                      Wajib Ambil: {r.assignedTpsName}
+                      {r.assignedTpsDistanceKm !== null && r.assignedTpsDistanceKm !== undefined
+                        ? ` · ${r.assignedTpsDistanceKm} km`
+                        : ""}
+                      {r.assignedTpsRadiusKm ? ` (Radius ${r.assignedTpsRadiusKm} km)` : " (Terdekat)"}
+                    </span>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(r)}

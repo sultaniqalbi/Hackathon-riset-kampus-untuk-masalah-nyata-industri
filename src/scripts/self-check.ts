@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DataSource } from "@prisma/client";
 import {
+  findNearestTpsForReport,
   forecastTps30Days,
   getCapacityInfo,
   getKelurahanStatus,
@@ -68,6 +69,22 @@ async function run() {
   const gerlongMatches = findOfficialDlhTpsForKelurahan("Gegerkalong");
   assert.ok(gerlongMatches.some((m) => m.tpsCode === "TU002"), "Expected TU002 SARIMADU for Gegerkalong (Gerlong)");
   assert.ok((getDlhTpsOps("TU001")?.masukKgPerHari ?? 0) > 5000);
+
+  // 2c. Tiered radius nearest TPS routing for illegal dump reports (5 -> 10 -> 20 -> closest)
+  const r5 = findNearestTpsForReport(-6.881, 107.579, [
+    { id: "a", code: "A", name: "TPS Dekat", lat: -6.882, lng: 107.58 },
+    { id: "b", code: "B", name: "TPS Sedang", lat: -6.95, lng: 107.62 },
+  ]);
+  assert.equal(r5?.tps.id, "a");
+  assert.equal(r5?.radiusTierKm, 5);
+  const r10 = findNearestTpsForReport(-6.881, 107.579, [
+    { id: "b", code: "B", name: "TPS 8km", lat: -6.95, lng: 107.60 },
+  ]);
+  assert.equal(r10?.radiusTierKm, 10);
+  const rFallback = findNearestTpsForReport(-6.881, 107.579, [
+    { id: "c", code: "C", name: "TPS 30km", lat: -7.15, lng: 107.60 },
+  ]);
+  assert.equal(rFallback?.radiusTierKm, null);
 
   // 3. ML local recommender
   const rules = REAL_RECYCLING_RULES.map((r, i) => ({
