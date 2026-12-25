@@ -8,10 +8,14 @@ node_modules/
 out/
 build/
 
-# Environment & Local DB
+# Environment, Secrets & Local DB
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.xlsx
+*.xls
 *.db
 *.db-journal
 prisma/dev.db

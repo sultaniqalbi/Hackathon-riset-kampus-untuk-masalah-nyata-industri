@@ -1,5 +1,7 @@
+import { Role } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { auth } from "@/lib/auth";
 import { runVisionLlm } from "@/lib/llm-client";
 import { checkRateLimit, getClientIp } from "@/lib/sanitize";
 
@@ -56,8 +58,22 @@ function extractJsonObject(raw: string): Record<string, unknown> | null {
 }
 
 export async function POST(req: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      { error: "Silakan masuk terlebih dahulu untuk menggunakan Vision AI.", fallback: true },
+      { status: 401 }
+    );
+  }
+  if (session.user.role !== Role.WARGA && session.user.role !== Role.SUPER_ADMIN) {
+    return NextResponse.json(
+      { error: "Vision AI Daur Ulang hanya tersedia untuk akun Warga dan Super Admin.", fallback: true },
+      { status: 403 }
+    );
+  }
+
   const ip = getClientIp(req);
-  const rl = checkRateLimit(`ai-detect:${ip}`, 5, 60_000);
+  const rl = checkRateLimit(`ai-detect:${session.user.id}:${ip}`, 5, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Batas deteksi foto tercapai. Coba lagi dalam ${rl.retryAfterSec} detik.`, fallback: true },
