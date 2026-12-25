@@ -15,9 +15,17 @@ export function assertSafeText(value: string, fieldLabel: string): string | null
 }
 
 export function getClientIp(req: Request): string {
+  // Prioritaskan header yang disuntikkan platform tepercaya (Vercel/reverse proxy) agar tidak mudah dipalsukan klien
+  const vercelIp = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelIp) return vercelIp;
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
   const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim() || "unknown";
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
+  if (fwd) {
+    const parts = fwd.split(",").map((s) => s.trim()).filter(Boolean);
+    return parts[parts.length - 1] || "unknown";
+  }
+  return "unknown";
 }
 
 const buckets = new Map<string, number[]>();

@@ -114,7 +114,9 @@ export default async function RootLayout({
       <body className="min-h-dvh bg-[#F9FBF9] font-sans text-[#1B2A28] antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
         />
         <a
           href="#main-content"

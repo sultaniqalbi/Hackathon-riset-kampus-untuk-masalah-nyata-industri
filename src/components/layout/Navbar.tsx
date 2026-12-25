@@ -194,7 +194,7 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile top-right CTA only (hamburger sits cleanly below header, scrolls with page) */}
+        {/* Mobile top-right CTA + inline hamburger button (anti-overlap di /peta & halaman publik) */}
         <div className="flex items-center gap-2 md:hidden">
           {status === "loading" ? (
             <span className="inline-flex min-h-[44px] items-center px-3 text-xs font-medium text-[#4B5E5B]">
@@ -203,7 +203,7 @@ export function Navbar() {
           ) : session?.user ? (
             <Link
               href="/dashboard"
-              className="btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#1D5C53] px-4 text-sm font-bold text-white hover:bg-[#15453E]"
+              className="btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#1D5C53] px-3.5 text-xs font-bold text-white hover:bg-[#15453E] sm:px-4 sm:text-sm"
             >
               Dashboard
             </Link>
@@ -211,30 +211,28 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openLogin()}
-              className="btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#D97706] px-4 text-sm font-bold text-[#1B2A28] hover:bg-[#C76C06]"
+              className="btn-tactile inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#1B2A28] hover:bg-[#C76C06] sm:px-4 sm:text-sm"
             >
               Masuk
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            className="btn-tactile inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border border-[#B45309]/25 bg-[#D97706] text-[#1B2A28] shadow-sm hover:bg-[#C76C06]"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
     </header>
-
-    {/* Mobile Amber Hamburger Button — Fixed Location saat scroll (semua layar yang memakai hamburger) */}
-    <button
-      type="button"
-      onClick={() => setMobileOpen((v) => !v)}
-      aria-expanded={mobileOpen}
-      aria-controls="mobile-nav-drawer"
-      aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-      className="btn-tactile fixed top-[78px] left-4 z-50 inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl border border-[#B45309]/25 bg-[#D97706] text-[#1B2A28] shadow-md hover:bg-[#C76C06] md:hidden"
-    >
-      {mobileOpen ? (
-        <X className="h-5 w-5" aria-hidden="true" />
-      ) : (
-        <Menu className="h-5 w-5" aria-hidden="true" />
-      )}
-    </button>
 
     {/* Mobile floating drawer & backdrop */}
     <AnimatePresence>
@@ -257,7 +255,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed top-[128px] right-4 left-4 z-50 overflow-hidden rounded-xl border border-[#D1DDD9] bg-white px-3 shadow-xl md:hidden"
+            className="fixed top-[74px] right-4 left-4 z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white px-3 shadow-xl md:hidden"
           >
             <nav aria-label="Navigasi seluler" className="flex flex-col gap-1 py-3">
               {navItems.map((item) => {

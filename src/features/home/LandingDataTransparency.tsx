@@ -101,7 +101,7 @@ export function LandingDataTransparency({
           <div
             role="group"
             aria-label="Grafik penanganan sampah bulanan Kota Bandung 2025"
-            className="mt-5 grid h-36 grid-cols-12 items-end gap-1.5 border-b border-[#D1DDD9] pb-2"
+            className="mt-5 grid h-36 grid-cols-12 items-end gap-0.5 border-b border-[#D1DDD9] pb-2 sm:gap-1.5"
           >
             {monthly2025.map((pt, idx) => {
               const heightPct = Math.max(14, Math.round((pt.ton / maxTon) * 100));
@@ -137,7 +137,7 @@ export function LandingDataTransparency({
                       }`}
                     />
                   </div>
-                  <span className="font-mono text-[10px] font-semibold text-[#4B5E5B]">
+                  <span className="font-mono text-[8px] font-semibold text-[#4B5E5B] sm:text-[10px]">
                     {pt.shortLabel}
                   </span>
                 </button>

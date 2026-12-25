@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSlopeCategory, haversineKm } from "@/lib/geo/bandung-math";
+import { checkRateLimit, getClientIp } from "@/lib/sanitize";
 
 const routeQuerySchema = z.object({
   fromLat: z.coerce.number().min(-11).max(6),
@@ -18,6 +19,15 @@ interface OsrmRoute {
 }
 
 export async function GET(req: Request) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`routing:${ip}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Permintaan rute terlalu cepat. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429 }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const parsed = routeQuerySchema.safeParse({
     fromLat: searchParams.get("fromLat"),

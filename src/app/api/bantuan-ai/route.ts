@@ -65,8 +65,14 @@ function isSuspiciousLlmOutput(text: string): boolean {
   );
 }
 
+let lastWarmupAt = 0;
+
 export async function GET() {
-  pingFreeLlmWarmup();
+  const now = Date.now();
+  if (now - lastWarmupAt > 60_000) {
+    lastWarmupAt = now;
+    pingFreeLlmWarmup();
+  }
   return NextResponse.json({ ok: true });
 }
 

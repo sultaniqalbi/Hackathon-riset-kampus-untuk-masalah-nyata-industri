@@ -42,7 +42,9 @@ export async function GET(req: Request) {
     );
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || origin;
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const baseUrl =
+    configuredUrl || (process.env.NODE_ENV === "production" ? "https://geosirkul.web.id" : origin);
   const scanUrl = `${baseUrl.replace(/\/$/, "")}/lacak-truk/${encodeURIComponent(token)}`;
   const svg = await QRCode.toString(scanUrl, {
     type: "svg",
@@ -56,6 +58,8 @@ export async function GET(req: Request) {
     status: 200,
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, max-age=3600",
     },
   });

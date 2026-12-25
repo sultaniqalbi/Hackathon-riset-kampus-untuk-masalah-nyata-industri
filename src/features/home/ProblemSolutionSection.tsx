@@ -94,24 +94,24 @@ export function ProblemSolutionSection() {
           </div>
         </ScrollReveal>
 
-        {/* 4-Step Editorial Domino Rail — Tinggi Terkunci di Desktop agar Zero Jump & Zero Teks Tergencet */}
-        <ol className="flex flex-col gap-4 md:h-[284px] md:flex-row md:items-stretch md:gap-4">
+        {/* 4-Step Editorial Domino Rail — 2x2 Grid di Tablet (md), Domino Horizontal di Desktop (lg+) */}
+        <ol className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:flex lg:h-[310px] lg:flex-row lg:items-stretch lg:gap-4">
           {STEPS.map((item, idx) => {
             const isExpanded = expandedIdx === idx;
             const isCompressed = expandedIdx !== null && !isExpanded;
             const isActive = idx === activeIdx || isExpanded;
             const widthClass =
               expandedIdx === null
-                ? "md:w-1/4"
+                ? "lg:w-1/4"
                 : isExpanded
-                  ? "md:w-[52%]"
-                  : "md:w-[16%]";
+                  ? "lg:w-[52%]"
+                  : "lg:w-[16%]";
 
             return (
               <li
                 key={item.code}
                 onMouseEnter={() => setActiveIdx(idx)}
-                className={`group w-full min-w-0 md:h-full md:transition-[width] md:duration-300 md:ease-[cubic-bezier(0.22,1,0.36,1)] ${widthClass}`}
+                className={`group w-full min-w-0 lg:h-full lg:transition-[width] lg:duration-300 lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${widthClass}`}
               >
                 <div
                   onClick={() => {
@@ -169,16 +169,14 @@ export function ProblemSolutionSection() {
                   </div>
 
                   {/* Konten Tengah: Ringkas saat tertutup, Kiri-Kanan Horizontal saat melebar */}
-                  <div className="mt-3 flex min-h-0 flex-1 flex-col gap-4 md:flex-row md:items-start">
-                    <div className={isExpanded ? "min-w-0 md:w-[42%] md:shrink-0" : "min-w-0 w-full"}>
+                  <div className="mt-3 flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:items-start">
+                    <div className={isExpanded ? "min-w-0 lg:w-[42%] lg:shrink-0" : "min-w-0 w-full"}>
                       <h3 className="text-[15px] font-bold leading-snug tracking-normal text-[#1B2A28]">
                         {item.title}
                       </h3>
-                      {!isCompressed && (
-                        <p className="mt-1.5 text-[13px] leading-[1.55] tracking-normal text-[#4B5E5B]">
-                          {item.body}
-                        </p>
-                      )}
+                      <p className={`mt-1.5 text-[13px] leading-[1.55] tracking-normal text-[#4B5E5B] ${isCompressed ? "lg:hidden" : ""}`}>
+                        {item.body}
+                      </p>
                     </div>
 
                     {isExpanded && (
@@ -191,7 +189,7 @@ export function ProblemSolutionSection() {
                           delay: prefersReduced ? 0 : 0.12,
                           ease: EASE_STANDARD,
                         }}
-                        className="flex min-w-0 flex-1 flex-col justify-between border-t border-[#D1DDD9] pt-3 md:border-t-0 md:border-l md:pt-0 md:pl-5"
+                        className="flex min-w-0 flex-1 flex-col justify-between border-t border-[#D1DDD9] pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5"
                       >
                         <div className="space-y-1.5">
                           <p className="text-xs font-semibold text-[#1D5C53]">

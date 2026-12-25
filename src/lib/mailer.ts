@@ -28,6 +28,15 @@ export function verifyOtpHash(email: string, code: string, storedHash: string): 
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function sendOtpEmail(toEmail: string, code: string): Promise<OtpDeliveryResult> {
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
@@ -59,7 +68,7 @@ export async function sendOtpEmail(toEmail: string, code: string): Promise<OtpDe
         </div>
         <div style="padding: 24px;">
           <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: #1B2A28;">
-            Halo, kami menerima permintaan pengaturan ulang kata sandi untuk akun <strong>${toEmail}</strong>.
+            Halo, kami menerima permintaan pengaturan ulang kata sandi untuk akun <strong>${escapeHtml(toEmail)}</strong>.
           </p>
           <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: #4B5E5B;">
             Gunakan kode OTP 6 digit berikut pada popup masuk GeoSirkul. Kode berlaku selama <strong>10 menit</strong>.

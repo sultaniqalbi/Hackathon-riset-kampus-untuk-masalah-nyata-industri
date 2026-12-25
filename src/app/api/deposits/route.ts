@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
 import { uploadDepositPhoto } from "@/lib/storage";
+import { assertSafeText, checkRateLimit } from "@/lib/sanitize";
 
 const depositItemSchema = z.object({
   tpsCode: z.string().min(2),
@@ -49,6 +50,14 @@ export async function POST(req: Request) {
   const { session, error } = await requireApiRole([Role.ADMIN_TPS, Role.SUPER_ADMIN]);
   if (error) return error;
 
+  const rl = checkRateLimit(`deposits_post:${session!.user.id}`, 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak pengiriman setoran. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429 }
+    );
+  }
+
   const contentType = req.headers.get("content-type") || "";
   let rawItems: unknown[] = [];
   let uploadedPhotoUrl: string | null = null;
@@ -65,6 +74,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: up.error || "Gagal mengunggah foto bukti." }, { status: 400 });
       }
       uploadedPhotoUrl = up.url;
+    } else if (session!.user.role === Role.ADMIN_TPS) {
+      return NextResponse.json(
+        { error: "Bukti foto wajib diunggah untuk pencatatan setoran Admin TPS." },
+        { status: 400 }
+      );
     }
     const rawLat = form.get("photoLat");
     const rawLng = form.get("photoLng");
@@ -80,6 +94,12 @@ export async function POST(req: Request) {
       },
     ];
   } else {
+    if (session!.user.role !== Role.SUPER_ADMIN) {
+      return NextResponse.json(
+        { error: "Admin TPS wajib mengunggah setoran menggunakan form berfoto bukti." },
+        { status: 400 }
+      );
+    }
     const body = await req.json().catch(() => null);
     rawItems = body?.items ? body.items : [body];
   }
@@ -90,6 +110,13 @@ export async function POST(req: Request) {
       { error: "Data setoran tidak valid.", details: parsed.error.flatten() },
       { status: 400 }
     );
+  }
+
+  for (const item of parsed.data.items) {
+    if (item.notes) {
+      const noteErr = assertSafeText(item.notes, "catatan setoran");
+      if (noteErr) return NextResponse.json({ error: noteErr }, { status: 400 });
+    }
   }
 
   const codes = [...new Set(parsed.data.items.map((i) => i.tpsCode.trim().toUpperCase()))];

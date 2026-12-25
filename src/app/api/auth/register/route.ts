@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, validateStrongPassword } from "@/lib/password";
 import { verifyRecaptchaToken } from "@/lib/recaptcha";
+import { assertSafeText, checkRateLimit, getClientIp } from "@/lib/sanitize";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(80),
@@ -14,6 +15,15 @@ const registerSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const ipLimit = checkRateLimit(`auth_register:${ip}`, 5, 60_000);
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: `Terlalu banyak percobaan pendaftaran. Coba lagi dalam ${ipLimit.retryAfterSec} detik.` },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json().catch(() => null);
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
@@ -21,6 +31,11 @@ export async function POST(req: Request) {
         { error: parsed.error.issues[0]?.message || "Isian pendaftaran tidak valid." },
         { status: 400 }
       );
+    }
+
+    const nameErr = assertSafeText(parsed.data.name, "nama");
+    if (nameErr) {
+      return NextResponse.json({ error: nameErr }, { status: 400 });
     }
 
     const captcha = await verifyRecaptchaToken(parsed.data.recaptchaToken);

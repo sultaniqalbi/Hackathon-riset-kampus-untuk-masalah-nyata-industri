@@ -260,7 +260,7 @@ export function DriverQrTrackerClient({
         <dialog
           ref={dialogRef}
           aria-labelledby="driver-checkin-title"
-          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-[#D1DDD9] bg-white p-0 text-[#1B2A28] shadow-xl"
+          className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-0 text-[#1B2A28] shadow-xl"
         >
           <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4 p-6">
             <div className="border-b border-[#D1DDD9] pb-3">

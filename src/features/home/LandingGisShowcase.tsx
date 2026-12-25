@@ -391,7 +391,7 @@ export function LandingGisShowcase({
         {/* Kanvas Peta Live MapLibre GL JS (Tinggi Mengikuti Panel Kiri di Desktop) */}
         <div
           ref={mapBoxRef}
-          className="relative min-h-[260px] bg-[#E6F2EF] lg:col-span-8 lg:-ml-10 lg:min-h-[270px]"
+          className="relative min-h-[300px] bg-[#E6F2EF] sm:min-h-[320px] lg:col-span-8 lg:-ml-10 lg:min-h-[270px]"
         >
           {(!mapReady || mapFailed) && (
             <div
@@ -436,7 +436,7 @@ export function LandingGisShowcase({
                 <Link
                   href={`/peta?tab=tps&tps=${encodeURIComponent(activeTps.code)}`}
                   aria-label={`Buka detail ${activeTps.name} (${activeTps.statusLabel}) di peta`}
-                  className="group relative flex min-w-[168px] max-w-[230px] items-center justify-between gap-4 rounded-xl border border-[#D1DDD9] bg-white px-4 py-2.5 shadow-md transition-colors duration-150 hover:border-[#1D5C53]"
+                  className="group relative flex min-w-[150px] max-w-[min(210px,calc(100vw-3rem))] items-center justify-between gap-3 rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2.5 shadow-md transition-colors duration-150 hover:border-[#1D5C53] sm:min-w-[168px] sm:max-w-[230px] sm:gap-4 sm:px-4"
                 >
                   <div className="min-w-0">
                     <span className="block truncate text-sm font-bold text-[#1B2A28]">
@@ -503,9 +503,9 @@ export function LandingGisShowcase({
           {/* Kartu Legenda Putih Mengambang (Kanan Peta — Titik Bulat Bersih Persis Referensi) */}
           <div
             aria-label="Legenda status peta TPS dan batas wilayah"
-            className="absolute right-4 bottom-4 z-20 rounded-xl border border-[#D1DDD9] bg-white/95 px-3.5 py-3 text-xs shadow-sm sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2"
+            className="absolute right-3 bottom-3 z-20 max-w-[calc(100%-5rem)] rounded-xl border border-[#D1DDD9] bg-white/95 px-2.5 py-2 text-[11px] shadow-sm sm:top-1/2 sm:right-4 sm:bottom-auto sm:max-w-none sm:-translate-y-1/2 sm:px-3.5 sm:py-3 sm:text-xs"
           >
-            <ul className="space-y-2 font-semibold text-[#1B2A28]">
+            <ul className="flex flex-wrap gap-x-2.5 gap-y-1 font-semibold text-[#1B2A28] sm:block sm:space-y-2">
               <li className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#1D5C53]" aria-hidden="true" />
                 <span>Aman</span>

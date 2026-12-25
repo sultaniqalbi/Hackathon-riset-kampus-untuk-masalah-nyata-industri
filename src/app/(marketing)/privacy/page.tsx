@@ -10,18 +10,18 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#D1DDD9] pb-4">
+      <div className="mb-6 flex flex-col items-start gap-3 border-b border-[#D1DDD9] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold text-[#1D5C53]">
             Legal &amp; Privasi
           </p>
-          <h1 className="mt-1 text-balance text-3xl font-bold tracking-tight text-[#1B2A28]">
+          <h1 className="mt-1 text-balance text-2xl font-bold tracking-tight text-[#1B2A28] sm:text-3xl">
             Privasi dan Keamanan Data
           </h1>
         </div>
         <Link
           href="/"
-          className="rounded-lg border border-[#D1DDD9] bg-white px-3 py-1.5 text-sm font-medium text-[#1B2A28] hover:border-[#1D5C53]"
+          className="inline-flex min-h-[44px] shrink-0 items-center rounded-lg border border-[#D1DDD9] bg-white px-3.5 py-2 text-sm font-medium text-[#1B2A28] hover:border-[#1D5C53]"
         >
           Kembali ke Beranda
         </Link>

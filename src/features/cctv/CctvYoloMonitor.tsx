@@ -295,7 +295,7 @@ export function CctvYoloMonitor({
           </div>
 
           {/* Feed Kamera + Bounding Box YOLOv8 */}
-          <div className="relative aspect-[16/10] overflow-hidden bg-[#0E2B26]">
+          <div className="relative aspect-[4/3] overflow-hidden bg-[#0E2B26] sm:aspect-[16/10]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeFeed.id}
@@ -339,7 +339,7 @@ export function CctvYoloMonitor({
                       className={`absolute rounded-md border-2 ${tone.border} ${tone.bg}`}
                     >
                       <span
-                        className={`inline-block px-1.5 py-0.5 font-mono text-[10px] font-bold ${tone.tag}`}
+                        className={`inline-block max-w-full truncate px-1.5 py-0.5 font-mono text-[8px] font-bold sm:text-[10px] ${tone.tag}`}
                       >
                         YOLOv8 · {box.label}
                       </span>

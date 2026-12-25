@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, validateStrongPassword } from "@/lib/password";
 import { verifyOtpHash } from "@/lib/mailer";
+import { checkRateLimit, getClientIp } from "@/lib/sanitize";
 
 const MAX_ATTEMPTS = 5;
 
@@ -17,6 +18,15 @@ const resetSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const ipLimit = checkRateLimit(`forgot_reset:${ip}`, 8, 60_000);
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: `Terlalu banyak percobaan atur ulang sandi. Coba lagi dalam ${ipLimit.retryAfterSec} detik.` },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json().catch(() => null);
     const parsed = resetSchema.safeParse(body);
     if (!parsed.success) {

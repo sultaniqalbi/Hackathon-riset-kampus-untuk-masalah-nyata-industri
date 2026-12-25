@@ -105,10 +105,43 @@ export async function GET(req: Request) {
     });
   }
 
+  const session = await auth();
+  const isStaff =
+    session?.user?.role === Role.PEMANTAU ||
+    session?.user?.role === Role.SUPER_ADMIN ||
+    session?.user?.role === Role.ADMIN_TPS;
+
+  const staffWhere =
+    session?.user?.role === Role.ADMIN_TPS
+      ? { assignedTpsId: session.user.assignedTpsId ?? "__unassigned__" }
+      : undefined;
+
   const reports = await prisma.illegalDumpReport.findMany({
+    where: isStaff ? staffWhere : undefined,
     take: 100,
     orderBy: { createdAt: "desc" },
-    include: {
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      locationName: true,
+      riverOrArea: true,
+      lat: true,
+      lng: true,
+      photoUrl: true,
+      status: true,
+      processProofUrl: true,
+      processNote: true,
+      processedAt: true,
+      resolvedProofUrl: true,
+      resolvedNote: true,
+      resolvedAt: true,
+      assignedTpsId: true,
+      assignedTpsDistanceKm: true,
+      assignedTpsRadiusKm: true,
+      createdAt: true,
+      updatedAt: true,
+      ...(isStaff ? { reporterName: true, reporterPhone: true } : {}),
       reporter: { select: { name: true, role: true } },
       handledBy: { select: { name: true } },
       assignedTps: { select: { id: true, code: true, name: true } },
@@ -281,6 +314,14 @@ export async function PATCH(req: Request) {
   const { session, error } = await requireApiRole([Role.PEMANTAU, Role.ADMIN_TPS, Role.SUPER_ADMIN]);
   if (error) return error;
 
+  const rl = checkRateLimit(`report_patch:${session!.user.id}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak pembaruan status. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429 }
+    );
+  }
+
   const contentType = req.headers.get("content-type") || "";
   let id = "";
   let statusRaw: string | null = null;
@@ -330,12 +371,10 @@ export async function PATCH(req: Request) {
   }
   if (
     session!.user.role === Role.ADMIN_TPS &&
-    existing.assignedTpsId &&
-    session!.user.assignedTpsId &&
-    existing.assignedTpsId !== session!.user.assignedTpsId
+    (!session!.user.assignedTpsId || existing.assignedTpsId !== session!.user.assignedTpsId)
   ) {
     return NextResponse.json(
-      { error: "Laporan ini ditugaskan ke TPS lain yang lebih dekat." },
+      { error: "Admin TPS hanya dapat memperbarui laporan yang ditugaskan ke TPS miliknya." },
       { status: 403 }
     );
   }
@@ -402,6 +441,10 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  // Kunci penghapusan permanen khusus SUPER_ADMIN agar jejak audit SLA 2x24 jam tidak bisa dihapus petugas
+  const { error } = await requireApiRole([Role.SUPER_ADMIN]);
+  if (error) return error;
+
   const { searchParams } = new URL(req.url);
   const queryId = searchParams.get("id")?.trim() || "";
   let bodyId = "";
@@ -412,33 +455,16 @@ export async function DELETE(req: Request) {
   const targetId = queryId || bodyId;
 
   if (targetId) {
-    const { session, error } = await requireApiRole([Role.PEMANTAU, Role.ADMIN_TPS, Role.SUPER_ADMIN]);
-    if (error) return error;
-
     const existing = await prisma.illegalDumpReport.findUnique({
       where: { id: targetId },
-      select: { id: true, assignedTpsId: true },
+      select: { id: true },
     });
     if (!existing) {
       return NextResponse.json({ error: "Laporan tidak ditemukan." }, { status: 404 });
     }
-    if (
-      session!.user.role === Role.ADMIN_TPS &&
-      existing.assignedTpsId &&
-      session!.user.assignedTpsId &&
-      existing.assignedTpsId !== session!.user.assignedTpsId
-    ) {
-      return NextResponse.json(
-        { error: "Laporan ini ditugaskan ke TPS lain yang lebih dekat." },
-        { status: 403 }
-      );
-    }
     await prisma.illegalDumpReport.delete({ where: { id: targetId } });
     return NextResponse.json({ ok: true, deletedId: targetId });
   }
-
-  const { error } = await requireApiRole([Role.SUPER_ADMIN]);
-  if (error) return error;
 
   const deleted = await prisma.illegalDumpReport.deleteMany({});
   return NextResponse.json({ ok: true, deletedCount: deleted.count });

@@ -95,7 +95,7 @@ export function HoverFaqList({
                 onClick={() => setOpenId(isOpen ? null : item.id)}
                 aria-expanded={isOpen}
                 aria-controls={`faq-panel-${item.id}`}
-                className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-200 hover:bg-[#F9FBF9]"
+                className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-200 hover:bg-[#F9FBF9] sm:gap-4 sm:px-5"
               >
                 <span className="flex items-start gap-3">
                   <span className="mt-0.5 font-mono text-xs font-bold tabular-nums text-[#1D5C53]">
@@ -122,7 +122,7 @@ export function HoverFaqList({
             >
               <div className="min-h-0 overflow-hidden">
                 <p
-                  className={`border-t border-[#D1DDD9] bg-[#F9FBF9] px-5 py-4 pl-12 text-sm leading-relaxed text-[#4B5E5B] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  className={`border-t border-[#D1DDD9] bg-[#F9FBF9] px-4 py-3.5 text-sm leading-relaxed text-[#4B5E5B] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-5 sm:py-4 sm:pl-12 ${
                     isOpen ? "translate-y-0" : "-translate-y-1.5"
                   }`}
                 >

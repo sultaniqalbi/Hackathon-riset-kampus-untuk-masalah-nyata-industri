@@ -599,7 +599,7 @@ export function LoginModal({
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <div className="mb-4 flex flex-col items-center text-center">
+            <div className="mb-4 flex flex-col items-center px-10 text-center">
               <Image
                 src="/images/geosirkul-logo.jpg"
                 alt="Logo GeoSirkul"
@@ -855,7 +855,7 @@ export function LoginModal({
             {/* Shared reCAPTCHA v2 Checkbox + Action Buttons for Login & Register */}
             {mode !== "forgot" && (
               <div className="mt-2.5 space-y-2.5">
-                <div className="relative flex min-h-[78px] w-full flex-col items-center justify-center rounded-lg bg-[#F9FBF9] py-1">
+                <div className="relative flex min-h-[78px] w-full flex-col items-center justify-center overflow-x-auto rounded-lg bg-[#F9FBF9] py-1">
                   {!widgetMounted && !captchaFailed && recaptchaSiteKey && (
                     <div
                       aria-hidden="true"

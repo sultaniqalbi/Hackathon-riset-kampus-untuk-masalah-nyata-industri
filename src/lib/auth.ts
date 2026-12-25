@@ -127,13 +127,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           where: { email: normalizedEmail },
         });
 
-        // Cegah OAuth auto-link pada akun privileged yang memakai kata sandi
+        // Cegah OAuth auto-link pada akun privileged yang memakai kata sandi atau bentrok googleId lain
         if (
           existing &&
           existing.passwordHash &&
           !existing.googleId &&
           existing.role !== Role.WARGA
         ) {
+          return false;
+        }
+        if (existing?.googleId && existing.googleId !== account.providerAccountId) {
           return false;
         }
 
@@ -143,6 +146,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               data: {
                 name: user.name || existing.name,
                 googleId: account.providerAccountId,
+                // Hapus passwordHash tak terverifikasi saat pertama kali ditautkan ke Google agar mencegah pre-account takeover
+                ...(!existing.googleId && existing.passwordHash ? { passwordHash: null } : {}),
               },
             })
           : await prisma.user.create({

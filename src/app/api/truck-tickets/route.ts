@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
 import { getJakartaDateIso, TRUCK_TIME_SLOTS } from "@/lib/constants";
+import { assertSafeText, checkRateLimit } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
 
@@ -31,34 +32,59 @@ const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
 };
 
 export async function GET(req: Request) {
-  const { error } = await requireApiRole([Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN]);
+  const { session, error } = await requireApiRole([Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN]);
   if (error) return error;
 
   const { searchParams } = new URL(req.url);
   const slotDate = searchParams.get("date") || getJakartaDateIso();
 
-  const [ticketsForDate, tpaStatus] = await Promise.all([
+  // Fail-closed: ADMIN_TPS hanya membaca tiket milik TPS-nya sendiri
+  const scopeWhere =
+    session!.user.role === Role.ADMIN_TPS
+      ? { tpsId: session!.user.assignedTpsId ?? "__unassigned__" }
+      : {};
+
+  const [ticketsForDate, tpaStatusRaw, slotCountsRaw] = await Promise.all([
     prisma.truckTicket.findMany({
-      where: { slotDate },
+      where: { slotDate, ...scopeWhere },
       include: { tps: { select: { code: true, name: true, lat: true, lng: true } } },
       orderBy: [{ slotWindow: "asc" }, { createdAt: "desc" }],
     }),
     prisma.tpaOperationalStatus.findUnique({ where: { id: "SARIMUKTI" } }),
+    prisma.truckTicket.groupBy({
+      by: ["slotWindow"],
+      where: { slotDate, status: { not: TicketStatus.CANCELLED } },
+      _count: { _all: true },
+    }),
   ]);
 
   const isFallbackDate = ticketsForDate.length === 0;
   const tickets = !isFallbackDate
     ? ticketsForDate
     : await prisma.truckTicket.findMany({
+        where: scopeWhere,
         take: 10,
         include: { tps: { select: { code: true, name: true, lat: true, lng: true } } },
         orderBy: [{ slotDate: "desc" }, { slotWindow: "asc" }],
       });
 
+  const tpaStatus = tpaStatusRaw
+    ? (() => {
+        const { qrToken: _omitQr, ...pub } = tpaStatusRaw;
+        void _omitQr;
+        return pub;
+      })()
+    : null;
+
+  const slotOccupancy = Object.fromEntries(
+    slotCountsRaw.map((row) => [row.slotWindow, row._count._all])
+  );
+
   return NextResponse.json({
     slotDate,
     isFallbackDate,
     tpaStatus,
+    slotOccupancy,
     tickets,
   });
 }
@@ -67,10 +93,25 @@ export async function POST(req: Request) {
   const { session, error } = await requireApiRole([Role.ADMIN_TPS, Role.SUPER_ADMIN]);
   if (error) return error;
 
+  const rl = checkRateLimit(`ticket_post:${session!.user.id}`, 15, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak pemesanan slot. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429 }
+    );
+  }
+
   const body = await req.json().catch(() => null);
   const parsed = createTicketSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Data booking truk tidak valid." }, { status: 400 });
+  }
+
+  const textErr =
+    assertSafeText(parsed.data.driverName, "nama sopir") ||
+    assertSafeText(parsed.data.plateNumber, "nomor plat");
+  if (textErr) {
+    return NextResponse.json({ error: textErr }, { status: 400 });
   }
 
   if (session!.user.role === Role.ADMIN_TPS) {
@@ -147,6 +188,14 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const { session, error } = await requireApiRole([Role.ADMIN_TPS, Role.PEMANTAU, Role.SUPER_ADMIN]);
   if (error) return error;
+
+  const rl = checkRateLimit(`ticket_patch:${session!.user.id}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak pembaruan tiket. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429 }
+    );
+  }
 
   const body = await req.json().catch(() => null);
   const parsed = patchTicketSchema.safeParse(body);

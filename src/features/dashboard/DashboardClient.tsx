@@ -366,61 +366,61 @@ export function DashboardClient({
 
       {/* Hairline-Divided KPI Summary Strip */}
       {isWarga ? (
-        <dl aria-label="Ringkasan statistik Anda" className="grid grid-cols-2 divide-y divide-[#D1DDD9] rounded-xl border border-[#D1DDD9] bg-white lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          <div className="border-r border-[#D1DDD9] p-4 lg:border-r-0 lg:p-5">
-            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
-              <span>Laporan Saya</span>
-              <FileWarning className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+        <dl aria-label="Ringkasan statistik Anda" className="grid grid-cols-2 overflow-hidden rounded-xl border border-[#D1DDD9] bg-white lg:grid-cols-4 lg:divide-x lg:divide-[#D1DDD9]">
+          <div className="min-w-0 border-r border-b border-[#D1DDD9] p-3.5 sm:p-4 lg:border-r-0 lg:border-b-0 lg:p-5">
+            <dt className="flex items-center justify-between gap-1 text-xs font-medium text-[#4B5E5B]">
+              <span className="truncate">Laporan Saya</span>
+              <FileWarning className="h-4 w-4 shrink-0 text-[#1D5C53]" aria-hidden="true" />
             </dt>
-            <dd className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+            <dd className="mt-1.5 text-xl font-extrabold text-[#1B2A28] sm:text-2xl lg:text-3xl">
               <RollingNumber value={metrics.myReportsTotal} />
             </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Total laporan terkirim</div>
           </div>
-          <div className="p-4 lg:p-5">
-            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
-              <span>Diproses</span>
-              <Clock className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
+          <div className="min-w-0 border-b border-[#D1DDD9] p-3.5 sm:p-4 lg:border-b-0 lg:p-5">
+            <dt className="flex items-center justify-between gap-1 text-xs font-medium text-[#4B5E5B]">
+              <span className="truncate">Diproses</span>
+              <Clock className="h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
             </dt>
-            <dd className="mt-1.5 text-2xl font-extrabold text-[#B45309] lg:text-3xl">
+            <dd className="mt-1.5 text-xl font-extrabold text-[#B45309] sm:text-2xl lg:text-3xl">
               <RollingNumber value={metrics.myReportsInProgress} />
             </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Sedang ditindaklanjuti</div>
           </div>
-          <div className="border-r border-[#D1DDD9] p-4 lg:border-r-0 lg:p-5">
-            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
-              <span>Selesai</span>
-              <CheckCircle2 className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+          <div className="min-w-0 border-r border-[#D1DDD9] p-3.5 sm:p-4 lg:border-r-0 lg:p-5">
+            <dt className="flex items-center justify-between gap-1 text-xs font-medium text-[#4B5E5B]">
+              <span className="truncate">Selesai</span>
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1D5C53]" aria-hidden="true" />
             </dt>
-            <dd className="mt-1.5 text-2xl font-extrabold text-[#1D5C53] lg:text-3xl">
+            <dd className="mt-1.5 text-xl font-extrabold text-[#1D5C53] sm:text-2xl lg:text-3xl">
               <RollingNumber value={metrics.myReportsDone} />
             </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Telah ditangani petugas</div>
           </div>
-          <div className="p-4 lg:p-5">
-            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
-              <span>Daur Ulang Kota</span>
-              <Recycle className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+          <div className="min-w-0 p-3.5 sm:p-4 lg:p-5">
+            <dt className="flex items-center justify-between gap-1 text-xs font-medium text-[#4B5E5B]">
+              <span className="truncate">Daur Ulang Kota</span>
+              <Recycle className="h-4 w-4 shrink-0 text-[#1D5C53]" aria-hidden="true" />
             </dt>
-            <dd className="mt-1.5 text-2xl font-extrabold tabular-nums text-[#1B2A28] lg:text-3xl">
+            <dd className="mt-1.5 text-xl font-extrabold tabular-nums text-[#1B2A28] sm:text-2xl lg:text-3xl">
               {formatKg(totalRecycled)}
             </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Akumulasi TPS terkelola</div>
           </div>
         </dl>
       ) : (
-        <dl aria-label="Ringkasan statistik operasional" className="grid grid-cols-2 divide-y divide-[#D1DDD9] rounded-xl border border-[#D1DDD9] bg-white lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          <div className="border-r border-[#D1DDD9] p-4 lg:border-r-0 lg:p-5">
-            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
-              <span>Total Laporan Masuk</span>
-              <ClipboardCheck className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+        <dl aria-label="Ringkasan statistik operasional" className="grid grid-cols-2 overflow-hidden rounded-xl border border-[#D1DDD9] bg-white lg:grid-cols-4 lg:divide-x lg:divide-[#D1DDD9]">
+          <div className="min-w-0 border-r border-b border-[#D1DDD9] p-3.5 sm:p-4 lg:border-r-0 lg:border-b-0 lg:p-5">
+            <dt className="flex items-center justify-between gap-1 text-xs font-medium text-[#4B5E5B]">
+              <span className="truncate">Total Laporan Masuk</span>
+              <ClipboardCheck className="h-4 w-4 shrink-0 text-[#1D5C53]" aria-hidden="true" />
             </dt>
-            <dd className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+            <dd className="mt-1.5 text-xl font-extrabold text-[#1B2A28] sm:text-2xl lg:text-3xl">
               <RollingNumber value={metrics.totalReports} />
             </dd>
             <div className="mt-0.5 text-[11px] text-[#1D5C53]">{metrics.doneReports} selesai ditangani</div>
           </div>
-          <div className="p-4 lg:p-5">
+          <div className="min-w-0 border-b border-[#D1DDD9] p-3.5 sm:p-4 lg:border-b-0 lg:p-5">
             <dt className="text-xs font-medium text-[#4B5E5B]">Status TPS</dt>
             <dd className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold">
               <span className="rounded-md bg-[#E6F2EF] px-2 py-1 text-[#1D5C53] tabular-nums">Aman {safeCount}</span>
@@ -429,22 +429,22 @@ export function DashboardClient({
             </dd>
             <div className="mt-1.5 text-[11px] text-[#4B5E5B]">Total {rows.length} TPS terdata</div>
           </div>
-          <div className="border-r border-[#D1DDD9] p-4 lg:border-r-0 lg:p-5">
-            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
-              <span>Tiket Truk Aktif</span>
-              <Truck className="h-4 w-4 text-[#1D5C53]" aria-hidden="true" />
+          <div className="min-w-0 border-r border-[#D1DDD9] p-3.5 sm:p-4 lg:border-r-0 lg:p-5">
+            <dt className="flex items-center justify-between gap-1 text-xs font-medium text-[#4B5E5B]">
+              <span className="truncate">Tiket Truk Aktif</span>
+              <Truck className="h-4 w-4 shrink-0 text-[#1D5C53]" aria-hidden="true" />
             </dt>
-            <dd className="mt-1.5 text-2xl font-extrabold text-[#1B2A28] lg:text-3xl">
+            <dd className="mt-1.5 text-xl font-extrabold text-[#1B2A28] sm:text-2xl lg:text-3xl">
               <RollingNumber value={metrics.activeTrucks} />
             </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Menuju TPA Sarimukti</div>
           </div>
-          <div className="p-4 lg:p-5">
-            <dt className="flex items-center justify-between text-xs font-medium text-[#4B5E5B]">
-              <span>Menunggu Verifikasi</span>
-              <AlertTriangle className="h-4 w-4 text-[#B91C1C]" aria-hidden="true" />
+          <div className="min-w-0 p-3.5 sm:p-4 lg:p-5">
+            <dt className="flex items-center justify-between gap-1 text-xs font-medium text-[#4B5E5B]">
+              <span className="truncate">Menunggu Verifikasi</span>
+              <AlertTriangle className="h-4 w-4 shrink-0 text-[#B91C1C]" aria-hidden="true" />
             </dt>
-            <dd className="mt-1.5 text-2xl font-extrabold text-[#B91C1C] lg:text-3xl">
+            <dd className="mt-1.5 text-xl font-extrabold text-[#B91C1C] sm:text-2xl lg:text-3xl">
               <RollingNumber value={metrics.pendingReports} />
             </dd>
             <div className="mt-0.5 text-[11px] text-[#4B5E5B]">Laporan status BARU</div>
@@ -452,9 +452,9 @@ export function DashboardClient({
         </dl>
       )}
 
-      {/* Mobile 2x2 Thumb-Friendly Menu Grid */}
+      {/* Mobile 2x2 Thumb-Friendly Menu Grid (semua modul role tampil tanpa terpotong) */}
       <section aria-label="Menu utama" className="grid grid-cols-2 gap-3 lg:hidden">
-        {quickActions.slice(0, 4).map((item) => {
+        {quickActions.map((item) => {
           const Icon = item.icon;
           return (
             <Link
@@ -545,7 +545,7 @@ export function DashboardClient({
 
       {/* Filter & Pencarian Tabel TPS */}
       <search className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D1DDD9] bg-white p-4">
-        <div className="relative min-w-[220px] flex-1">
+        <div className="relative w-full min-w-0 sm:min-w-[220px] sm:flex-1">
           <label htmlFor="tps-search" className="sr-only">Cari nama TPS, alamat, atau kecamatan</label>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4B5E5B]" aria-hidden="true" />
           <input
@@ -558,13 +558,13 @@ export function DashboardClient({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <label htmlFor="region-filter" className="sr-only">Filter Wilayah</label>
           <select
             id="region-filter"
             value={regionFilter}
             onChange={(e) => setRegionFilter(e.target.value as "ALL" | "32.73" | "32.04")}
-            className="min-h-[44px] rounded-lg border border-[#D1DDD9] bg-white px-3 text-sm text-[#1B2A28]"
+            className="min-h-[44px] w-full max-w-full rounded-lg border border-[#D1DDD9] bg-white px-3 text-sm text-[#1B2A28] sm:w-auto"
           >
             <option value="ALL">Semua Wilayah (Bandung Raya)</option>
             <option value="32.73">Kota Bandung (32.73)</option>
@@ -600,7 +600,7 @@ export function DashboardClient({
               aria-label="Filter Sumber Data"
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value as "ALL" | DataSource)}
-              className="min-h-[44px] rounded-lg border border-[#D1DDD9] bg-white px-3 text-sm text-[#1B2A28]"
+              className="min-h-[44px] w-full max-w-full rounded-lg border border-[#D1DDD9] bg-white px-3 text-sm text-[#1B2A28] sm:w-auto"
             >
               <option value="ALL">Semua Sumber Data</option>
               <option value={DataSource.REAL_OPEN_DATA}>Data Resmi</option>
@@ -656,8 +656,10 @@ export function DashboardClient({
                   </th>
                   <td data-label="Alamat" className="max-w-xs text-[#4B5E5B]">{tps.address}</td>
                   <td data-label="Volume Terkini" className="tabular-nums font-semibold text-[#1B2A28]">
-                    {formatKg(tps.currentVolumeKg)}
-                    <div className="text-xs font-normal text-[#4B5E5B]">dari {formatKg(tps.maxCapacityKg)}</div>
+                    <div className="min-w-0">
+                      <div>{formatKg(tps.currentVolumeKg)}</div>
+                      <div className="text-xs font-normal text-[#4B5E5B]">dari {formatKg(tps.maxCapacityKg)}</div>
+                    </div>
                   </td>
                   <td data-label="Status Kapasitas">
                     <div className="flex flex-col items-end gap-1.5 sm:items-start">

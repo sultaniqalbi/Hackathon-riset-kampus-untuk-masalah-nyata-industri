@@ -223,15 +223,15 @@ export default function MaintenancePage() {
               </div>
 
               {countdown && !countdown.finished ? (
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-3 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1.5 sm:flex sm:gap-2">
                   {[
                     { val: countdown.hours, lbl: "Jam" },
                     { val: countdown.minutes, lbl: "Menit" },
                     { val: countdown.seconds, lbl: "Detik" },
                   ].map((unit, i) => (
                     <Fragment key={unit.lbl}>
-                      {i > 0 && <span className="text-xl font-black text-[#FBBF24]">:</span>}
-                      <div className="min-w-[60px] rounded-xl bg-white/10 px-3 py-2 text-center">
+                      {i > 0 && <span className="text-lg font-black text-[#FBBF24] sm:text-xl">:</span>}
+                      <div className="min-w-0 rounded-xl bg-white/10 px-2 py-2 text-center sm:min-w-[60px] sm:px-3">
                         <RollingClockDigits
                           value={unit.val}
                           className="justify-center text-2xl font-extrabold text-white"

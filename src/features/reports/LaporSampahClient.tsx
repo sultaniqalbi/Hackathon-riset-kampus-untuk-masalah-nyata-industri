@@ -161,7 +161,7 @@ export function LaporSampahClient({
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-white">
         <div className="h-2 w-full bg-[#1D5C53]" />
-        <div className="space-y-3 p-6">
+        <div className="space-y-3 p-4 sm:p-6">
           <h1 className="text-balance text-2xl font-extrabold tracking-tight text-[#1B2A28] sm:text-3xl">
             Formulir Pelaporan Titik Sampah
           </h1>
@@ -207,14 +207,14 @@ export function LaporSampahClient({
       )}
 
       {/* 1. Bukti Foto (Wajib) */}
-      <section className="space-y-3 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-3 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-4 sm:p-6">
         <label className="block text-sm font-bold text-[#1B2A28]">
           1. Bukti Foto Lokasi <span className="text-[#B91C1C]">*</span>
         </label>
         <p className="text-xs text-[#4B5E5B]">Ambil langsung lewat kamera HP atau unggah dari galeri (JPG/PNG/WebP, maks 5 MB).</p>
 
         <div className="flex flex-wrap gap-2.5">
-          <label className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-lg bg-[#1D5C53] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#15453E]">
+          <label className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1D5C53] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#15453E] sm:w-auto">
             <Camera className="h-4 w-4" aria-hidden="true" />
             <span>Ambil dari Kamera</span>
             <input
@@ -226,7 +226,7 @@ export function LaporSampahClient({
             />
           </label>
 
-          <label className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-lg border border-[#1D5C53] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF]">
+          <label className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1D5C53] bg-[#FFFFFF] px-4 py-2 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#E6F2EF] sm:w-auto">
             <Upload className="h-4 w-4" aria-hidden="true" />
             <span>Pilih dari Galeri</span>
             <input
@@ -252,7 +252,7 @@ export function LaporSampahClient({
       </section>
 
       {/* 2. Judul & Deskripsi */}
-      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-4 sm:p-6">
         <div>
           <label htmlFor="report-title" className="mb-1.5 block text-sm font-bold text-[#1B2A28]">
             2. Judul Pelaporan <span className="text-[#B91C1C]">*</span>
@@ -291,7 +291,7 @@ export function LaporSampahClient({
       </section>
 
       {/* 3. Lokasi */}
-      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-[#1B2A28]">
             4. Lokasi Kejadian <span className="text-[#B91C1C]">*</span>
@@ -349,7 +349,7 @@ export function LaporSampahClient({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           <div>
             <label htmlFor="lat" className="mb-1 block text-xs font-medium text-[#4B5E5B]">Latitude</label>
             <input
@@ -378,7 +378,7 @@ export function LaporSampahClient({
       </section>
 
       {/* 4. Data Pelapor */}
-      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-6">
+      <section className="space-y-4 rounded-xl border border-[#D1DDD9] bg-[#FFFFFF] p-4 sm:p-6">
         <h2 className="text-sm font-bold text-[#1B2A28]">
           5. Data Pelapor <span className="text-[#B91C1C]">*</span>
         </h2>

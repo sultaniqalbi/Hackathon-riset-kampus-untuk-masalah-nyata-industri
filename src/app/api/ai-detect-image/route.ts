@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { runVisionLlm } from "@/lib/llm-client";
 import { checkRateLimit, getClientIp } from "@/lib/sanitize";
+import { detectImageSignature } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -95,8 +96,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Format base64 tidak valid.", fallback: true }, { status: 400 });
   }
 
-  const mimeType = match[1].toLowerCase() === "image/jpg" ? "image/jpeg" : match[1].toLowerCase();
   const imageBase64 = match[2];
+  const decodedBytes = Buffer.from(imageBase64, "base64");
+  const signature = detectImageSignature(decodedBytes);
+  if (!signature) {
+    return NextResponse.json(
+      { error: "Isi gambar tidak valid. Unggah foto JPG, PNG, atau WebP asli.", fallback: true },
+      { status: 400 }
+    );
+  }
+  const mimeType = signature.mime;
 
   const llm = await runVisionLlm({
     systemPrompt: VISION_SYSTEM_PROMPT,

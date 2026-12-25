@@ -471,7 +471,7 @@ export default function NotFoundPage() {
               </button>
             </div>
 
-            <div className="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-md border border-[#D1DDD9] bg-white px-3.5 py-1 text-[11px] font-bold whitespace-nowrap text-[#4B5E5B]">
+            <div className="pointer-events-none absolute bottom-2.5 left-1/2 w-[calc(100%-1.5rem)] max-w-max -translate-x-1/2 rounded-md border border-[#D1DDD9] bg-white px-3 py-1 text-center text-[10px] font-bold text-[#4B5E5B] sm:px-3.5 sm:text-[11px]">
               Tarik atau lempar bola 4-0-4 &amp; kapsul geospasial di atas
             </div>
           </div>

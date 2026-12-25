@@ -315,7 +315,7 @@ export function LaporanClient({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" className="flex gap-2">
+        <div role="tablist" className="flex w-full flex-wrap gap-2 sm:w-auto">
           {canViewRanking && (
             <button
               type="button"
@@ -324,8 +324,8 @@ export function LaporanClient({
               onClick={() => setTab("ranking")}
               className={
                 tab === "ranking"
-                  ? "relative min-h-[44px] rounded-lg px-4 py-2 text-sm font-bold text-[#FFFFFF]"
-                  : "relative min-h-[44px] rounded-lg bg-[#E6F2EF] px-4 py-2 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#D1DDD9]"
+                  ? "relative min-h-[44px] rounded-lg px-3 py-2 text-xs font-bold text-[#FFFFFF] sm:px-4 sm:text-sm"
+                  : "relative min-h-[44px] rounded-lg bg-[#E6F2EF] px-3 py-2 text-xs font-semibold text-[#1D5C53] transition-colors hover:bg-[#D1DDD9] sm:px-4 sm:text-sm"
               }
             >
               {tab === "ranking" && <SharedPill layoutId="laporan-tab-pill" className="bg-[#1D5C53]" />}
@@ -339,8 +339,8 @@ export function LaporanClient({
             onClick={() => setTab("incoming")}
             className={
               tab === "incoming"
-                ? "relative min-h-[44px] rounded-lg px-4 py-2 text-sm font-bold text-[#FFFFFF]"
-                : "relative min-h-[44px] rounded-lg bg-[#E6F2EF] px-4 py-2 text-sm font-semibold text-[#1D5C53] transition-colors hover:bg-[#D1DDD9]"
+                ? "relative min-h-[44px] rounded-lg px-3 py-2 text-xs font-bold text-[#FFFFFF] sm:px-4 sm:text-sm"
+                : "relative min-h-[44px] rounded-lg bg-[#E6F2EF] px-3 py-2 text-xs font-semibold text-[#1D5C53] transition-colors hover:bg-[#D1DDD9] sm:px-4 sm:text-sm"
             }
           >
             {tab === "incoming" && <SharedPill layoutId="laporan-tab-pill" className="bg-[#1D5C53]" />}
@@ -415,8 +415,10 @@ export function LaporanClient({
                   <tr key={t.id}>
                     <th scope="row" className="font-extrabold tabular-nums text-[#1D5C53]">#{tpsStartIdx + idx + 1}</th>
                     <td data-label="Nama TPS" className="font-bold text-[#1B2A28]">
-                      {t.name}
-                      <div className="text-xs font-normal text-[#4B5E5B]">{t.code} · Kec. {t.kecamatan}</div>
+                      <div className="min-w-0">
+                        <div>{t.name}</div>
+                        <div className="text-xs font-normal text-[#4B5E5B]">{t.code} · Kec. {t.kecamatan}</div>
+                      </div>
                     </td>
                     <td data-label="Kapasitas">
                       <span className={`rounded-md px-2.5 py-0.5 text-xs font-semibold ${cap.badgeClass}`}>
@@ -469,15 +471,17 @@ export function LaporanClient({
                     </span>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setDeleteTarget(r)}
-                  aria-label={`Hapus laporan ${r.title}`}
-                  title="Hapus laporan"
-                  className="btn-tactile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:border-[#B91C1C] hover:bg-[#B91C1C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
+                {isSuperAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(r)}
+                    aria-label={`Hapus laporan ${r.title}`}
+                    title="Hapus laporan"
+                    className="btn-tactile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:border-[#B91C1C] hover:bg-[#B91C1C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
               </div>
               <div>
                 <h2 className="text-base font-bold text-[#1B2A28]">{r.title}</h2>
@@ -634,7 +638,7 @@ export function LaporanClient({
             setDeleteTarget(null);
           }
         }}
-        className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-xl border border-[#D1DDD9] bg-white p-0 shadow-xl"
+        className="m-auto w-[min(420px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-0 shadow-xl"
       >
         {deleteTarget && (
           <div className="space-y-4 p-5">
@@ -697,7 +701,7 @@ export function LaporanClient({
             closeProofModal();
           }
         }}
-        className="m-auto w-[min(460px,calc(100vw-2rem))] rounded-xl border border-[#D1DDD9] bg-white p-0 shadow-xl"
+        className="m-auto w-[min(460px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-0 shadow-xl"
       >
         {proofTarget && (
           <form onSubmit={submitProofStatus} className="space-y-4 p-5">

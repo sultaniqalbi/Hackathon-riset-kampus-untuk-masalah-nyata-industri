@@ -175,8 +175,36 @@ export function TruckHistoryClient() {
     const qrSrc = `/api/truck-scans/qr?token=${encodeURIComponent(activeLocation.qrToken)}`;
     const win = window.open("", "_blank", "width=520,height=680");
     if (!win) return;
-    win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"/><title>QR ${activeLocation.name}</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:32px;color:#1B2A28}img{width:280px;height:280px;border:1px solid #D1DDD9;border-radius:12px;padding:12px}h1{font-size:22px;margin:12px 0 4px}p{font-size:13px;color:#4B5E5B;margin:4px 0}.code{font-family:monospace;font-weight:700;color:#1D5C53;font-size:14px}</style></head><body><div class="code">GEOSIRKUL · QR STATIS ${activeLocation.type} (${activeLocation.code})</div><h1>${activeLocation.name}</h1><p>Pindai dengan kamera HP saat berada di lokasi (radius maksimal 500 meter)</p><img src="${qrSrc}" alt="QR ${activeLocation.name}" onload="window.print()"/><p style="margin-top:16px;font-family:monospace;font-size:11px;word-break:break-all">${scanUrl}</p></body></html>`);
-    win.document.close();
+
+    const doc = win.document;
+    doc.title = `QR ${activeLocation.name}`;
+    const style = doc.createElement("style");
+    style.textContent =
+      "body{font-family:system-ui,sans-serif;text-align:center;padding:32px;color:#1B2A28}img{width:280px;height:280px;border:1px solid #D1DDD9;border-radius:12px;padding:12px}h1{font-size:22px;margin:12px 0 4px}p{font-size:13px;color:#4B5E5B;margin:4px 0}.code{font-family:monospace;font-weight:700;color:#1D5C53;font-size:14px}.url{margin-top:16px;font-family:monospace;font-size:11px;word-break:break-all}";
+    doc.head.replaceChildren(style);
+
+    const codeEl = doc.createElement("div");
+    codeEl.className = "code";
+    codeEl.textContent = `GEOSIRKUL · QR STATIS ${activeLocation.type} (${activeLocation.code})`;
+
+    const titleEl = doc.createElement("h1");
+    titleEl.textContent = activeLocation.name;
+
+    const descEl = doc.createElement("p");
+    descEl.textContent = "Pindai dengan kamera HP saat berada di lokasi (radius maksimal 500 meter)";
+
+    const imgEl = doc.createElement("img");
+    imgEl.src = qrSrc;
+    imgEl.alt = `QR ${activeLocation.name}`;
+    imgEl.addEventListener("load", () => {
+      win.print();
+    });
+
+    const urlEl = doc.createElement("p");
+    urlEl.className = "url";
+    urlEl.textContent = scanUrl;
+
+    doc.body.replaceChildren(codeEl, titleEl, descEl, imgEl, urlEl);
   }
 
   async function exportPdf() {
@@ -265,7 +293,7 @@ export function TruckHistoryClient() {
                 <img
                   src={`/api/truck-scans/qr?token=${encodeURIComponent(activeLocation.qrToken)}`}
                   alt={`QR statis absensi truk ${activeLocation.name}`}
-                  className="h-52 w-52 rounded-lg border border-[#D1DDD9] bg-white p-2"
+                  className="h-44 w-44 max-w-full rounded-lg border border-[#D1DDD9] bg-white p-2 sm:h-52 sm:w-52"
                 />
                 <p className="mt-3 text-sm font-bold text-[#1B2A28]">{activeLocation.name}</p>
                 <p className="font-mono text-xs text-[#4B5E5B]">
@@ -389,8 +417,8 @@ export function TruckHistoryClient() {
               Seluruh hasil scan tersimpan akumulatif dan tidak menimpa catatan sebelumnya.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[220px]">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="relative w-full min-w-0 flex-1 sm:min-w-[220px]">
               <label htmlFor="scan-log-search" className="sr-only">
                 Cari nama sopir, plat, atau lokasi
               </label>
@@ -452,10 +480,12 @@ export function TruckHistoryClient() {
                     </span>
                   </td>
                   <td data-label="Lokasi" className="text-xs text-[#1B2A28]">
-                    <span className="font-semibold">{row.locationName}</span>
-                    <span className="ml-1.5 font-mono text-[11px] text-[#4B5E5B]">
-                      ({row.locationType} · {row.locationCode})
-                    </span>
+                    <div className="min-w-0">
+                      <span className="font-semibold">{row.locationName}</span>
+                      <span className="ml-1.5 font-mono text-[11px] text-[#4B5E5B]">
+                        ({row.locationType} · {row.locationCode})
+                      </span>
+                    </div>
                   </td>
                   <td data-label="Jarak GPS" className="font-mono text-xs tabular-nums text-[#1D5C53]">
                     {row.distanceMeters} m

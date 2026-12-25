@@ -231,12 +231,12 @@ export function CctvBayMonitor({
         {/* Monitor Bak TPS + 3 Garis Batas Presisi (Hijau / Kuning / Merah) */}
         <div className="overflow-hidden rounded-xl border border-[#D1DDD9] bg-[#0E2B26] shadow-sm lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs text-white">
-            <span className="inline-flex items-center gap-2 font-mono font-bold">
-              <span className="relative flex h-2.5 w-2.5">
+            <span className="inline-flex min-w-0 items-center gap-2 font-mono font-bold">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
                 <span className="live-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#EA580C]" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#D97706]" />
               </span>
-              <span>
+              <span className="min-w-0 truncate">
                 CAM · {activeCamera.code} {activeCamera.name.toUpperCase()}
               </span>
             </span>
@@ -245,7 +245,7 @@ export function CctvBayMonitor({
             </span>
           </div>
 
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#E6F2EF]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E6F2EF] sm:aspect-[16/9]">
             <Image
               key={meta.imageSrc}
               src={meta.imageSrc}
@@ -257,13 +257,13 @@ export function CctvBayMonitor({
             />
 
             {/* Bingkai Batas Kotak Bak + 3 Garis Batas (Sesuai Sketsa Tangan) */}
-            <div className="pointer-events-none absolute inset-4 rounded-sm border-2 border-[#1B2A28]/70 sm:inset-6">
+            <div className="pointer-events-none absolute inset-2.5 rounded-sm border-2 border-[#1B2A28]/70 sm:inset-6">
               {/* Garis Merah — Bahaya / Kritis (>= 90%) */}
               <div
                 style={{ top: "22%" }}
                 className="absolute right-0 left-0 border-t-[3px] border-dashed border-[#B91C1C]"
               >
-                <span className="absolute -top-3.5 right-2 rounded-sm bg-[#B91C1C] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                <span className="absolute -top-3 right-1.5 rounded-sm bg-[#B91C1C] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white sm:-top-3.5 sm:right-2 sm:text-[10px]">
                   Bahaya 90%
                 </span>
               </div>
@@ -273,7 +273,7 @@ export function CctvBayMonitor({
                 style={{ top: "48%" }}
                 className="absolute right-0 left-0 border-t-[3px] border-dashed border-[#D97706]"
               >
-                <span className="absolute -top-3.5 right-2 rounded-sm bg-[#D97706] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1B2A28]">
+                <span className="absolute -top-3 right-1.5 rounded-sm bg-[#D97706] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#1B2A28] sm:-top-3.5 sm:right-2 sm:text-[10px]">
                   Waspada 70%
                 </span>
               </div>
@@ -283,7 +283,7 @@ export function CctvBayMonitor({
                 style={{ top: "74%" }}
                 className="absolute right-0 left-0 border-t-[3px] border-dashed border-[#16A34A]"
               >
-                <span className="absolute -top-3.5 right-2 rounded-sm bg-[#16A34A] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                <span className="absolute -top-3 right-1.5 rounded-sm bg-[#16A34A] px-1.5 py-0.5 font-mono text-[9px] font-bold text-white sm:-top-3.5 sm:right-2 sm:text-[10px]">
                   Aman &lt;70%
                 </span>
               </div>

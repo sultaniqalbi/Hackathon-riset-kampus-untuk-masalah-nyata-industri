@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, verifyPassword } from "@/lib/password";
-import { assertSafeText } from "@/lib/sanitize";
+import { hashPassword, validateStrongPassword, verifyPassword } from "@/lib/password";
+import { assertSafeText, checkRateLimit } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,14 @@ export async function PATCH(req: Request) {
     return NextResponse.json(
       { error: "Fitur ubah akun hanya tersedia untuk akun Warga dan Admin TPS/TPA." },
       { status: 403 }
+    );
+  }
+
+  const rl = checkRateLimit(`account_patch:${session.user.id}`, 8, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak permintaan ubah akun. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429 }
     );
   }
 
@@ -54,13 +62,11 @@ export async function PATCH(req: Request) {
     name: parsed.data.name,
   };
 
-  const nextPass = (parsed.data.newPassword || "").trim();
+  const nextPass = parsed.data.newPassword || "";
   if (nextPass.length > 0) {
-    if (nextPass.length < 8 || nextPass.length > 128) {
-      return NextResponse.json(
-        { error: "Kata sandi baru minimal 8 karakter." },
-        { status: 400 }
-      );
+    const pwErr = validateStrongPassword(nextPass);
+    if (pwErr) {
+      return NextResponse.json({ error: pwErr }, { status: 400 });
     }
     if (user.passwordHash) {
       const curr = parsed.data.currentPassword || "";

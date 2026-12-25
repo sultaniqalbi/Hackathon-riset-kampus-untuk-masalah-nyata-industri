@@ -381,7 +381,7 @@ export function AiRecommenderClient() {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={runInference} className="space-y-5 rounded-xl border border-[#D1DDD9] bg-white p-6">
+      <form onSubmit={runInference} className="space-y-5 rounded-xl border border-[#D1DDD9] bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-[#1B2A28]">Foto atau Pilih Jenis Sampah</h2>
         </div>
@@ -476,13 +476,13 @@ export function AiRecommenderClient() {
 
         <fieldset>
           <legend className="sr-only">Jenis sampah untuk dianalisis</legend>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
             {WASTE_OPTIONS.map((w) => {
               const checked = selected.includes(w);
               return (
                 <label
                   key={w}
-                  className={`flex min-h-[46px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors ${
+                  className={`flex min-h-[46px] min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm ${
                     checked
                       ? "border-[#1D5C53] bg-[#E6F2EF] text-[#1D5C53]"
                       : "border-[#D1DDD9] bg-[#FFFFFF] text-[#1B2A28] hover:border-[#9EB5AE]"
@@ -501,8 +501,8 @@ export function AiRecommenderClient() {
           </div>
         </fieldset>
 
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="w-56">
+        <div className="flex flex-wrap items-end gap-3 sm:gap-4">
+          <div className="w-full sm:w-56">
             <label htmlFor="ai-weight" className="mb-1 block text-sm font-medium text-[#1B2A28]">
               Perkiraan Berat Sampah (kg)
             </label>
@@ -521,6 +521,7 @@ export function AiRecommenderClient() {
           <MorphButton
             type="submit"
             disabled={selected.length === 0}
+            className="w-full sm:w-auto"
             state={loading ? "loading" : "idle"}
             idleLabel={
               <>

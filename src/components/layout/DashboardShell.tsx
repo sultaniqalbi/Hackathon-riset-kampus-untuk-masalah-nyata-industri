@@ -234,15 +234,33 @@ export function DashboardShell({
 
         {/* Mobile Sticky Header */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-[#1D5C53] px-4 text-white shadow-sm lg:hidden">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-xs font-extrabold text-[#1B2A28]">
-              {initials}
+          {canEditOwnAccount ? (
+            <Link
+              href="/akun"
+              className="flex min-w-0 items-center gap-2.5 rounded-lg py-1 pr-2 transition-colors hover:bg-white/10"
+              title="Buka Pengaturan Akun Saya"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-xs font-extrabold text-[#1B2A28]">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold leading-tight text-white">{user.name}</p>
+                <p className="truncate text-[11px] text-[#E6F2EF]">
+                  {ROLE_BADGE[user.role]} · Akun
+                </p>
+              </div>
+            </Link>
+          ) : (
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-xs font-extrabold text-[#1B2A28]">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold leading-tight text-white">{user.name}</p>
+                <p className="truncate text-[11px] text-[#E6F2EF]">{ROLE_BADGE[user.role]}</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold leading-tight text-white">{user.name}</p>
-              <p className="truncate text-[11px] text-[#E6F2EF]">{ROLE_BADGE[user.role]}</p>
-            </div>
-          </div>
+          )}
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/" })}
@@ -259,7 +277,7 @@ export function DashboardShell({
           className={
             fullBleed
               ? "min-w-0 flex-1 pb-16 lg:pb-0"
-              : "mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-24 lg:px-6 lg:py-7 lg:pb-10"
+              : "mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-5 pb-28 lg:px-6 lg:py-7 lg:pb-10"
           }
         >
           {children}
@@ -268,7 +286,7 @@ export function DashboardShell({
         {/* Mobile Fixed Bottom Navigation Bar */}
         <nav
           aria-label="Navigasi Cepat"
-          className="fixed inset-x-0 bottom-0 z-30 grid h-16 border-t border-[#D1DDD9] bg-white lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid min-h-16 border-t border-[#D1DDD9] bg-white py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
           style={{ gridTemplateColumns: `repeat(${mobileTabs.length}, minmax(0, 1fr))` }}
         >
           {mobileTabs.map((item) => {
@@ -281,15 +299,15 @@ export function DashboardShell({
                 prefetch={true}
                 className={
                   active
-                    ? "flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-[#1D5C53]"
-                    : "flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#4B5E5B]"
+                    ? "flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-bold text-[#1D5C53]"
+                    : "flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-medium text-[#4B5E5B]"
                 }
               >
                 <span className="relative flex h-7 w-12 items-center justify-center">
                   {active && <SharedPill layoutId="dash-mobile-pill" className="rounded-lg bg-[#E6F2EF]" />}
                   <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
                 </span>
-                <span>{item.shortLabel}</span>
+                <span className="max-w-full truncate px-1">{item.shortLabel}</span>
               </Link>
             );
           })}

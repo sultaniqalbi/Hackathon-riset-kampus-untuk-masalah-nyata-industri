@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { hashOtpCode, sendOtpEmail } from "@/lib/mailer";
+import { checkRateLimit, getClientIp } from "@/lib/sanitize";
 
 const requestSchema = z.object({
   email: z.string().trim().email("Format alamat email tidak valid.").max(254),
@@ -16,6 +17,15 @@ const GENERIC_SENT_MSG =
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const ipLimit = checkRateLimit(`forgot_req:${ip}`, 6, 60_000);
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: `Terlalu banyak permintaan dari perangkat ini. Coba lagi dalam ${ipLimit.retryAfterSec} detik.` },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json().catch(() => null);
     const parsed = requestSchema.safeParse(body);
     if (!parsed.success) {
@@ -90,7 +100,11 @@ export async function POST(req: Request) {
 
     const delivery = await sendOtpEmail(email, code);
 
-    if (delivery.mode === "dev_preview" && process.env.NODE_ENV !== "production") {
+    if (
+      delivery.mode === "dev_preview" &&
+      process.env.NODE_ENV !== "production" &&
+      process.env.ALLOW_DEV_OTP_PREVIEW === "true"
+    ) {
       return NextResponse.json({
         ok: true,
         delivery: "dev_preview",

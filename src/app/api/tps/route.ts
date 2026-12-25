@@ -15,7 +15,7 @@ export async function GET() {
         },
         tickets: {
           where: { status: { in: ["BOOKED", "ON_THE_WAY", "AT_TPA"] } },
-          select: { id: true, plateNumber: true, status: true },
+          select: { id: true, status: true },
         },
         deposits: {
           orderBy: { date: "desc" },
@@ -109,8 +109,12 @@ export async function GET() {
             .sort((a, b) => a.distanceKm - b.distanceKm)[0] ?? null
         : null;
 
+    const { qrToken: _omitQrToken, tickets: activeTickets, ...publicTps } = tps;
+    void _omitQrToken;
+
     return {
-      ...tps,
+      ...publicTps,
+      activeTicketCount: activeTickets.length,
       acceptedTypes: JSON.parse(tps.acceptedTypes || "[]") as string[],
       volumeSource: hasLiveDeposits
         ? ("LIVE_PETUGAS" as const)

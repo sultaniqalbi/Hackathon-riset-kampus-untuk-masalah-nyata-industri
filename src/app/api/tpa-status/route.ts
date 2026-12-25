@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiRole } from "@/lib/rbac";
+import { assertSafeText, checkRateLimit } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
 
@@ -37,17 +38,32 @@ export async function GET() {
       note: CONDITION_QUOTA.NORMAL.defaultNote,
     },
   });
-  return NextResponse.json({ status });
+  const { qrToken: _omitQrToken, ...publicStatus } = status;
+  void _omitQrToken;
+  return NextResponse.json({ status: publicStatus });
 }
 
 export async function PATCH(req: Request) {
   const { session, error } = await requireApiRole([Role.PEMANTAU, Role.SUPER_ADMIN]);
   if (error) return error;
 
+  const rl = checkRateLimit(`tpa_status:${session!.user.id}`, 15, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak pembaruan status TPA. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { status: 429 }
+    );
+  }
+
   const body = await req.json().catch(() => null);
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Status kendala TPA tidak valid." }, { status: 400 });
+  }
+
+  if (parsed.data.note) {
+    const xssErr = assertSafeText(parsed.data.note, "catatan kondisi TPA");
+    if (xssErr) return NextResponse.json({ error: xssErr }, { status: 400 });
   }
 
   const preset = CONDITION_QUOTA[parsed.data.condition];
@@ -68,5 +84,7 @@ export async function PATCH(req: Request) {
     },
   });
 
-  return NextResponse.json({ status: updated });
+  const { qrToken: _omitUpdatedQr, ...publicUpdated } = updated;
+  void _omitUpdatedQr;
+  return NextResponse.json({ status: publicUpdated });
 }

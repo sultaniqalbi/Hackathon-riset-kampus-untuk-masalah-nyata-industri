@@ -31,9 +31,10 @@ export default async function LaporanPage() {
   }
 
   const canViewRanking = role === Role.PEMANTAU || role === Role.SUPER_ADMIN;
+  // Fail-closed: ADMIN_TPS wajib terkunci ke assignedTpsId miliknya (tanpa fallback semua laporan bila null)
   const reportWhere =
-    role === Role.ADMIN_TPS && session.user.assignedTpsId
-      ? { OR: [{ assignedTpsId: session.user.assignedTpsId }, { assignedTpsId: null }] }
+    role === Role.ADMIN_TPS
+      ? { assignedTpsId: session.user.assignedTpsId ?? "__unassigned__" }
       : undefined;
 
   const [tpsList, reports] = await Promise.all([

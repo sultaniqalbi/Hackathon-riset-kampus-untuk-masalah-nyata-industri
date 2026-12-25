@@ -122,7 +122,7 @@ export function Footer() {
           </div>
 
           {/* Navigasi & Kebijakan */}
-          <div className="grid grid-cols-2 gap-6 lg:col-span-5">
+          <div className="grid grid-cols-1 gap-8 min-[380px]:grid-cols-2 sm:gap-6 lg:col-span-5">
             <nav aria-label="Navigasi layanan" className="space-y-2.5">
               <h2 className="text-sm font-bold text-white">Layanan</h2>
               <ul className="space-y-1.5 text-sm text-[#E6F2EF]">

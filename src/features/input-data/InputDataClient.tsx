@@ -508,7 +508,7 @@ export function InputDataClient({
         {/* Form Setoran TPS */}
         <form
           onSubmit={handleSingleSubmit}
-          className="space-y-4 rounded-xl border border-[#D1DDD9] bg-white p-6"
+          className="min-w-0 space-y-4 rounded-xl border border-[#D1DDD9] bg-white p-4 sm:p-6"
         >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
@@ -590,11 +590,11 @@ export function InputDataClient({
 
           <div>
             <span className="mb-1.5 block text-xs font-bold text-[#1B2A28]">Jenis Sampah</span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {WASTE_TYPES.map((wt) => (
                 <label
                   key={wt}
-                  className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                  className={`flex min-h-[44px] min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-xs font-semibold transition-colors sm:px-3 ${
                     wasteType === wt
                       ? "border-[#1D5C53] bg-[#E6F2EF] text-[#1D5C53]"
                       : "border-[#D1DDD9] bg-white text-[#4B5E5B]"
@@ -656,7 +656,7 @@ export function InputDataClient({
         </form>
 
         {/* Bukti Foto Kamera / Galeri + Stempel Datasheet Otomatis */}
-        <div className="space-y-4 rounded-xl border border-[#D1DDD9] bg-white p-6">
+        <div className="min-w-0 space-y-4 rounded-xl border border-[#D1DDD9] bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#B45309]">
@@ -789,7 +789,7 @@ export function InputDataClient({
       </div>
 
       {/* Riwayat Setoran Lengkap */}
-      <div className="space-y-4 rounded-xl border border-[#D1DDD9] bg-white p-6">
+      <div className="min-w-0 space-y-4 rounded-xl border border-[#D1DDD9] bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-extrabold text-[#1B2A28]">Riwayat Setoran TPS</h2>
@@ -836,22 +836,27 @@ export function InputDataClient({
             Belum ada riwayat setoran tercatat untuk TPS ini.
           </div>
         ) : (
-          <div className="table-container overflow-hidden rounded-lg border border-[#D1DDD9]">
-            <table className="responsive-table w-full text-left text-sm">
+          <div
+            className="table-wrapper"
+            tabIndex={0}
+            role="region"
+            aria-label="Riwayat setoran TPS"
+          >
+            <table className="responsive-table">
               <thead className="border-b border-[#D1DDD9] bg-[#F9FBF9] text-[11px] font-bold uppercase tracking-wider text-[#4B5E5B]">
                 <tr>
-                  <th className="px-4 py-3">Tanggal &amp; Jam</th>
-                  <th className="px-4 py-3">TPS</th>
-                  <th className="px-4 py-3">Jenis &amp; Berat</th>
-                  <th className="px-4 py-3">Koordinat</th>
-                  <th className="px-4 py-3">Petugas &amp; Catatan</th>
-                  <th className="px-4 py-3">Bukti Foto</th>
+                  <th scope="col" className="px-4 py-3">Tanggal &amp; Jam</th>
+                  <th scope="col" className="px-4 py-3">TPS</th>
+                  <th scope="col" className="px-4 py-3">Jenis &amp; Berat</th>
+                  <th scope="col" className="px-4 py-3">Koordinat</th>
+                  <th scope="col" className="px-4 py-3">Petugas &amp; Catatan</th>
+                  <th scope="col" className="px-4 py-3">Bukti Foto</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D1DDD9]">
                 {pagedDeposits.map((d) => (
                   <tr key={d.id} className="hover:bg-[#F9FBF9]">
-                    <td data-label="Tanggal" className="px-4 py-3 whitespace-nowrap">
+                    <th scope="row" className="px-4 py-3 text-left font-normal sm:whitespace-nowrap">
                       <div className="font-semibold text-[#1B2A28]">
                         {new Date(d.date).toLocaleDateString("id-ID", {
                           day: "2-digit",
@@ -866,19 +871,23 @@ export function InputDataClient({
                         })}{" "}
                         WIB
                       </div>
-                    </td>
+                    </th>
                     <td data-label="TPS" className="px-4 py-3">
-                      <div className="font-semibold text-[#1B2A28]">
-                        {d.tps.code} — {d.tps.name}
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#1B2A28]">
+                          {d.tps.code} — {d.tps.name}
+                        </div>
+                        <div className="text-xs text-[#4B5E5B]">{d.tps.kecamatan}</div>
                       </div>
-                      <div className="text-xs text-[#4B5E5B]">{d.tps.kecamatan}</div>
                     </td>
-                    <td data-label="Muatan" className="px-4 py-3 whitespace-nowrap">
-                      <span className="inline-block rounded bg-[#E6F2EF] px-2 py-0.5 text-xs font-bold text-[#1D5C53]">
-                        {d.wasteType}
-                      </span>
-                      <div className="mt-1 font-mono text-sm font-bold tabular-nums text-[#1B2A28]">
-                        {d.volumeKg.toLocaleString("id-ID")} kg
+                    <td data-label="Muatan" className="px-4 py-3 sm:whitespace-nowrap">
+                      <div className="min-w-0">
+                        <span className="inline-block rounded bg-[#E6F2EF] px-2 py-0.5 text-xs font-bold text-[#1D5C53]">
+                          {d.wasteType}
+                        </span>
+                        <div className="mt-1 font-mono text-sm font-bold tabular-nums text-[#1B2A28]">
+                          {d.volumeKg.toLocaleString("id-ID")} kg
+                        </div>
                       </div>
                     </td>
                     <td data-label="Koordinat" className="px-4 py-3 font-mono text-xs tabular-nums text-[#4B5E5B]">
@@ -887,17 +896,19 @@ export function InputDataClient({
                         : "Belum tercatat"}
                     </td>
                     <td data-label="Petugas" className="px-4 py-3 text-xs">
-                      <div className="font-semibold text-[#1B2A28]">
-                        {d.createdBy?.name || "Petugas TPS"}
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#1B2A28]">
+                          {d.createdBy?.name || "Petugas TPS"}
+                        </div>
+                        <div className="text-[#4B5E5B]">{d.notes || "—"}</div>
                       </div>
-                      <div className="text-[#4B5E5B]">{d.notes || "—"}</div>
                     </td>
                     <td data-label="Bukti Foto" className="px-4 py-3">
                       {d.photoUrl ? (
                         <button
                           type="button"
                           onClick={() => openPhotoModal(d.photoUrl!)}
-                          className="group relative h-12 w-16 overflow-hidden rounded-md border border-[#D1DDD9]"
+                          className="group relative h-12 w-16 shrink-0 overflow-hidden rounded-md border border-[#D1DDD9]"
                           title="Klik untuk perbesar foto datasheet"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -929,7 +940,7 @@ export function InputDataClient({
       {/* Modal Preview Foto Bukti Full */}
       <dialog
         ref={photoDialogRef}
-        className="m-auto max-w-3xl rounded-xl border border-[#D1DDD9] bg-white p-0 shadow-2xl backdrop:bg-black/60"
+        className="m-auto w-[min(768px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-0 shadow-2xl backdrop:bg-black/60"
       >
         <div className="flex items-center justify-between border-b border-[#D1DDD9] px-4 py-3">
           <h3 className="text-sm font-bold text-[#1B2A28]">Bukti Foto Datasheet Setoran</h3>

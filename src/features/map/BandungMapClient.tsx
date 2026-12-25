@@ -1068,12 +1068,12 @@ export function BandungMapClient({
         </div>
       )}
 
-      {/* Floating Minimal Control Bar (Top Left) */}
-      <div className="absolute top-3 left-3 right-14 z-10 flex flex-wrap items-center gap-2">
+      {/* Floating Minimal Control Bar (Top Left — horizontal scroll di mobile agar tidak menutup peta) */}
+      <div className="absolute top-3 left-3 right-14 z-10 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible">
         <div
           role="tablist"
           aria-label="Layer peta"
-          className="flex flex-wrap gap-1 rounded-xl border border-[#D1DDD9] bg-white p-1 shadow-sm"
+          className="flex shrink-0 flex-nowrap gap-1 rounded-xl border border-[#D1DDD9] bg-white p-1 shadow-sm"
         >
           {[
             { id: "tps" as const, label: "TPS & Wilayah", icon: MapPin, show: true },
@@ -1113,8 +1113,8 @@ export function BandungMapClient({
             onClick={() => setShowAllData((v) => !v)}
             className={
               showAllData
-                ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#1D5C53] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#15453E]"
-                : "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
+                ? "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1D5C53] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors duration-150 hover:bg-[#15453E]"
+                : "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
             }
           >
             {showAllData ? (
@@ -1132,8 +1132,8 @@ export function BandungMapClient({
             onClick={() => setShowOtherTps((v) => !v)}
             className={
               showOtherTps
-                ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#D97706] px-3.5 py-2 text-xs font-bold text-[#1B2A28] shadow-sm transition-colors duration-150 hover:bg-[#C76C06]"
-                : "inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
+                ? "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#D97706] px-3.5 py-2 text-xs font-bold text-[#1B2A28] shadow-sm transition-colors duration-150 hover:bg-[#C76C06]"
+                : "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
             }
           >
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1150,7 +1150,7 @@ export function BandungMapClient({
           <button
             type="button"
             onClick={refreshWargaGps}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs font-bold text-[#1D5C53] shadow-sm transition-colors duration-150 hover:bg-[#E6F2EF]"
           >
             <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{wargaGpsActive ? "Perbarui GPS" : "Gunakan Lokasi Saya"}</span>
@@ -1166,7 +1166,7 @@ export function BandungMapClient({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-2 bottom-2 left-2 z-20 max-h-[58vh] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-3.5 shadow-lg md:top-16 md:right-3 md:bottom-4 md:left-auto md:max-h-none md:w-96 md:p-4"
+            className="absolute right-2 bottom-2 left-2 z-20 max-h-[56vh] overflow-y-auto rounded-xl border border-[#D1DDD9] bg-white p-3.5 pb-16 shadow-lg md:top-28 md:right-3 md:bottom-4 md:left-auto md:max-h-none md:w-80 md:p-4 lg:top-16 lg:w-96"
           >
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#D1DDD9] pb-2.5">
             <span className="text-xs font-bold text-[#1D5C53]">
@@ -1846,19 +1846,19 @@ export function BandungMapClient({
                       <option key={t.id} value={t.id}>{t.code} — {t.name}</option>
                     ))}
                   </select>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input
                       type="date"
                       aria-label="Tanggal Slot"
                       value={slotDate}
                       onChange={(e) => setSlotDate(e.target.value)}
-                      className="min-h-[38px] rounded-lg border border-[#D1DDD9] px-2"
+                      className="min-h-[38px] w-full min-w-0 rounded-lg border border-[#D1DDD9] px-2"
                     />
                     <select
                       aria-label="Pilih Slot Waktu"
                       value={slotWindow}
                       onChange={(e) => setSlotWindow(e.target.value)}
-                      className="min-h-[38px] rounded-lg border border-[#D1DDD9] px-2"
+                      className="min-h-[38px] w-full min-w-0 rounded-lg border border-[#D1DDD9] px-2"
                     >
                       {TRUCK_TIME_SLOTS.map((s) => {
                         const used = slotCounts.get(s) ?? 0;
@@ -1870,14 +1870,14 @@ export function BandungMapClient({
                       })}
                     </select>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input
                       type="text"
                       required
                       placeholder="No. Polisi"
                       value={plateNumber}
                       onChange={(e) => setPlateNumber(e.target.value)}
-                      className="min-h-[38px] rounded-lg border border-[#D1DDD9] px-2.5"
+                      className="min-h-[38px] w-full min-w-0 rounded-lg border border-[#D1DDD9] px-2.5"
                     />
                     <input
                       type="text"
@@ -1885,7 +1885,7 @@ export function BandungMapClient({
                       placeholder="Nama Sopir"
                       value={driverName}
                       onChange={(e) => setDriverName(e.target.value)}
-                      className="min-h-[38px] rounded-lg border border-[#D1DDD9] px-2.5"
+                      className="min-h-[38px] w-full min-w-0 rounded-lg border border-[#D1DDD9] px-2.5"
                     />
                   </div>
                   <input
@@ -1986,9 +1986,9 @@ export function BandungMapClient({
         )}
       </AnimatePresence>
 
-      {/* Pop-up Legenda Peta Lengkap di Samping Kiri Bawah (sembunyikan di HP saat drawer terbuka agar tidak tabrakan) */}
+      {/* Pop-up Legenda Peta Lengkap di Samping Kiri Bawah (di atas ScaleControl & bebas tabrak FAB chat) */}
       <div
-        className={`pointer-events-auto absolute bottom-3 left-2.5 z-10 max-w-[calc(100%-1.25rem)] sm:bottom-4 sm:left-4 ${
+        className={`pointer-events-auto absolute bottom-10 left-2.5 z-10 max-w-[calc(100%-5rem)] sm:bottom-11 sm:left-4 sm:max-w-[calc(100%-2rem)] ${
           drawerOpen ? "hidden md:block" : ""
         }`}
       >
@@ -2014,7 +2014,7 @@ export function BandungMapClient({
           </div>
 
           {legendOpen && (
-            <div className="grid grid-cols-1 gap-3 p-3 text-[11px] sm:grid-cols-3 sm:gap-4">
+            <div className="grid max-h-[42vh] grid-cols-1 gap-3 overflow-y-auto p-3 text-[11px] sm:grid-cols-3 sm:gap-4">
               {/* Kolom 1: Status TPS & Warna Poligon (klik untuk buka tab TPS / toggle poligon) */}
               <div className="space-y-1.5">
                 <button

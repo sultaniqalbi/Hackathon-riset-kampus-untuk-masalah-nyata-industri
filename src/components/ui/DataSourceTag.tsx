@@ -54,7 +54,7 @@ export function DataSourceTag({
   if (compact) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass} ${className}`.trim()}
+        className={`inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${meta.badgeClass} ${className}`.trim()}
       >
         <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
         <span>{meta.label}</span>
