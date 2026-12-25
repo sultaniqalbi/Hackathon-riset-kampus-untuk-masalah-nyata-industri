@@ -135,8 +135,8 @@ export function ChatbotWidget() {
       const aiRes = await fetch("/api/bantuan-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Hard client SLA < 2 detik (1850ms) supaya indikator "Mengetik..." tidak pernah lewat 2 detik
-        signal: AbortSignal.timeout(1850),
+        // Hard client SLA < 2 detik (1920ms) supaya indikator "Mengetik..." tidak pernah lewat 2 detik
+        signal: AbortSignal.timeout(1920),
         body: JSON.stringify({
           message: raw,
           history: priorHistory,

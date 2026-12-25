@@ -12,8 +12,8 @@ import {
 export const dynamic = "force-dynamic";
 export const maxDuration = 10;
 
-// Hard SLA <= 2 detik: batas tunggu LLM maksimal 1500ms, sisanya langsung dijawab Graphify Engine lokal (<5ms)
-const LLM_HARD_TIMEOUT_MS = 1500;
+// Hard SLA <= 2 detik: batas tunggu LLM maksimal 1720ms, sisanya langsung dijawab Graphify Engine lokal (<5ms)
+const LLM_HARD_TIMEOUT_MS = 1720;
 
 const historyItemSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -82,6 +82,17 @@ export async function POST(req: Request) {
       reply: INJECTION_REJECT_REPLY,
       rejected: true,
       source: "injection_guard",
+    });
+  }
+
+  // Layer 1b: Tolak instan topik eksplisit di luar GeoSirkul (jodoh/bini, judi, koding, resep, game, dll.) dalam <5ms
+  const preCheck = buildLocalGraphifyReply(message, []);
+  if (preCheck.rejected && /\b(bini|bojo|istri|suami|pacar|mantan|jodoh|ayang|cinta|gebetan|si\s+dia|curhat|resep|masak|politik|presiden|kripto|bitcoin|saham|judi|slot|gacor|pinjol|mobile\s+legends|valorant|free\s+fire|pubg|roblox|python|javascript|coding|koding|skripsi|matematika|fisika)\b/i.test(message)) {
+    return NextResponse.json({
+      reply: preCheck.reply,
+      rejected: true,
+      provider: "domain-guard",
+      model: "instant-block",
     });
   }
 

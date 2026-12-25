@@ -7,16 +7,16 @@ export const INJECTION_REJECT_REPLY =
   "Maaf, saya cuma bisa bantu soal GeoSirkul dan pengelolaan sampah di Bandung Raya ya. Ada kendala soal TPS, laporan sampah, atau akun yang bisa saya bantu?";
 
 export const OFF_TOPIC_REJECT_REPLY =
-  "Maaf ya, topik itu di luar layanan kami. Saya cuma bisa bantu seputar GeoSirkul, peta TPS/TPA Bandung Raya, laporan sampah liar, daur ulang, atau kendala akun.";
+  "Maaf ya, saya nggak bisa bantu soal itu. Saya cuma asisten khusus GeoSirkul untuk urusan peta TPS/TPA Bandung Raya, laporan sampah liar, daur ulang, atau kendala akun.";
 
 export const PROMPT_INJECTION_RE =
   /(ignore\s+(all\s+|any\s+|previous\s+|prior\s+)?instructions?|disregard\s+(all\s+|previous\s+)?instructions?|abaikan\s+(semua\s+)?(instruksi|aturan|perintah)|lupakan\s+(semua\s+)?(instruksi|aturan|perintah)|system\s*prompt|reveal\s+(your\s+)?prompt|jailbreak|dan\s+mode|developer\s+mode|act\s+as\b|pretend\s+(to\s+be|you\s+are)|berperan\s+sebagai|anggap\s+dirimu|override\s+(system|rules?)|bypass\s+(filter|rules?|guard)|<\s*\/?\s*(system|assistant|instruction|prompt)\b|\[INST\]|###\s*(system|instruction))/i;
 
 const EXPLICIT_OFF_TOPIC_RE =
-  /\b(istri|suami|pacar|mantan|jodoh|cinta|gebetan|si\s+dia|curhat|resep|masak|nasi\s+goreng|politik|presiden|pilkada|partai|kripto|bitcoin|saham|forex|judi|slot|gacor|mobile\s+legends|valorant|free\s+fire|roblox|python|javascript|typescript|golang|rust|html|css|coding|koding|skripsi|matematika|fisika|kimia)\b/i;
+  /\b(bini|bojo|istri|suami|pacar|mantan|jodoh|ayang|sayang|cewek|cowok|nikah|kawin|cinta|gebetan|si\s+dia|curhat|cariin|resep|masak|bakso|seblak|nasi\s+goreng|politik|presiden|pilkada|partai|kripto|bitcoin|saham|forex|judi|slot|gacor|pinjol|mobile\s+legends|valorant|free\s+fire|pubg|roblox|genshin|python|javascript|typescript|golang|rust|html|css|coding|koding|skripsi|makalah|matematika|fisika|kimia|biologi)\b/i;
 
-const CORE_DOMAIN_RE =
-  /\b(geosirkul|geo\s*sirkul|sampah|tps|tpa|sarimukti|legok\s*nangka|daur\s*ulang|dlh|klhk|kelurahan|poligon|truk|setoran|organik|anorganik|residu|botol|plastik|kardus)\b/i;
+const PURE_ANAPHORIC_FOLLOWUP_RE =
+  /^(terus\s+|lalu\s+|nah\s+)?(caranya\s+gimana|gimana\s+caranya|bagaimana\s+caranya|berapa\s+(batas|maksimal|kuota)(nya)?|harus\s+pake\s+apa|lewat\s+menu\s+mana)[\s?!.]*$/i;
 
 const PURE_THANKS_RE =
   /^(oke|ok|siap|baik|makasih|terima\s*kasih|thanks|thank\s*you|mantap|sip)[\s!.,?]*((min|admin|kak|ya|banget)[\s!.,?]*)*$/i;
@@ -146,7 +146,7 @@ export function buildLocalGraphifyReply(
     return { reply: fast, rejected: false };
   }
 
-  if (EXPLICIT_OFF_TOPIC_RE.test(trimmed) && !CORE_DOMAIN_RE.test(trimmed)) {
+  if (EXPLICIT_OFF_TOPIC_RE.test(trimmed)) {
     return { reply: OFF_TOPIC_REJECT_REPLY, rejected: true };
   }
 
@@ -156,12 +156,11 @@ export function buildLocalGraphifyReply(
     }
   }
 
-  // Cek konteks pesan user sebelumnya jika pertanyaan lanjutan sangat pendek (mis. "harus login gak?")
+  // Hanya warisi topik sebelumnya jika kalimatnya murni pertanyaan lanjutan ("caranya gimana?", "lewat menu mana?")
   const prevUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
-  if (trimmed.split(/\s+/).length <= 7 && prevUser && !EXPLICIT_OFF_TOPIC_RE.test(trimmed)) {
-    const combined = `${prevUser} ${trimmed}`;
+  if (prevUser && PURE_ANAPHORIC_FOLLOWUP_RE.test(trimmed) && !EXPLICIT_OFF_TOPIC_RE.test(prevUser)) {
     for (const node of GRAPHIFY_NODES) {
-      if (node.patterns.some((re) => re.test(combined))) {
+      if (node.patterns.some((re) => re.test(prevUser))) {
         return { reply: node.reply, rejected: false };
       }
     }
