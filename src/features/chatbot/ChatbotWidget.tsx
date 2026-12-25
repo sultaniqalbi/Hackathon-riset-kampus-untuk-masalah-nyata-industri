@@ -140,6 +140,7 @@ export function ChatbotWidget() {
         body: JSON.stringify({
           message: raw,
           history: priorHistory,
+          pagePath: pathname ?? "/",
         }),
       });
       const aiData = (await aiRes.json().catch(() => ({}))) as {

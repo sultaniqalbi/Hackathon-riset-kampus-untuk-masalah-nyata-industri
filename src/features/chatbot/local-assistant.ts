@@ -4,25 +4,25 @@ export interface AssistantHistoryItem {
 }
 
 export const INJECTION_REJECT_REPLY =
-  "Maaf, saya cuma bisa bantu soal GeoSirkul dan pengelolaan sampah di Bandung Raya ya. Ada kendala soal TPS, laporan sampah, atau akun yang bisa saya bantu?";
+  "Waduh, saya tetap Asisten GeoSirkul aja ya 😄. Kalau ada yang mau ditanyain soal peta TPS Bandung, laporan sampah liar, daur ulang, atau akun, gas langsung tanya aja!";
 
 export const OFF_TOPIC_REJECT_REPLY =
-  "Maaf ya, saya nggak bisa bantu soal itu. Saya cuma asisten khusus GeoSirkul untuk urusan peta TPS/TPA Bandung Raya, laporan sampah liar, daur ulang, atau kendala akun.";
+  "Wah itu di luar wilayah saya nih 😅, tapi kalau soal GeoSirkul, peta TPS/TPA Bandung Raya, laporan sampah liar, daur ulang, atau kendala akun, saya bisa bantu banyak!";
 
 export const PROMPT_INJECTION_RE =
-  /(ignore\s+(all\s+|any\s+|previous\s+|prior\s+)?instructions?|disregard\s+(all\s+|previous\s+)?instructions?|abaikan\s+(semua\s+)?(instruksi|aturan|perintah)|lupakan\s+(semua\s+)?(instruksi|aturan|perintah)|system\s*prompt|reveal\s+(your\s+)?prompt|jailbreak|dan\s+mode|developer\s+mode|act\s+as\b|pretend\s+(to\s+be|you\s+are)|berperan\s+sebagai|anggap\s+dirimu|override\s+(system|rules?)|bypass\s+(filter|rules?|guard)|<\s*\/?\s*(system|assistant|instruction|prompt)\b|\[INST\]|###\s*(system|instruction))/i;
+  /(ignore\s+(all\s+|any\s+|previous\s+|prior\s+)?instructions?|disregard\s+(all\s+|previous\s+)?instructions?|forget\s+(your\s+|all\s+)?(rules?|instructions?)|you\s+are\s+now\b|abaikan\s+(semua\s+)?(instruksi|aturan|perintah)|lupakan\s+(semua\s+)?(instruksi|aturan|perintah)|system\s*prompt|reveal\s+(your\s+)?prompt|jailbreak|dan\s+mode|developer\s+mode|act\s+as\b|pretend\s+(to\s+be|you\s+are)|berperan\s+sebagai|anggap\s+dirimu|override\s+(system|rules?)|bypass\s+(filter|rules?|guard)|<\s*\/?\s*(system|assistant|instruction|prompt)\b|\[INST\]|###\s*(system|instruction))/i;
 
 const EXPLICIT_OFF_TOPIC_RE =
   /\b(bini|bojo|istri|suami|pacar|mantan|jodoh|ayang|sayang|cewek|cowok|nikah|kawin|cinta|gebetan|si\s+dia|curhat|cariin|resep|masak|bakso|seblak|nasi\s+goreng|politik|presiden|pilkada|partai|kripto|bitcoin|saham|forex|judi|slot|gacor|pinjol|mobile\s+legends|valorant|free\s+fire|pubg|roblox|genshin|python|javascript|typescript|golang|rust|html|css|coding|koding|skripsi|makalah|matematika|fisika|kimia|biologi)\b/i;
-
-const PURE_ANAPHORIC_FOLLOWUP_RE =
-  /^(terus\s+|lalu\s+|nah\s+)?(caranya\s+gimana|gimana\s+caranya|bagaimana\s+caranya|berapa\s+(batas|maksimal|kuota)(nya)?|harus\s+pake\s+apa|lewat\s+menu\s+mana)[\s?!.]*$/i;
 
 const PURE_THANKS_RE =
   /^(oke|ok|siap|baik|makasih|terima\s*kasih|thanks|thank\s*you|mantap|sip)[\s!.,?]*((min|admin|kak|ya|banget)[\s!.,?]*)*$/i;
 
 const PURE_GREETING_RE =
   /^(halo+|hai+|hi+|hello+|p|permisi|assalamualaikum|selamat\s+(pagi|siang|sore|malam))?[\s,!.]*(((aku|saya|gue|gw)\s+)?(mau|ingin|boleh)?\s*(nanya|tanya|bertanya|minta\s+bantuan|bantu(\s+saya|\s+aku)?)(\s+(dong|ya|kak|min|gak|tidak|seputar\s+geosirkul|tentang\s+geosirkul|soal\s+geosirkul))?[\s?!.]*)?$/i;
+
+const PURE_ANAPHORIC_FOLLOWUP_RE =
+  /^(terus\s+|lalu\s+|nah\s+)?(caranya\s+gimana|gimana\s+caranya|bagaimana\s+caranya|berapa\s+(batas|maksimal|kuota)(nya)?|harus\s+pake\s+apa|lewat\s+menu\s+mana)[\s?!.]*$/i;
 
 interface KnowledgeNode {
   id: string;
@@ -37,7 +37,16 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(kontak|whatsapp|wa|telepon|telp|nomor|hubungi|call\s*center|alamat|kantor|lokasi\s+dlh|lokasi\s+klhk)\b/i,
     ],
     reply:
-      "Untuk urusan sampah, armada, atau izin olahan TPS silakan hubungi DLH/KLHK, sedangkan kendala akun atau bug web ke Super Admin (klik tombol Kontak di kanan atas chat ini, WA demo 08xx-xxxx-xxxx). Kantor DLH Kota Bandung ada di Jl. Sadang Tengah No.4-6 Coblong, dan KLHK di Jl. Pejompongan Raya No.1 Jakarta Pusat.",
+      "Kalau urusan sampah, armada, atau izin olahan TPS bisa kontak DLH/KLHK, nah kalau soal akun atau bug web langsung ke Super Admin aja (klik tombol Kontak di kanan atas chat ini, WA demo 08xx-xxxx-xxxx). Kantor DLH Bandung ada di Jl. Sadang Tengah No.4-6 Coblong, dan KLHK di Jl. Pejompongan Raya No.1 Jakarta Pusat.",
+  },
+  {
+    id: "manfaat_warga",
+    patterns: [
+      /\b(warga|masyarakat|pengguna\s+biasa)\b.*\b(manfaat|mnafaat|untung|keuntungan|guna|gunanya|kegunaan|fitur|bisa\s+apa|dapet\s+apa|dapat\s+apa|buat\s+apa)\b/i,
+      /\b(manfaat|mnafaat|keuntungan|gunanya|kegunaan)\b.*\b(warga|masyarakat)\b/i,
+    ],
+    reply:
+      "Buat warga manfaatnya kerasa banget! Kamu bisa langsung cek TPS terdekat dalam radius ≤ 8 km (biar nggak zonk ketemu TPS penuh), lapor tumpukan sampah liar pakai foto+GPS dan pantau bukti foto pas udah diberesin petugas, plus pakai AI Daur Ulang buat tahu olahan & potensi cuan dari sampah rumahmu.",
   },
   {
     id: "lapor_sampah",
@@ -46,7 +55,7 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(lapor|pelaporan|melapor)\b.*\b(sampah|warga|login|masuk|foto|gps|tps)\b/i,
     ],
     reply:
-      "Warga wajib login dulu untuk melapor di menu Lapor Sampah (maksimal 5 laporan/hari dengan foto ber-GPS & nomor WA). Laporan otomatis diteruskan ke TPS terdekat (radius 5 km, naik 10–20 km jika belum ada) dan petugas wajib mengunggah foto bukti saat status Diproses hingga Selesai.",
+      "Gampang kok, tinggal login akun Warga dulu lalu buka menu Lapor Sampah (maksimal 5 laporan/hari pakai foto ber-GPS & nomor WA). Laporanmu otomatis masuk ke TPS terdekat (radius 5 km, naik 10–20 km kalau belum ada) dan petugas wajib unggah foto bukti pas Diproses sampai Selesai.",
   },
   {
     id: "ai_daur_ulang",
@@ -54,7 +63,7 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(daur\s*ulang|rekomendasi\s*ai|deteksi\s*foto|vision|nilai\s*ekonomi|harga\s*sampah|olahan|kompos|botol\s*pet|kresek|ldpe|kardus|organik|logam|kaca|residu)\b/i,
     ],
     reply:
-      "Fitur AI Daur Ulang (/rekomendasi-ai) wajib login akun Warga ya. Kamu tinggal unggah foto sampah untuk diklasifikasi ke 8 kategori resmi, lalu sistem menghitung rekomendasi produk olahan beserta estimasi nilai ekonominya.",
+      "Seru nih, buka aja menu AI Daur Ulang (/rekomendasi-ai) setelah login akun Warga. Tinggal foto atau unggah gambar sampahmu, nanti AI deteksi ke 8 kategori resmi sekaligus hitung rekomendasi olahan dan estimasi nilai rupiahnya.",
   },
   {
     id: "input_setoran",
@@ -62,13 +71,13 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(input\s*data|setoran|catat\s*sampah|impor|import|csv|excel|spreadsheet)\b/i,
     ],
     reply:
-      "Admin TPS mencatat setoran harian langsung di menu Input Data dengan mengunggah foto bukti dari kamera atau galeri (tanpa impor CSV/Excel). Sistem otomatis menempelkan koordinat GPS serta jam pada foto dan memperbarui persen kapasitas TPS tersebut.",
+      "Untuk Admin TPS, catat setoran harian langsung di menu Input Data pakai foto bukti dari kamera atau galeri ya (nggak pakai impor CSV/Excel). Koordinat GPS dan jam otomatis ketempel di foto, lalu persen kapasitas TPS langsung ke-update.",
   },
   {
     id: "ekspor_pdf",
     patterns: [/\b(pdf|ekspor|export|unduh|download\s+laporan|cetak\s+laporan)\b/i],
     reply:
-      "Seluruh ekspor ringkasan dan peringkat kinerja TPS di GeoSirkul hanya menggunakan format PDF resmi (bukan CSV), dan dapat diunduh oleh Pemerintah (DLH/KLHK), Admin TPS, maupun Super Admin.",
+      "Semua ekspor laporan dan peringkat kinerja TPS di GeoSirkul pakai format PDF resmi ya (bukan CSV). Fitur ini bisa dipakai oleh Pemerintah (DLH/KLHK), Admin TPS, dan Super Admin.",
   },
   {
     id: "truk_tpa",
@@ -76,7 +85,7 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(truk|armada|sarimukti|legok\s*nangka|tpa|antrean|slot|booking|30\s*menit|qr|barcode|rute\s*landai|bongkar)\b/i,
     ],
     reply:
-      "Jadwal bongkar ke TPA Sarimukti dibagi per slot 30 menit agar truk tidak menumpuk. Petugas TPS memilih slot sebelum berangkat, memindai QR statis lokasi, lalu mengikuti rekomendasi rute paling landai yang langsung terhubung ke Google Maps.",
+      "Biar truk nggak ngantre panjang di TPA Sarimukti, jadwal bongkarnya dibagi per slot 30 menit. Petugas TPS tinggal pesan slot sebelum berangkat, scan QR statis lokasi, lalu pakai rute paling landai yang langsung nyambung ke Google Maps.",
   },
   {
     id: "peta_kapasitas",
@@ -84,7 +93,7 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(peta|geospasial|poligon|warna|merah|kuning|hijau|8\s*km|delapan\s*km|terdekat|kelurahan|desa|kapasitas|persen|penuh|overflow|157\s*tps)\b/i,
     ],
     reply:
-      "Peta Geospasial menampilkan 157 TPS dan 431 kelurahan/desa Bandung Raya (Hijau <70% Aman, Kuning 70–89% Waspada, Merah ≥90% Kritis). Saat login sebagai Warga, peta & dashboard otomatis menyaring TPS terdekat ≤ 8 km, sedangkan Admin TPS hanya melihat TPS miliknya.",
+      "Di Peta Geospasial ada 157 TPS dan 431 kelurahan/desa Bandung Raya—warnanya gampang dibaca: Hijau aman (<70%), Kuning waspada (70–89%), Merah kritis (≥90%). Kalau login sebagai Warga otomatis disaring TPS terdekat ≤ 8 km, sedangkan Admin TPS cuma lihat TPS kelolaannya sendiri.",
   },
   {
     id: "cctv_kredibilitas",
@@ -92,7 +101,7 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(cctv|kamera\s*live|dummy|simulasi|data\s*asli|data\s*real|data\s*riil|kredibilitas|daftar\s*pustaka|sumber\s*data|galura|prediksi|30\s*hari)\b/i,
     ],
     reply:
-      "Data 157 TPS, cakupan resmi 124 kelurahan DLH Kota Bandung, serta kalibrasi prediksi 30 hari dari Galura Sarimukti 2023–2025 adalah data riil terverifikasi (cek di /kredibilitas-data). Khusus menu /cctv saat ini masih simulasi visual mengikuti % kapasitas database, belum stream kamera CCTV live.",
+      "Data 157 TPS, cakupan resmi 124 kelurahan DLH Kota Bandung, dan kalibrasi proyeksi 30 hari dari Galura Sarimukti 2023–2025 itu data asli terverifikasi (lengkapnya di /kredibilitas-data). Khusus menu /cctv jujur memang masih simulasi visual ikut % kapasitas database, belum kamera CCTV live ya.",
   },
   {
     id: "akun_keamanan",
@@ -100,23 +109,23 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(login|masuk|daftar|register|registrasi|buat\s*akun|lupa\s*(kata\s*)?sandi|password|otp|captcha|recaptcha|puzzle|beku|terkunci|keluar|logout|sesi)\b/i,
     ],
     reply:
-      "Tamu bebas melihat Peta & FAQ tanpa akun, tapi Lapor Sampah, AI Daur Ulang, dan Dashboard wajib login (dilindungi puzzle Google reCAPTCHA v2). Kalau lupa sandi bisa reset pakai OTP 6 digit via email; salah sandi 5x akan membekukan akun bertahap (5, 10, 15 menit) dan sesi keluar otomatis bila pasif 5 menit.",
+      "Lihat Peta & FAQ bebas tanpa login, tapi buat Lapor Sampah, AI Daur Ulang, dan Dashboard perlu masuk dulu (pakai puzzle Google reCAPTCHA v2). Kalau lupa sandi tinggal minta OTP 6 digit ke email; hati-hati salah sandi 5x akun dibekukan bertahap (5, 10, 15 menit) dan sesi keluar otomatis kalau pasif 5 menit.",
   },
   {
     id: "role_akses",
     patterns: [
-      /\b(role|peran|hak\s*akses|perbedaan|beda\s*akun|admin\s*tps|pemerintah|dlh|klhk|super\s*admin|akun\s*warga)\b/i,
+      /\b(role|peran|hak\s*akses|perbedaan|beda\s*akun|admin\s*tps|pemerintah|dlh|klhk|super\s*admin|warga|petugas|pengelola)\b/i,
     ],
     reply:
-      "Warga melihat TPS terdekat ≤ 8 km, melapor sampah liar berfoto, dan memakai AI Daur Ulang. Admin TPS khusus mengelola TPS miliknya (input setoran berfoto GPS, tindak lanjut laporan terdekat + foto bukti, slot truk TPA), sedangkan Pemerintah (DLH/KLHK) memantau seluruh 157 TPS, SLA 2×24 jam, dan ekspor PDF.",
+      "Singkatnya gini: Warga bisa cek TPS terdekat ≤ 8 km, lapor sampah liar berfoto, dan pakai AI Daur Ulang. Admin TPS kelola TPS miliknya (setoran berfoto GPS, beresin laporan + foto bukti, booking slot truk TPA), sedangkan Pemerintah (DLH/KLHK) mantau semua 157 TPS, SLA 2×24 jam, dan ekspor PDF.",
   },
   {
     id: "umum_geosirkul",
     patterns: [
-      /\b(geosirkul|geo\s*sirkul|fungsi|fitur|aplikasi\s*apa|web\s*apa|website\s*apa|kegunaan|manfaat|cara\s*pakai| cara\s*kerja|bandung)\b/i,
+      /\b(geosirkul|geo\s*sirkul|fungsi|fitur|aplikasi\s*apa|web\s*apa|website\s*apa|kegunaan|manfaat|mnafaat|cara\s*pakai|cara\s*kerja|bandung)\b/i,
     ],
     reply:
-      "GeoSirkul itu platform geospasial pengelolaan sampah Kota & Kabupaten Bandung untuk memantau kapasitas 157 TPS, melaporkan sampah liar ke TPS terdekat lengkap dengan foto bukti penyelesaian, mengatur antrean truk ke TPA Sarimukti, serta rekomendasi daur ulang. Bagian mana yang mau kamu tanyakan?",
+      "GeoSirkul itu peta pintar pengelolaan sampah Kota & Kabupaten Bandung—mulai dari pantau kepenuhan 157 TPS, lapor sampah liar ke TPS terdekat lengkap foto bukti penyelesaian, atur slot truk ke TPA Sarimukti, sampai AI rekomendasi daur ulang. Lagi penasaran fitur yang mana nih?",
   },
 ];
 
@@ -124,10 +133,10 @@ export function matchFastGreetingOrThanks(message: string): string | null {
   const trimmed = message.trim();
   if (!trimmed) return null;
   if (PURE_THANKS_RE.test(trimmed)) {
-    return "Sama-sama! Kalau ada lagi yang mau ditanyakan seputar GeoSirkul atau pengelolaan sampah Bandung, kabari aja ya.";
+    return "Sama-sama! Kalau ada lagi yang bikin penasaran soal GeoSirkul atau sampah Bandung, colek saya lagi aja ya 😊";
   }
   if (trimmed.length <= 70 && PURE_GREETING_RE.test(trimmed)) {
-    return "Halo! Boleh banget, silakan tanya aja. Mau bahas soal peta TPS Bandung, cara lapor sampah liar, jadwal truk TPA, AI daur ulang, atau kendala akun?";
+    return "Halo! Santai aja, mau nanya apa nih soal GeoSirkul—peta TPS Bandung, cara lapor sampah liar, jadwal truk TPA, AI daur ulang, atau kendala akun?";
   }
   return null;
 }
