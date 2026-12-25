@@ -77,6 +77,7 @@ export function ChatbotWidget() {
   const [query, setQuery] = useState("");
   const [botTyping, setBotTyping] = useState(false);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MSG]);
 
   useEffect(() => {
@@ -127,6 +128,9 @@ export function ChatbotWidget() {
 
     setMessages((prev) => [...prev, userMsg]);
     setQuery("");
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+    }
     setBotTyping(true);
 
     const priorHistory = nextHistory.slice(0, -1);
@@ -184,12 +188,12 @@ export function ChatbotWidget() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 10 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="flex h-[510px] max-h-[calc(100dvh-7rem)] w-[356px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-[#D1DDD9] bg-white shadow-lg"
+            className="flex h-[620px] max-h-[calc(100dvh-5.5rem)] w-[430px] sm:w-[460px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-[#D1DDD9] bg-white shadow-xl"
           >
-            <header className="surface-dark flex items-center justify-between gap-2 bg-[#1D5C53] px-4 py-3 text-white">
+            <header className="surface-dark flex items-center justify-between gap-2 bg-[#1D5C53] px-4 py-3.5 text-white">
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-bold">Asisten GeoSirkul</h2>
-                <p className="truncate text-[11px] text-[#E6F2EF]">
+                <h2 className="truncate text-[15px] font-bold">Asisten GeoSirkul</h2>
+                <p className="truncate text-xs text-[#E6F2EF]">
                   Tanya langsung seputar sampah &amp; fitur web
                 </p>
               </div>
@@ -297,7 +301,7 @@ export function ChatbotWidget() {
               </div>
             ) : (
               <>
-                <div className="flex-1 space-y-3 overflow-y-auto bg-[#F9FBF9] p-4 text-xs sm:text-[13px]">
+                <div className="flex-1 space-y-3.5 overflow-y-auto bg-[#F9FBF9] p-4 text-[13px] sm:text-sm">
                   {messages.map((m) => (
                     <div
                       key={m.id}
@@ -331,26 +335,37 @@ export function ChatbotWidget() {
 
                 <form
                   onSubmit={handleSendMessage}
-                  className="flex items-center gap-2 border-t border-[#D1DDD9] bg-white p-3"
+                  className="flex items-end gap-2.5 border-t border-[#D1DDD9] bg-white p-3.5"
                 >
                   <label htmlFor="faq-search-input" className="sr-only">
                     Tulis pesan untuk Asisten GeoSirkul
                   </label>
-                  <input
+                  <textarea
+                    ref={textareaRef}
                     id="faq-search-input"
-                    type="text"
+                    rows={1}
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      e.target.style.height = "auto";
+                      e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        e.currentTarget.form?.requestSubmit();
+                      }
+                    }}
                     placeholder="Tulis pesanmu di sini..."
-                    className="min-h-[44px] flex-1 rounded-lg border border-[#D1DDD9] bg-white px-3 text-sm text-[#1B2A28]"
+                    className="max-h-[120px] min-h-[48px] flex-1 resize-none rounded-xl border border-[#D1DDD9] bg-white px-3.5 py-3 text-sm leading-snug text-[#1B2A28] focus:border-[#1D5C53] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={botTyping || !query.trim()}
                     aria-label="Kirim pesan"
-                    className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#D97706] text-[#1B2A28] hover:bg-[#C76C06] disabled:opacity-50"
+                    className="btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D97706] text-[#1B2A28] hover:bg-[#C76C06] disabled:opacity-50"
                   >
-                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <Send className="h-4.5 w-4.5" aria-hidden="true" />
                   </button>
                 </form>
               </>
