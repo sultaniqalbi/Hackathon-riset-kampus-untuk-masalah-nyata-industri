@@ -22,6 +22,7 @@ interface LlmTextInput {
   userPrompt: string;
   history?: LlmChatMessage[];
   maxTokens?: number;
+  timeoutMs?: number;
 }
 
 function normalizeOpenAiBase(url: string): string {
@@ -37,6 +38,7 @@ async function callGemini(
     imageBase64?: string;
     mimeType?: string;
     maxTokens?: number;
+    timeoutMs?: number;
   }
 ): Promise<LlmTextResult | null> {
   const model = "gemini-2.0-flash";
@@ -63,7 +65,7 @@ async function callGemini(
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(input.timeoutMs ?? 15000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: input.systemPrompt }] },
         contents,
@@ -95,6 +97,7 @@ async function callOpenAiCompatible(
     history?: LlmChatMessage[];
     imageDataUrl?: string;
     maxTokens?: number;
+    timeoutMs?: number;
   }
 ): Promise<LlmTextResult | null> {
   const userContent = input.imageDataUrl
@@ -110,17 +113,24 @@ async function callOpenAiCompatible(
     { role: "user", content: userContent },
   ];
 
+  const isFreeLlmText = provider === "freellmapi" && !input.imageDataUrl;
   const res = await fetch(`${normalizeOpenAiBase(baseUrl)}/chat/completions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(input.timeoutMs ?? 15000),
     body: JSON.stringify({
       model,
-      temperature: input.imageDataUrl ? 0.2 : 0.35,
-      max_tokens: input.maxTokens ?? 350,
+      temperature: input.imageDataUrl ? 0.2 : 0.3,
+      max_tokens: isFreeLlmText ? Math.max(input.maxTokens ?? 350, 800) : (input.maxTokens ?? 350),
+      ...(isFreeLlmText
+        ? {
+            reasoning_effort: "low",
+            chat_template_kwargs: { enable_thinking: false },
+          }
+        : {}),
       messages,
     }),
   });
@@ -180,17 +190,25 @@ export async function runTextLlm(input: LlmTextInput): Promise<LlmTextResult | n
   const freeUrl = process.env.FREELLMAPI_BASE_URL?.trim();
   const freeKey = process.env.FREELLMAPI_API_KEY?.trim();
   if (freeUrl && freeKey) {
-    for (const model of ["auto", "qwen3.8-27b", "gemma-4-26b-a4b", "llama-3.3-70b"]) {
-      try {
-        const hit = await callOpenAiCompatible("freellmapi", freeUrl, freeKey, model, input);
-        if (hit) return hit;
-      } catch {
-        // Try next model
-      }
+    try {
+      const hit = await callOpenAiCompatible("freellmapi", freeUrl, freeKey, "qwen3.8-27b", input);
+      if (hit) return hit;
+    } catch {
+      // Fast timeout -> caller immediately uses local Graphify responder
     }
   }
 
   return null;
+}
+
+export function pingFreeLlmWarmup(): void {
+  const freeUrl = process.env.FREELLMAPI_BASE_URL?.trim();
+  const freeKey = process.env.FREELLMAPI_API_KEY?.trim();
+  if (!freeUrl || !freeKey) return;
+  void fetch(`${normalizeOpenAiBase(freeUrl)}/models`, {
+    headers: { Authorization: `Bearer ${freeKey}` },
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => {});
 }
 
 export async function runVisionLlm(input: LlmVisionInput): Promise<LlmTextResult | null> {

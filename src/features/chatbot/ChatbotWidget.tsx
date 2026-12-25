@@ -15,6 +15,7 @@ import {
   Building2,
   MapPin,
 } from "lucide-react";
+import { buildLocalGraphifyReply } from "./local-assistant";
 
 interface BotAction {
   href: string;
@@ -80,6 +81,8 @@ export function ChatbotWidget() {
 
   useEffect(() => {
     if (!open) return;
+    // Bangunkan layanan AI di background begitu panel dibuka agar respons berikutnya instan
+    void fetch("/api/bantuan-ai", { method: "GET" }).catch(() => {});
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
@@ -126,13 +129,17 @@ export function ChatbotWidget() {
     setQuery("");
     setBotTyping(true);
 
+    const priorHistory = nextHistory.slice(0, -1);
+
     try {
       const aiRes = await fetch("/api/bantuan-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // Hard client SLA < 2 detik (1850ms) supaya indikator "Mengetik..." tidak pernah lewat 2 detik
+        signal: AbortSignal.timeout(1850),
         body: JSON.stringify({
           message: raw,
-          history: nextHistory.slice(0, -1),
+          history: priorHistory,
         }),
       });
       const aiData = (await aiRes.json().catch(() => ({}))) as {
@@ -148,15 +155,13 @@ export function ChatbotWidget() {
         return;
       }
     } catch {
-      // Fallback below
+      // Jika jaringan/server lewat 1.85 detik, langsung jawab instan via Graphify lokal (< 2 detik dijamin)
     } finally {
       setBotTyping(false);
     }
 
-    pushBotReply(
-      "Layanan asisten AI sedang sibuk sesaat. Coba kirim ulang beberapa detik lagi, atau buka menu Kontak / FAQ ya.",
-      { href: "/faq", label: "Buka Halaman FAQ" }
-    );
+    const instantFallback = buildLocalGraphifyReply(raw, priorHistory);
+    pushBotReply(instantFallback.reply);
   }
 
   function resetChat() {
