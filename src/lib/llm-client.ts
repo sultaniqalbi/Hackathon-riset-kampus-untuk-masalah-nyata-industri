@@ -83,7 +83,7 @@ async function callOpenAiCompatible(
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(20000),
     body: JSON.stringify({
       model,
       temperature: 0.2,
@@ -150,7 +150,7 @@ export async function runTextLlm(input: LlmTextInput): Promise<LlmTextResult | n
   const freeUrl = process.env.FREELLMAPI_BASE_URL?.trim();
   const freeKey = process.env.FREELLMAPI_API_KEY?.trim();
   if (freeUrl && freeKey) {
-    for (const model of ["qwen3.8-27b", "gemma-4-26b-a4b", "llama-3.3-70b", "auto"]) {
+    for (const model of ["auto", "qwen3.8-27b", "gemma-4-26b-a4b", "llama-3.3-70b"]) {
       try {
         const hit = await callOpenAiCompatible("freellmapi", freeUrl, freeKey, model, input);
         if (hit) return hit;
@@ -211,7 +211,7 @@ export async function runVisionLlm(input: LlmVisionInput): Promise<LlmTextResult
   const freeUrl = process.env.FREELLMAPI_BASE_URL?.trim();
   const freeKey = process.env.FREELLMAPI_API_KEY?.trim();
   if (freeUrl && freeKey) {
-    for (const model of ["qwen2.5-vl-72b", "nemotron-3.5-super-vl", "nemotron3-omni-30b"]) {
+    for (const model of ["qwen2.5-vl-72b", "qwen3-vl-30b-a3b", "nemotron-3.5-super-vl", "nemotron3-omni-30b"]) {
       try {
         const hit = await callOpenAiCompatible("freellmapi", freeUrl, freeKey, model, {
           ...input,

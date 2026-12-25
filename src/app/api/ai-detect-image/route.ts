@@ -4,6 +4,7 @@ import { runVisionLlm } from "@/lib/llm-client";
 import { checkRateLimit, getClientIp } from "@/lib/sanitize";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 const ALLOWED_WASTE_CATEGORIES = [
   "Organik",

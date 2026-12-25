@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
@@ -177,10 +177,13 @@ export function OperationalPillars({
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
   const [stageIdx, setStageIdx] = useState(0);
   const [isStageHovered, setIsStageHovered] = useState(false);
+  const [mobileTouched, setMobileTouched] = useState(false);
   const [selectedPinId, setSelectedPinId] = useState(safePins[0].id);
+  const mobileCarouselRef = useRef<HTMLDivElement | null>(null);
+  const programmaticScrollRef = useRef(false);
 
-  // Auto-rotate gambar kanan tiap 5 detik (tetap jalan saat reduced-motion aktif, jeda hanya saat menu dibuka atau hover)
-  const isPaused = expandedIdx !== null || isStageHovered;
+  // Auto-rotate tiap 5 detik (jeda saat menu dibuka, hover desktop, atau user menyentuh carousel HP)
+  const isPaused = expandedIdx !== null || isStageHovered || mobileTouched;
   useEffect(() => {
     if (isPaused) return;
     const timer = window.setInterval(() => {
@@ -188,6 +191,40 @@ export function OperationalPillars({
     }, 5000);
     return () => window.clearInterval(timer);
   }, [isPaused]);
+
+  // Sync horizontal carousel position on mobile when stageIdx changes
+  useEffect(() => {
+    const el = mobileCarouselRef.current;
+    if (!el || typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const card = el.children[stageIdx] as HTMLElement | undefined;
+    if (!card) return;
+    programmaticScrollRef.current = true;
+    el.scrollTo({ left: card.offsetLeft, behavior: "smooth" });
+    const t = window.setTimeout(() => {
+      programmaticScrollRef.current = false;
+    }, 450);
+    return () => window.clearTimeout(t);
+  }, [stageIdx]);
+
+  function handleMobileScroll() {
+    if (programmaticScrollRef.current) return;
+    const el = mobileCarouselRef.current;
+    if (!el) return;
+    const center = el.scrollLeft + el.clientWidth / 2;
+    let bestIdx = stageIdx;
+    let bestDist = Infinity;
+    Array.from(el.children).forEach((child, idx) => {
+      const c = child as HTMLElement;
+      const dist = Math.abs(c.offsetLeft + c.offsetWidth / 2 - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    });
+    if (bestIdx !== stageIdx) {
+      setStageIdx(bestIdx);
+    }
+  }
 
   function toggleRow(idx: number) {
     setExpandedIdx((prev) => (prev === idx ? null : idx));
@@ -219,8 +256,169 @@ export function OperationalPillars({
         </div>
       </ScrollReveal>
 
-      {/* Wastex-Style Asymmetric Vertical Domino (Kiri, Klik-Only) + Preloaded Crossfade Stage (Kanan) */}
-      <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+      {/* Mobile Horizontal Swipe Card Carousel (< 1024px) */}
+      <div
+        className="mt-6 space-y-3.5 lg:hidden"
+        onTouchStart={() => setMobileTouched(true)}
+      >
+        {/* Tab Pills 01–04 Pas 1 Layar Penuh (Tanpa Scroll Horizontal) */}
+        <div
+          role="tablist"
+          aria-label="Pilih alur kerja GeoSirkul"
+          className="grid grid-cols-4 gap-1.5"
+        >
+          {WORKFLOWS.map((wf, idx) => {
+            const active = idx === stageIdx;
+            const mobileTabLabel =
+              wf.id === "gis"
+                ? "Peta"
+                : wf.id === "kapasitas"
+                  ? "TPS"
+                  : wf.id === "lapor"
+                    ? "Lapor"
+                    : "AI";
+            return (
+              <button
+                key={wf.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setMobileTouched(true);
+                  setStageIdx(idx);
+                }}
+                className={`inline-flex min-h-[40px] min-w-0 items-center justify-center gap-1 rounded-xl border px-1.5 py-1.5 text-[11px] font-bold whitespace-nowrap transition-colors duration-200 ${
+                  active
+                    ? "border-[#1D5C53] bg-[#1D5C53] text-white shadow-xs"
+                    : "border-[#D1DDD9] bg-white text-[#1B2A28] hover:border-[#1D5C53]/50"
+                }`}
+              >
+                <span className={`font-mono ${active ? "text-[#FEF3C7]" : "text-[#1D5C53]"}`}>
+                  {wf.code}
+                </span>
+                <span className="truncate">{mobileTabLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Swipeable Cards */}
+        <div
+          ref={mobileCarouselRef}
+          onScroll={handleMobileScroll}
+          className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {WORKFLOWS.map((wf, idx) => {
+            const Icon = wf.icon;
+            const mobileTitle =
+              wf.id === "gis"
+                ? "Peta GIS & TPS"
+                : wf.id === "kapasitas"
+                  ? "Cek TPS Aman"
+                  : wf.id === "lapor"
+                    ? "Lapor Sampah Liar"
+                    : "AI Daur Ulang";
+            const audienceBadge = wf.loginTarget ? "Perlu Masuk" : "Semua Warga";
+            return (
+              <article
+                key={wf.id}
+                className="w-full shrink-0 snap-center overflow-hidden rounded-2xl border border-[#D1DDD9] bg-white shadow-sm"
+              >
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#E6F2EF]">
+                  <Image
+                    src={wf.imageSrc}
+                    alt={wf.imageAlt}
+                    fill
+                    sizes="100vw"
+                    className="object-cover"
+                  />
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-white/60 bg-[#1B2A28]/85 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                    <span className="font-mono text-[#FBBF24]">{wf.code}</span>
+                    <span>·</span>
+                    <span>{audienceBadge}</span>
+                  </div>
+                  {!isPaused && idx === stageIdx && (
+                    <motion.div
+                      key={`mobile-progress-${stageIdx}`}
+                      aria-hidden="true"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 5, ease: "linear" }}
+                      style={{ transformOrigin: "left center" }}
+                      className="absolute right-0 bottom-0 left-0 h-[3px] bg-[#D97706]"
+                    />
+                  )}
+                </div>
+
+                <div className="space-y-3 p-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E6F2EF] text-[#1D5C53]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <h3 className="truncate text-base font-extrabold text-[#1B2A28]">
+                      {mobileTitle}
+                    </h3>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-[#4B5E5B]">
+                    {wf.summary}
+                  </p>
+
+                  <ol className="space-y-1.5 rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] p-3">
+                    {wf.flowSteps.map((stepText, stepIdx) => (
+                      <li key={stepText} className="flex items-start gap-2 text-xs text-[#1B2A28]">
+                        <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#1D5C53] font-mono text-[10px] font-bold text-white">
+                          {stepIdx + 1}
+                        </span>
+                        <span className="font-medium leading-snug">{stepText}</span>
+                      </li>
+                    ))}
+                  </ol>
+
+                  {wf.ctaHref ? (
+                    <Link
+                      href={`${wf.ctaHref}?tab=tps&tps=${encodeURIComponent(activePin.code)}`}
+                      className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#D97706] px-4 py-2 text-xs font-bold text-[#1B2A28] hover:bg-[#F59E0B]"
+                    >
+                      <span>{wf.ctaLabel}</span>
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  ) : session?.user ? (
+                    <Link
+                      href={wf.loginTarget ?? "/dashboard"}
+                      className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#D97706] px-4 py-2 text-xs font-bold text-[#1B2A28] hover:bg-[#F59E0B]"
+                    >
+                      <span>{wf.ctaLabel}</span>
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleWorkflowAction(wf)}
+                      className="btn-tactile flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#D97706] px-4 py-2 text-xs font-bold text-[#1B2A28] hover:bg-[#F59E0B]"
+                    >
+                      <span>{wf.ctaLabel}</span>
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
+                  )}
+
+                  <div className="flex items-center justify-between text-[10px] text-[#4B5E5B]">
+                    <span className="truncate">
+                      {wf.sourceName} ({wf.sourceYear})
+                    </span>
+                    <span className="shrink-0 font-mono tabular-nums">
+                      Geser · {wf.code}/04
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Desktop Asymmetric Vertical Domino (Kiri, Klik-Only) + Preloaded Crossfade Stage (Kanan) */}
+      <div className="mt-8 hidden gap-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
         {/* Kolom Kiri: Vertical Domino — Melebar ke Atas & Bawah saat Diklik, Tanpa Scroll Internal */}
         <div className="flex min-w-0 flex-col divide-y divide-[#D1DDD9] border-y border-[#D1DDD9] lg:col-span-6 lg:h-[528px]">
           {WORKFLOWS.map((wf, idx) => {

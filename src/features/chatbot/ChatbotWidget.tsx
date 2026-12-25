@@ -276,7 +276,7 @@ export function ChatbotWidget() {
         pushBotReply(best.answer, best.action);
         return;
       }
-      if (data.outOfContext && data.rejectionMessage) {
+      if (res.status === 400 && data.rejectionMessage) {
         pushBotReply(data.rejectionMessage);
         return;
       }
