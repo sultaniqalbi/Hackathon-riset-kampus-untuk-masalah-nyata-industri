@@ -163,7 +163,7 @@ export function ProblemSolutionSection() {
                       {isExpanded ? (
                         <X className="h-4 w-4" />
                       ) : (
-                        <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                        <ChevronRight className="h-4 w-4 rotate-90 transition-transform duration-200 group-hover:translate-y-0.5 lg:rotate-0 lg:group-hover:translate-x-0.5 lg:group-hover:translate-y-0" />
                       )}
                     </span>
                   </div>
@@ -207,7 +207,14 @@ export function ProblemSolutionSection() {
                   </div>
 
                   <p className="mt-2 text-[11px] font-semibold text-[#1D5C53]">
-                    {isExpanded ? "Klik untuk tutup" : "Klik untuk rincian →"}
+                    {isExpanded ? (
+                      "Klik untuk tutup"
+                    ) : (
+                      <>
+                        <span className="lg:hidden">Klik untuk rincian ↓</span>
+                        <span className="hidden lg:inline">Klik untuk rincian →</span>
+                      </>
+                    )}
                   </p>
                 </div>
               </li>
