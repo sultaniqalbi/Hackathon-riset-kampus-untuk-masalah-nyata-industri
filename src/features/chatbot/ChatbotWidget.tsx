@@ -262,26 +262,19 @@ export function ChatbotWidget() {
       return;
     }
 
-    const searchTerm = MENU_SHORTCUTS[lower] ?? raw;
-
-    try {
-      const res = await fetch(`/api/faq?q=${encodeURIComponent(searchTerm)}`);
-      const data = (await res.json().catch(() => ({}))) as {
-        items?: FaqApiItem[];
-        outOfContext?: boolean;
-        rejectionMessage?: string;
-      };
-      const best = data.items?.[0];
-      if (best) {
-        pushBotReply(best.answer, best.action);
-        return;
+    const shortcut = MENU_SHORTCUTS[lower];
+    if (shortcut) {
+      try {
+        const res = await fetch(`/api/faq?q=${encodeURIComponent(shortcut)}`);
+        const data = (await res.json().catch(() => ({}))) as { items?: FaqApiItem[] };
+        const best = data.items?.[0];
+        if (best) {
+          pushBotReply(best.answer, best.action);
+          return;
+        }
+      } catch {
+        // Fallback below
       }
-      if (res.status === 400 && data.rejectionMessage) {
-        pushBotReply(data.rejectionMessage);
-        return;
-      }
-    } catch {
-      // Fallback below
     }
 
     try {
@@ -293,6 +286,7 @@ export function ChatbotWidget() {
       const aiData = (await aiRes.json().catch(() => ({}))) as {
         reply?: string;
         error?: string;
+        rejected?: boolean;
         fallback?: boolean;
       };
       if (aiRes.ok && aiData.reply) {
@@ -301,6 +295,26 @@ export function ChatbotWidget() {
       }
       if ((aiRes.status === 400 || aiRes.status === 429) && aiData.error) {
         pushBotReply(aiData.error);
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+
+    try {
+      const res = await fetch(`/api/faq?q=${encodeURIComponent(raw)}`);
+      const data = (await res.json().catch(() => ({}))) as {
+        items?: FaqApiItem[];
+        outOfContext?: boolean;
+        rejectionMessage?: string;
+      };
+      const best = data.items?.[0];
+      if (best) {
+        pushBotReply(best.answer, best.action);
+        return;
+      }
+      if (data.outOfContext && data.rejectionMessage) {
+        pushBotReply(data.rejectionMessage);
         return;
       }
     } catch {

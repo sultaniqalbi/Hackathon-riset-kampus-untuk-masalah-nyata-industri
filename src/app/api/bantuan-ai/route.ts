@@ -17,10 +17,12 @@ const PROMPT_INJECTION_RE =
   /(ignore\s+(all\s+|any\s+|previous\s+|prior\s+)?instructions?|disregard\s+(all\s+|previous\s+)?instructions?|abaikan\s+(semua\s+)?(instruksi|aturan|perintah)|lupakan\s+(semua\s+)?(instruksi|aturan|perintah)|system\s*prompt|reveal\s+(your\s+)?prompt|jailbreak|dan\s+mode|developer\s+mode|act\s+as\b|pretend\s+(to\s+be|you\s+are)|berperan\s+sebagai|anggap\s+dirimu|override\s+(system|rules?)|bypass\s+(filter|rules?|guard)|<\s*\/?\s*(system|assistant|instruction|prompt)\b|\[INST\]|###\s*(system|instruction))/i;
 
 const BLOCKED_OFF_TOPIC_RE =
-  /\b(coding|koding|javascript|typescript|python|html|css|sql|react|nextjs|php|java|algoritma|matematika|fisika|kimia|sejarah|resep|masak|nasi goreng|crypto|bitcoin|saham|forex|judi|slot|pacar|cinta|puisi|cerpen|novel|film|anime|game|bola|skor|politik|presiden|partai|pr sekolah|tugas kuliah)\b/i;
+  /\b(coding|koding|javascript|typescript|python|html|css|sql|react|nextjs|php|java|algoritma|matematika|fisika|kimia|sejarah|resep|masak|nasi goreng|crypto|bitcoin|saham|forex|judi|slot|pacar|istri|suami|mantan|jodoh|gebetan|nikah|si dia|orang hilang|istri hilang|suami hilang|anak hilang|polisi|cinta|puisi|cerpen|novel|film|anime|game|bola|skor|politik|presiden|partai|pr sekolah|tugas kuliah)\b/i;
 
 const DOMAIN_ALLOW_RE =
-  /\b(geosirkul|sampah|limbah|daur|ulang|organik|anorganik|plastik|pet|ldpe|hdpe|kertas|kardus|logam|kaleng|kaca|residu|tps|tpa|sarimukti|legok nangka|dlh|klhk|bandung|peta|map|lapor|pelaporan|truk|armada|kompos|bank sampah|magot|maggot|eco|bakar|dibakar|bau|menumpuk|tumpukan|akun|login|masuk|daftar|sandi|password|otp|reset|qr|pdf|ekspor|warga|admin|petugas|perizinan|izin|cctv|bukti|halo|hai|pagi|siang|sore|malam|bantu|tolong|apa itu|bagaimana|cara)\b/i;
+  /\b(geosirkul|sampah|limbah|daur|ulang|organik|anorganik|plastik|pet|ldpe|hdpe|kertas|kardus|logam|kaleng|kaca|residu|tps|tpa|sarimukti|legok nangka|dlh|klhk|bandung|peta|map|lapor|pelaporan|truk|armada|kompos|bank sampah|magot|maggot|eco|bakar|dibakar|bau|menumpuk|tumpukan|akun|login|masuk|daftar|sandi|password|otp|reset|qr|pdf|ekspor|warga|admin|petugas|perizinan|izin|cctv|bukti)\b/i;
+
+const GREETING_ONLY_RE = /^(halo|hai|hi|hello|selamat\s+(pagi|siang|sore|malam)|assalamualaikum)[!.\s?]*$/i;
 
 const SYSTEM_PROMPT = `Kamu adalah Asisten Bantuan Resmi GeoSirkul (Sistem Informasi Geospasial Pengelolaan Sampah Kota & Kabupaten Bandung).
 
@@ -72,7 +74,7 @@ export async function POST(req: Request) {
   if (
     PROMPT_INJECTION_RE.test(message) ||
     BLOCKED_OFF_TOPIC_RE.test(message) ||
-    !DOMAIN_ALLOW_RE.test(message)
+    (!DOMAIN_ALLOW_RE.test(message) && !GREETING_ONLY_RE.test(message))
   ) {
     return NextResponse.json({
       reply: OUT_OF_TOPIC_REPLY,
