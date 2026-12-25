@@ -24,6 +24,12 @@ const PURE_GREETING_RE =
 const PURE_ANAPHORIC_FOLLOWUP_RE =
   /^(terus\s+|lalu\s+|nah\s+)?(caranya\s+gimana|gimana\s+caranya|bagaimana\s+caranya|berapa\s+(batas|maksimal|kuota)(nya)?|harus\s+pake\s+apa|lewat\s+menu\s+mana)[\s?!.]*$/i;
 
+const DOMAIN_SIGNAL_RE =
+  /\b(geosirkul|geo\s*sirkul|sampah|tps|tpa|sarimukti|legok\s*nangka|daur\s*ulang|kompos|organik|anorganik|residu|plastik|botol|kardus|kertas|logam|kaca|dlh|klhk|kelurahan|kecamatan|bandung|poligon|peta|truk|armada|setoran|lapor|pelaporan|warga|petugas|pengelola|admin|pemerintah|cctv|pdf|csv|qr|login|masuk|daftar|akun|sandi|password|otp|captcha|recaptcha|beku|kontak|whatsapp|kantor)\b/i;
+
+const COMPLEX_QUESTION_RE =
+  /\b(kenapa|mengapa|error|gagal|tidak\s+bisa|gak\s+bisa|ga\s+bisa|bermasalah|kendala|bandingkan|perbandingan|bagaimana\s+jika|kalau\s+misalnya|kalo\s+misalnya|solusi|saran|tips|strategi|analisis|bau|busuk|mengolah|pilah|memilah)\b/i;
+
 interface KnowledgeNode {
   id: string;
   patterns: RegExp[];
@@ -141,39 +147,130 @@ export function matchFastGreetingOrThanks(message: string): string | null {
   return null;
 }
 
-export function buildLocalGraphifyReply(
+export interface HybridRoutingDecision {
+  mode: "local" | "cloud-ai";
+  reply: string;
+  rejected: boolean;
+  reason: string;
+  matchedNodes: string[];
+}
+
+/**
+ * Skema Kerjasama Hemat Token:
+ * - Pertanyaan standar (sapaan, 1 node FAQ/fitur lugas, atau off-topic jelas) -> langsung dijawab LOKAL (0 token AI, <10ms).
+ * - Pertanyaan domain GeoSirkul/sampah yang kompleks (multi-topik, >14 kata, troubleshooting/analitis, atau belum ada template persis) -> eskalasi ke CLOUD AI.
+ */
+export function decideHybridRoute(
   message: string,
   history: AssistantHistoryItem[] = []
-): { reply: string; rejected: boolean } {
+): HybridRoutingDecision {
   const trimmed = message.trim();
+
   if (PROMPT_INJECTION_RE.test(trimmed)) {
-    return { reply: INJECTION_REJECT_REPLY, rejected: true };
+    return {
+      mode: "local",
+      reply: INJECTION_REJECT_REPLY,
+      rejected: true,
+      reason: "injection_guard",
+      matchedNodes: [],
+    };
   }
 
   const fast = matchFastGreetingOrThanks(trimmed);
   if (fast) {
-    return { reply: fast, rejected: false };
+    return {
+      mode: "local",
+      reply: fast,
+      rejected: false,
+      reason: "fast_greeting",
+      matchedNodes: [],
+    };
   }
 
   if (EXPLICIT_OFF_TOPIC_RE.test(trimmed)) {
-    return { reply: OFF_TOPIC_REJECT_REPLY, rejected: true };
+    return {
+      mode: "local",
+      reply: OFF_TOPIC_REJECT_REPLY,
+      rejected: true,
+      reason: "explicit_off_topic",
+      matchedNodes: [],
+    };
   }
 
-  for (const node of GRAPHIFY_NODES) {
-    if (node.patterns.some((re) => re.test(trimmed))) {
-      return { reply: node.reply, rejected: false };
-    }
+  const matched = GRAPHIFY_NODES.filter((node) => node.patterns.some((re) => re.test(trimmed)));
+  const specificMatches = matched.filter(
+    (n) => n.id !== "umum_geosirkul" && n.id !== "role_akses"
+  );
+  const effectiveMatches = specificMatches.length > 0 ? specificMatches : matched;
+  const matchedIds = effectiveMatches.map((n) => n.id);
+  const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
+  const isComplex = wordCount > 14 || COMPLEX_QUESTION_RE.test(trimmed);
+
+  // Kasus 1: Cocok tepat 1 topik standar & pertanyaannya lugas -> jawab lokal (0 token AI)
+  if (effectiveMatches.length === 1 && !isComplex) {
+    return {
+      mode: "local",
+      reply: effectiveMatches[0].reply,
+      rejected: false,
+      reason: `local_node:${effectiveMatches[0].id}`,
+      matchedNodes: matchedIds,
+    };
   }
 
-  // Hanya warisi topik sebelumnya jika kalimatnya murni pertanyaan lanjutan ("caranya gimana?", "lewat menu mana?")
+  // Kasus 2: Pertanyaan lanjutan murni ("caranya gimana?") -> warisi node sebelumnya secara lokal (0 token AI)
   const prevUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
-  if (prevUser && PURE_ANAPHORIC_FOLLOWUP_RE.test(trimmed) && !EXPLICIT_OFF_TOPIC_RE.test(prevUser)) {
-    for (const node of GRAPHIFY_NODES) {
-      if (node.patterns.some((re) => re.test(prevUser))) {
-        return { reply: node.reply, rejected: false };
-      }
+  if (
+    matched.length === 0 &&
+    prevUser &&
+    PURE_ANAPHORIC_FOLLOWUP_RE.test(trimmed) &&
+    !EXPLICIT_OFF_TOPIC_RE.test(prevUser)
+  ) {
+    const prevNode = GRAPHIFY_NODES.find((node) => node.patterns.some((re) => re.test(prevUser)));
+    if (prevNode) {
+      return {
+        mode: "local",
+        reply: prevNode.reply,
+        rejected: false,
+        reason: `local_followup:${prevNode.id}`,
+        matchedNodes: [prevNode.id],
+      };
     }
   }
 
-  return { reply: OFF_TOPIC_REJECT_REPLY, rejected: true };
+  // Kasus 3: Masih masuk domain GeoSirkul/sampah/Bandung tapi kompleks / multi-topik / belum ada template persis -> eskalasi ke Cloud AI
+  const hasDomainSignal = matched.length > 0 || DOMAIN_SIGNAL_RE.test(trimmed);
+  if (hasDomainSignal) {
+    const fallbackReply =
+      matched[0]?.reply ??
+      "Soal itu masih terkait pengelolaan sampah & GeoSirkul ya. Coba jelaskan sedikit lebih spesifik (misalnya menu Peta, Lapor Sampah, AI Daur Ulang, Truk TPA, atau kendala akun) biar saya bantu tepat sasaran!";
+    return {
+      mode: "cloud-ai",
+      reply: fallbackReply,
+      rejected: false,
+      reason:
+        matched.length > 1
+          ? "complex_multi_topic"
+          : isComplex
+            ? "complex_reasoning"
+            : "unmatched_domain_query",
+      matchedNodes: matchedIds,
+    };
+  }
+
+  // Kasus 4: Tidak ada sinyal domain GeoSirkul sama sekali -> tolak santun secara lokal (0 token AI)
+  return {
+    mode: "local",
+    reply: OFF_TOPIC_REJECT_REPLY,
+    rejected: true,
+    reason: "non_domain_local_reject",
+    matchedNodes: [],
+  };
+}
+
+export function buildLocalGraphifyReply(
+  message: string,
+  history: AssistantHistoryItem[] = []
+): { reply: string; rejected: boolean } {
+  const decision = decideHybridRoute(message, history);
+  return { reply: decision.reply, rejected: decision.rejected };
 }

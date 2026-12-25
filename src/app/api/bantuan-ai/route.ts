@@ -3,9 +3,7 @@ import { z } from "zod";
 import { pingFreeLlmWarmup, runTextLlm, type LlmChatMessage } from "@/lib/llm-client";
 import { assertSafeText, checkRateLimit, getClientIp } from "@/lib/sanitize";
 import {
-  buildLocalGraphifyReply,
-  INJECTION_REJECT_REPLY,
-  matchFastGreetingOrThanks,
+  decideHybridRoute,
   PROMPT_INJECTION_RE,
 } from "@/features/chatbot/local-assistant";
 
@@ -14,6 +12,8 @@ export const maxDuration = 10;
 
 // Hard SLA <= 2 detik: batas tunggu LLM maksimal 1720ms, sisanya langsung dijawab Graphify Engine lokal (<5ms)
 const LLM_HARD_TIMEOUT_MS = 1720;
+// Batas khusus panggilan Cloud AI: maksimal 10 pesan AI / IP / menit (jawaban lokal gratis tanpa batas AI)
+const CLOUD_AI_LIMIT_PER_MIN = 10;
 
 const historyItemSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -72,10 +72,11 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  const rl = checkRateLimit(`bantuan-ai:${ip}`, 20, 60_000);
-  if (!rl.allowed) {
+  // Anti-flood global ringan (60 req/menit/IP) supaya pertanyaan lokal tetap bebas tanpa memboroskan kuota AI
+  const globalRl = checkRateLimit(`bantuan-global:${ip}`, 60, 60_000);
+  if (!globalRl.allowed) {
     return NextResponse.json(
-      { error: `Bentar ya, permintaan terlalu cepat. Coba lagi dalam ${rl.retryAfterSec} detik.` },
+      { error: `Bentar ya, permintaan terlalu cepat. Coba lagi dalam ${globalRl.retryAfterSec} detik.` },
       { status: 429 }
     );
   }
@@ -95,43 +96,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: safeErr }, { status: 400 });
   }
 
-  // Layer 1: Blokir serangan prompt injection instan (<5ms)
-  if (PROMPT_INJECTION_RE.test(message)) {
-    return NextResponse.json({
-      reply: INJECTION_REJECT_REPLY,
-      rejected: true,
-      source: "injection_guard",
-    });
-  }
-
-  // Layer 1b: Tolak instan topik eksplisit di luar GeoSirkul dalam <5ms
-  const preCheck = buildLocalGraphifyReply(message, []);
-  if (
-    preCheck.rejected &&
-    /\b(bini|bojo|istri|suami|pacar|mantan|jodoh|ayang|cinta|gebetan|si\s+dia|curhat|cariin|resep|masak|politik|presiden|kripto|bitcoin|saham|judi|slot|gacor|pinjol|mobile\s+legends|valorant|free\s+fire|pubg|roblox|python|javascript|coding|koding|skripsi|matematika|fisika)\b/i.test(
-      message
-    )
-  ) {
-    return NextResponse.json({
-      reply: preCheck.reply,
-      rejected: true,
-      provider: "domain-guard",
-      model: "instant-block",
-    });
-  }
-
-  // Fast-Path Sapaan / Terima Kasih (<5ms) + bangunkan container Render di background
-  const fastGreeting = matchFastGreetingOrThanks(message);
-  if (fastGreeting) {
-    pingFreeLlmWarmup();
-    return NextResponse.json({
-      reply: fastGreeting,
-      rejected: false,
-      provider: "fast-greeting",
-      model: "humanizer-instant",
-    });
-  }
-
   const cleanHistory: LlmChatMessage[] = (parsed.data.history ?? [])
     .filter((m) => !PROMPT_INJECTION_RE.test(m.content))
     .slice(-6)
@@ -139,6 +103,36 @@ export async function POST(req: Request) {
       role: m.role,
       content: m.content.replace(/[<>]/g, ""),
     }));
+
+  // TAHAP 1: Skema Kerjasama Hemat Token — cek apakah cukup dijawab Graphify Lokal (0 token AI, <10ms)
+  const route = decideHybridRoute(message, cleanHistory);
+  if (route.mode === "local") {
+    if (route.reason === "fast_greeting") {
+      pingFreeLlmWarmup();
+    }
+    return NextResponse.json({
+      reply: route.reply,
+      rejected: route.rejected,
+      tier: "local-auto",
+      provider: "geosirkul-graphify",
+      model: "zero-token-local",
+      routeReason: route.reason,
+    });
+  }
+
+  // TAHAP 2: Pertanyaan kompleks / multi-topik -> cek kuota khusus Cloud AI (maks 10 pesan AI / IP / menit)
+  const aiRl = checkRateLimit(`bantuan-cloud-ai:${ip}`, CLOUD_AI_LIMIT_PER_MIN, 60_000);
+  if (!aiRl.allowed) {
+    // Kuota 10 pesan AI/menit habis -> tetap jawab mulus pakai Graphify Lokal tanpa memblokir user
+    return NextResponse.json({
+      reply: route.reply,
+      rejected: route.rejected,
+      tier: "local-quota-fallback",
+      provider: "geosirkul-graphify",
+      model: "zero-token-fallback",
+      routeReason: `${route.reason}:ai_quota_limit_10_per_min`,
+    });
+  }
 
   const sanitizedPrompt = `<pesan_user>\n${message.replace(/[<>]/g, "")}\n</pesan_user>`;
   const llm = await runTextLlm({
@@ -155,18 +149,21 @@ export async function POST(req: Request) {
       return NextResponse.json({
         reply: cleanedReply,
         rejected: false,
+        tier: "cloud-ai",
         provider: llm.provider,
         model: llm.model,
+        routeReason: route.reason,
       });
     }
   }
 
-  // Hard SLA Fallback (<= 1.72s): jika cloud LLM sedang cold-start/rate-limit, langsung jawab via Graphify Engine lokal
-  const local = buildLocalGraphifyReply(message, cleanHistory);
+  // Fallback < 2 detik jika Cloud AI sedang timeout / rate-limit upstream
   return NextResponse.json({
-    reply: local.reply,
-    rejected: local.rejected,
+    reply: route.reply,
+    rejected: route.rejected,
+    tier: "local-timeout-fallback",
     provider: "geosirkul-graphify",
-    model: "local-instant",
+    model: "zero-token-fallback",
+    routeReason: `${route.reason}:cloud_timeout_fallback`,
   });
 }
