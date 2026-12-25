@@ -12,9 +12,15 @@ interface LlmVisionInput {
   maxTokens?: number;
 }
 
+export interface LlmChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
 interface LlmTextInput {
   systemPrompt: string;
   userPrompt: string;
+  history?: LlmChatMessage[];
   maxTokens?: number;
 }
 
@@ -24,7 +30,14 @@ function normalizeOpenAiBase(url: string): string {
 
 async function callGemini(
   apiKey: string,
-  input: { systemPrompt: string; userPrompt: string; imageBase64?: string; mimeType?: string; maxTokens?: number }
+  input: {
+    systemPrompt: string;
+    userPrompt: string;
+    history?: LlmChatMessage[];
+    imageBase64?: string;
+    mimeType?: string;
+    maxTokens?: number;
+  }
 ): Promise<LlmTextResult | null> {
   const model = "gemini-2.0-flash";
   const parts: Array<Record<string, unknown>> = [{ text: input.userPrompt }];
@@ -37,6 +50,14 @@ async function callGemini(
     });
   }
 
+  const contents = [
+    ...(input.history ?? []).map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    })),
+    { role: "user", parts },
+  ];
+
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
@@ -45,9 +66,9 @@ async function callGemini(
       signal: AbortSignal.timeout(15000),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: input.systemPrompt }] },
-        contents: [{ role: "user", parts }],
+        contents,
         generationConfig: {
-          temperature: 0.2,
+          temperature: 0.35,
           maxOutputTokens: input.maxTokens ?? 350,
         },
       }),
@@ -68,7 +89,13 @@ async function callOpenAiCompatible(
   baseUrl: string,
   apiKey: string,
   model: string,
-  input: { systemPrompt: string; userPrompt: string; imageDataUrl?: string; maxTokens?: number }
+  input: {
+    systemPrompt: string;
+    userPrompt: string;
+    history?: LlmChatMessage[];
+    imageDataUrl?: string;
+    maxTokens?: number;
+  }
 ): Promise<LlmTextResult | null> {
   const userContent = input.imageDataUrl
     ? [
@@ -76,6 +103,12 @@ async function callOpenAiCompatible(
         { type: "image_url", image_url: { url: input.imageDataUrl } },
       ]
     : input.userPrompt;
+
+  const messages = [
+    { role: "system", content: input.systemPrompt },
+    ...(input.history ?? []).map((m) => ({ role: m.role, content: m.content })),
+    { role: "user", content: userContent },
+  ];
 
   const res = await fetch(`${normalizeOpenAiBase(baseUrl)}/chat/completions`, {
     method: "POST",
@@ -86,12 +119,9 @@ async function callOpenAiCompatible(
     signal: AbortSignal.timeout(20000),
     body: JSON.stringify({
       model,
-      temperature: 0.2,
+      temperature: input.imageDataUrl ? 0.2 : 0.35,
       max_tokens: input.maxTokens ?? 350,
-      messages: [
-        { role: "system", content: input.systemPrompt },
-        { role: "user", content: userContent },
-      ],
+      messages,
     }),
   });
 
