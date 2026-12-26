@@ -59,11 +59,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon.ico", sizes: "any", type: "image/x-icon" },
       { url: "/images/geosirkul-icon-192.png", type: "image/png", sizes: "192x192" },
     ],
-    shortcut: "/favicon.ico",
-    apple: "/images/geosirkul-icon-192.png",
+    apple: [
+      { url: "/images/geosirkul-icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
   },
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }

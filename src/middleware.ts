@@ -48,8 +48,9 @@ export function middleware(req: NextRequest) {
     !pathname.startsWith("/_next") &&
     !pathname.startsWith("/images") &&
     !pathname.startsWith("/geo") &&
-    pathname !== "/icon.svg" &&
-    pathname !== "/favicon.ico"
+    pathname !== "/favicon.ico" &&
+    pathname !== "/robots.txt" &&
+    pathname !== "/sitemap.xml"
   ) {
     const url = req.nextUrl.clone();
     url.pathname = "/maintenance";
@@ -60,5 +61,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)"],
 };
