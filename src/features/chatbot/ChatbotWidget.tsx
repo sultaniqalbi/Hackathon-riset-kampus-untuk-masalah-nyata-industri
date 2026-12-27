@@ -33,8 +33,14 @@ interface ChatMessage {
 const WELCOME_MSG: ChatMessage = {
   id: "welcome",
   sender: "bot",
-  text: "Hai! Saya Asisten GeoSirkul. Ada yang bisa saya bantu hari ini soal peta TPS Bandung, laporan sampah liar, daur ulang, atau kendala akun?",
+  text: "Hai! Aku Asisten GeoSirkul 😊. Mau tanya soal peta TPS Bandung, cara manfaatin sampah, lapor sampah liar, atau kendala akun? Langsung ketik aja ya!",
 };
+
+const THINKING_STAGES = [
+  { label: "Membaca pertanyaanmu…", eta: "Estimasi ~2–4 dtk" },
+  { label: "Mencari info yang paling pas…", eta: "Estimasi ~2–3 dtk" },
+  { label: "Merangkai & memadatkan jawaban…", eta: "Sebentar lagi selesai" },
+] as const;
 
 const OFFICIAL_CONTACTS = [
   {
@@ -76,9 +82,27 @@ export function ChatbotWidget() {
   const [view, setView] = useState<"chat" | "contacts">("chat");
   const [query, setQuery] = useState("");
   const [botTyping, setBotTyping] = useState(false);
+  const [thinkingStage, setThinkingStage] = useState(0);
+  const [thinkingSec, setThinkingSec] = useState(0);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MSG]);
+
+  useEffect(() => {
+    if (!botTyping) {
+      setThinkingStage(0);
+      setThinkingSec(0);
+      return;
+    }
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      const elapsedMs = Date.now() - started;
+      setThinkingSec(Math.max(1, Math.floor(elapsedMs / 1000)));
+      if (elapsedMs >= 2400) setThinkingStage(2);
+      else if (elapsedMs >= 1000) setThinkingStage(1);
+    }, 300);
+    return () => window.clearInterval(timer);
+  }, [botTyping]);
 
   useEffect(() => {
     if (!open) return;
@@ -123,7 +147,7 @@ export function ChatbotWidget() {
       .slice(-8)
       .map((m) => ({
         role: m.sender === "user" ? ("user" as const) : ("assistant" as const),
-        content: m.text,
+        content: m.text.slice(0, 1200),
       }));
 
     setMessages((prev) => [...prev, userMsg]);
@@ -139,8 +163,8 @@ export function ChatbotWidget() {
       const aiRes = await fetch("/api/bantuan-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Hard client SLA < 2 detik (1920ms) supaya indikator "Mengetik..." tidak pernah lewat 2 detik
-        signal: AbortSignal.timeout(1920),
+        // Beri ruang 6 detik (server hard-timeout 4.5s) agar parafrase hangat sempat selesai
+        signal: AbortSignal.timeout(6000),
         body: JSON.stringify({
           message: raw,
           history: priorHistory,
@@ -301,7 +325,10 @@ export function ChatbotWidget() {
               </div>
             ) : (
               <>
-                <div className="flex-1 space-y-3.5 overflow-y-auto bg-[#F9FBF9] p-4 text-[13px] sm:text-sm">
+                <div
+                  aria-live="polite"
+                  className="flex-1 space-y-3.5 overflow-y-auto overscroll-contain bg-[#F9FBF9] p-4 text-[13px] sm:text-sm"
+                >
                   {messages.map((m) => (
                     <div
                       key={m.id}
@@ -326,9 +353,26 @@ export function ChatbotWidget() {
                   ))}
 
                   {botTyping && (
-                    <div className="mr-auto inline-flex items-center gap-1.5 rounded-xl rounded-bl-sm border border-[#D1DDD9] bg-white px-3.5 py-2 text-xs text-[#4B5E5B]">
-                      <span>Mengetik...</span>
-                    </div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mr-auto max-w-[88%] rounded-xl rounded-bl-sm border border-[#D1DDD9] bg-white px-3.5 py-2.5 text-xs text-[#4B5E5B] shadow-2xs"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1" aria-hidden="true">
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#1D5C53] [animation-delay:-0.24s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#1D5C53] [animation-delay:-0.12s]" />
+                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#1D5C53]" />
+                        </span>
+                        <span className="font-semibold text-[#1B2A28]">
+                          {THINKING_STAGES[thinkingStage].label}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] tabular-nums text-[#4B5E5B]">
+                        {THINKING_STAGES[thinkingStage].eta}
+                        {thinkingSec > 0 ? ` · ${thinkingSec} dtk` : ""}
+                      </p>
+                    </motion.div>
                   )}
                   <div ref={scrollEndRef} />
                 </div>
