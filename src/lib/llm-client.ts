@@ -206,11 +206,18 @@ export async function runTextLlm(input: LlmTextInput): Promise<LlmTextResult | n
   const freeUrl = process.env.FREELLMAPI_BASE_URL?.trim();
   const freeKey = process.env.FREELLMAPI_API_KEY?.trim();
   if (freeUrl && freeKey) {
-    try {
-      const hit = await callOpenAiCompatible("freellmapi", freeUrl, freeKey, "qwen3.8-27b", input);
-      if (hit) return hit;
-    } catch {
-      // Fast timeout -> caller immediately uses local Graphify responder
+    const freeModels = [
+      process.env.FREELLMAPI_TEXT_MODEL?.trim(),
+      "auto",
+      "qwen3.8-27b",
+    ].filter((m): m is string => Boolean(m));
+    for (const model of freeModels) {
+      try {
+        const hit = await callOpenAiCompatible("freellmapi", freeUrl, freeKey, model, input);
+        if (hit) return hit;
+      } catch {
+        // Try next FreeLLMAPI model / fallback to local DB responder
+      }
     }
   }
 
@@ -275,7 +282,7 @@ export async function runVisionLlm(input: LlmVisionInput): Promise<LlmTextResult
   const freeUrl = process.env.FREELLMAPI_BASE_URL?.trim();
   const freeKey = process.env.FREELLMAPI_API_KEY?.trim();
   if (freeUrl && freeKey) {
-    for (const model of ["qwen2.5-vl-72b", "qwen3-vl-30b-a3b", "nemotron-3.5-super-vl", "nemotron3-omni-30b"]) {
+    for (const model of ["auto", "qwen2.5-vl-72b", "qwen3-vl-30b-a3b", "nemotron-3.5-super-vl", "nemotron3-omni-30b"]) {
       try {
         const hit = await callOpenAiCompatible("freellmapi", freeUrl, freeKey, model, {
           ...input,
