@@ -12,8 +12,8 @@ const requestSchema = z.object({
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_COOLDOWN_MS = 60 * 1000;
 const OTP_MAX_PER_HOUR = 5;
-const GENERIC_SENT_MSG =
-  "Jika email terdaftar, kode OTP 6 digit telah dikirim ke inbox Anda.";
+const SENT_MSG =
+  "Kode OTP 6 digit telah dikirim ke email Anda. Cek kotak masuk atau folder spam.";
 
 export async function POST(req: Request) {
   try {
@@ -71,13 +71,14 @@ export async function POST(req: Request) {
       select: { id: true, email: true },
     });
 
-    // Anti-enumeration: selalu kembalikan respons 200 generik walau email tidak ditemukan
     if (!user) {
-      return NextResponse.json({
-        ok: true,
-        delivery: "email",
-        message: GENERIC_SENT_MSG,
-      });
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Email belum terdaftar di sistem GeoSirkul. Periksa kembali atau daftar akun baru.",
+        },
+        { status: 404 }
+      );
     }
 
     const code = String(crypto.randomInt(100000, 1000000));
@@ -117,7 +118,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         ok: true,
         delivery: "email",
-        message: GENERIC_SENT_MSG,
+        message: SENT_MSG,
       });
     }
 
