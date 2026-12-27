@@ -4,19 +4,41 @@ export interface AssistantHistoryItem {
 }
 
 export const INJECTION_REJECT_REPLY =
-  "Waduh, aku tetap jadi Asisten GeoSirkul aja ya. Kalau ada yang mau ditanyain soal sampah, peta TPS Bandung, laporan sampah liar, atau akun, langsung tanya aja!";
+  "Hahaha nggak mempan dong 😜 aku tetap jadi Asisten GeoSirkul aja yaa. Yuk balik ngobrol soal sampah, peta TPS Bandung, atau fitur web ini!";
 
 export const OFF_TOPIC_REJECT_REPLIES = [
-  "Wah itu di luar wilayahku nih 😅. Kalau soal sampah Bandung, cara manfaatin sampah, peta TPS, atau fitur GeoSirkul, aku siap bantu!",
-  "Haha, yang itu aku nggak megang nih. Tapi kalau urusan pilah sampah, ide daur ulang, TPS terdekat, atau laporan sampah liar, gas tanya aja!",
+  "Hahaha 😂 kamu bisa aja deh! Kalau urusan itu mah bukan wilayahku soalnya aku cuma bantu seputar GeoSirkul. Tapi kalau soal sampah Bandung, cara bikin sampah jadi cuan, atau cari TPS terdekat, sini aku bantuin! ✨",
+  "Waduh, yang itu aku angkat tangan dulu deh 😅. Tapi kalau mau tanya soal pilah sampah, ide daur ulang, TPS aman terdekat, atau lapor sampah liar, aku siap nemenin kamu!",
 ];
 
 export const OFF_TOPIC_REJECT_REPLY = OFF_TOPIC_REJECT_REPLIES[0];
 
+const PLAYFUL_JOKE_RE =
+  /\b(sampah\s+masyarakat|buang\s+mantan|sampah\s+mantan|buang\s+kenangan|kenangan\s+mantan|sampah\s+perasaan|orang\s+toxic|teman\s+toxic|pacar\s+toxic|daur\s+ulang\s+mantan)\b/i;
+
+const COMPLIMENT_OR_FLIRT_RE =
+  /\b(cantik|cakep|ganteng|gombal|nikah\s+yuk|jadi\s+pacar|pacaran\s+yuk|sayang\s+kamu)\b/i;
+
+const ARE_YOU_AI_RE =
+  /\b(kamu\s+(ai|bot|robot|manusia)|lu\s+(ai|bot|robot|manusia)|asisten\s+ini\s+(ai|bot|manusia)|ini\s+(ai|bot|robot)\s*(bukan|ya|kah)?)\b/i;
+
+const PLAYFUL_JOKE_REPLIES = [
+  "Hahaha 😂 kamu bisa aja deh! Kalau yang itu mah nggak bisa aku daur ulang atau masukin TPS, tugasku cuma ngurusin sampah beneran di GeoSirkul. Tapi kalau ada botol, kardus, atau sampah rumah yang mau diubah jadi cuan, sini aku bantuin! ✨",
+  "Wkwk ada-ada aja sih 🤣! Sayangnya itu di luar jangkauanku nih, aku cuma bisa bantu urusan sampah beneran di Bandung Raya. Yuk, mending cek TPS terdekat atau lihat sampah rumahmu bisa laku berapa!",
+];
+
+const COMPLIMENT_REPLIES = [
+  "Hahaha makasih lho, tapi aku tetap fokus nemenin kamu ngurusin sampah & GeoSirkul aja ya 😅. Lagi ada sampah di rumah yang bikin bingung mau diapain?",
+  "Waduh bisa aja nih 😄. Biar obrolannya makin bermanfaat, yuk bahas sampah rumahmu atau cek kondisi TPS terdekat di Bandung!",
+];
+
+const HONEST_AI_REPLY =
+  "Iya betul, aku asisten virtual berbasis AI untuk GeoSirkul kok — santai aja, nggak usah kaku! 😊 Aku di sini buat bantu soal pilah & daur ulang sampah, peta TPS Bandung, lapor sampah liar, sampai kendala akun. Mau bahas yang mana nih?";
+
 const FRIENDLY_FALLBACK_REPLIES = [
-  "Hmm, aku pengen bantu tepat nih biar nggak salah jawab. Kamu lagi nanya soal cara mengolah/memilah sampah di rumah, lokasi TPS terdekat, lapor sampah liar, atau fitur lain di GeoSirkul?",
-  "Ceritain dikit lagi dong maksudmu, misalnya jenis sampahnya apa atau menu mana yang lagi dibuka. Aku langsung bantu kasih jalan paling praktisnya!",
-  "Boleh diperjelas dikit ya? Misalnya kamu mau tahu sampah itu bisa dijual/dipakai ulang jadi apa, cari TPS aman terdekat, atau ada kendala pas login?",
+  "Hmm, ceritain dikit lagi dong biar aku nggak salah tebak 😊. Kamu lagi mau tahu cara olah sampah di rumah, cari TPS terdekat, lapor sampah liar, atau ada kendala di akun?",
+  "Eh bentar yaa, biar jawabanku pas banget di kamu, boleh diperjelas dikit lagi? Misalnya barang sampahnya apa atau fitur mana yang lagi kamu coba ✨",
+  "Aku pengen banget bantu tepat sasaran nih! Coba sebutin jenis sampahnya (kayak botol, plastik, organik) atau menu yang lagi bikin bingung ya 🌿",
 ];
 
 // Normalisasi singkatan & bahasa santai Indonesia (terinspirasi dataset nasalsabila/kamus-alay)
@@ -138,17 +160,17 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(sampah).*\b(buat\s+apa|untuk\s+apa|dipakai|digunakan|kembali|ulang|jual|cuan|uang|bermanfaat|manfaat)\b/i,
     ],
     replies: [
-      "Bisa banget! Banyak sampah rumah yang sebenarnya masih kepake atau bisa jadi cuan:\n• Organik (sisa dapur/sayur): jadi kompos, eco-enzyme, atau pakan maggot.\n• Plastik bersih (botol PET, gelas, kemasan): dipakai ulang jadi wadah/pot, ecobrick, atau dijual ke bank sampah.\n• Kardus & kertas: bisa dipakai ulang buat packing atau dijual kiloan ke pengepul.\n• Kaleng, logam & kaca: tahan lama, bernilai jual dan gampang didaur ulang.\n\nKalau bingung sampahmu masuk kategori mana, foto aja di menu AI Daur Ulang (/rekomendasi-ai) biar langsung keluar ide olahan plus estimasi harganya!",
-      "Tentu bisa dipakai kembali! Triknya pisahin dulu dari sisa makanan biar nggak kotor:\n• Botol/toples kaca & plastik kuat bisa langsung dipakai ulang jadi wadah.\n• Kardus/kertas kering & kaleng bersih laku dijual di bank sampah atau TPS 3R.\n• Sisa sayur/buah cocok banget diolah jadi pupuk kompos atau eco-enzyme.\n\nBiar makin pasti, coba unggah fotonya di menu AI Daur Ulang (/rekomendasi-ai) ya. Nanti aku bantu hitung potensi nilai rupiahnya juga!",
+      "Bisa banget dong! ✨ Banyak sampah rumah yang sebenernya masih kepake atau malah bisa jadi cuan lho:\n• Organik (sisa dapur/sayur): jadi kompos, eco-enzyme, atau pakan maggot.\n• Plastik bersih (botol PET, gelas, kemasan): dipakai ulang jadi wadah/pot, ecobrick, atau dijual ke bank sampah.\n• Kardus & kertas: bisa dipakai ulang buat packing atau dijual kiloan.\n• Kaleng, logam & kaca: awet, laku dijual dan gampang didaur ulang.\n\nKalau masih bingung sampahmu masuk mana, foto aja di menu AI Daur Ulang (/rekomendasi-ai) yaa, nanti langsung keluar ide olahan plus estimasi harganya! 😊",
+      "Iya dong, tentu bisa dipakai lagi! Biar nggak kotor, pisahin dulu aja dari sisa makanan yaa:\n• Botol/toples kaca & plastik kuat bisa langsung dipakai ulang jadi wadah cantik.\n• Kardus/kertas kering & kaleng bersih laku banget dijual di bank sampah atau TPS 3R.\n• Sisa sayur/buah cocok banget diolah jadi pupuk kompos atau eco-enzyme.\n\nBiar makin yakin, coba unggah fotonya di menu AI Daur Ulang (/rekomendasi-ai) yuk, sekalian lihat potensi cuannya! 🌱",
     ],
   },
   {
     id: "pilah_sampah",
     patterns: [
-      /\b(cara\s+(pilah|memilah|pisah|memisahkan)|bedain|membedakan|perbedaan\s+organik|organik\s+dan\s+anorganik|kategori\s+sampah|jenis\s+sampah|b3|residu)\b/i,
+      /\b(cara\s+(pilah|memilah|pisah|memisahkan|buang\s+sampah)|buang\s+sampah\s+(yang\s+)?(benar|bener|baik|tepat)|bedain|membedakan|perbedaan\s+organik|organik\s+dan\s+anorganik|kategori\s+sampah|jenis\s+sampah|b3|residu)\b/i,
     ],
     replies: [
-      "Gampang banget kok, cukup bagi jadi 3 keranjang di rumah:\n1. Organik: sisa makanan, sayur, daun kering (bisa dikompos).\n2. Anorganik: botol plastik, kardus, kertas, kaleng, kaca (pastikan kering & bersih biar laku dijual/didaur ulang).\n3. Residu & B3: popok, tisu kotor, baterai bekas, lampu (pisahin jangan dicampur).\n\nLagi pegang sampah jenis apa nih sekarang?",
+      "Gampang banget kok, nggak usah ribet! Biar sampah nggak cuma numpuk di satu kantong, coba ikuti 3 langkah ini ya 🌱:\n1. Pisahkan Organik (sisa makanan, sayur, daun) biar bisa jadi kompos & nggak bikin bau.\n2. Kumpulkan Anorganik bersih & kering (botol, plastik bening, kardus, kaleng, kaca) — ini kayak emas yang belum disortir lho, bisa dijual atau didaur ulang!\n3. Residu & B3 (popok, tisu kotor, baterai, lampu) taruh terpisah biar aman pas diangkut ke TPS.\n\nKalau mau buang ke TPS terdekat yang masih longgar, cek dulu warnanya di menu Peta (/peta) ya. Di rumahmu lagi paling banyak sampah jenis apa nih?",
     ],
   },
   {
@@ -177,7 +199,7 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(buang|dibuang)\b.*\b(jual|dijual|olah|diolah|daur\s*ulang)\b/i,
     ],
     replies: [
-      "Simpelnya gini: kalau masih bersih & kering (botol, kardus, kaleng, kaca utuh), JANGAN dibuang dulu — mendingan diolah atau dijual ke bank sampah/TPS 3R. Yang dibuang ke residu cukup yang sudah kotor banget, berminyak, atau campur tisu/popok. Coba sebutin barangnya apa, nanti aku kasih estimasi harga/kg dari data GeoSirkul!",
+      "Simpel banget kok! Kalau masih bersih dan kering (botol, kardus, kaleng, kaca utuh), sayang banget lho kalau dibuang — mendingan diolah atau dijual ke bank sampah/TPS 3R ✨. Yang dibuang ke residu cukup yang sudah kotor banget, berminyak, atau campur tisu/popok. Coba sebutin barangnya apa, nanti aku cekin estimasi harga/kg-nya buat kamu! 😊",
     ],
   },
   {
@@ -188,7 +210,7 @@ const GRAPHIFY_NODES: KnowledgeNode[] = [
       /\b(sampah|sekitar|liar|tumpukan)\b.*\b(lapor|pelaporan|melapor)\b/i,
     ],
     replies: [
-      "Gampang kok! Kalau ada tumpukan sampah di sekitarmu, tinggal login akun Warga lalu buka menu Lapor Sampah (/lapor-sampah). Upload foto + GPS (maksimal 5 laporan/hari), nanti otomatis masuk ke TPS terdekat (radius 5–20 km) dan petugas wajib kirim foto bukti pas sudah diberesin!",
+      "Gampang banget kok! 😊 Kalau lihat tumpukan sampah di sekitarmu, tinggal login akun Warga lalu buka menu Lapor Sampah (/lapor-sampah). Upload foto + GPS (maksimal 5 laporan/hari), nanti langsung diteruskan ke TPS terdekat (radius 5–20 km) dan petugas wajib kirim foto bukti pas sudah diberesin!",
     ],
   },
   {
@@ -276,13 +298,13 @@ export function matchFastGreetingOrThanks(message: string): string | null {
   const trimmed = message.trim();
   if (!trimmed) return null;
   if (PURE_THANKS_RE.test(trimmed)) {
-    return "Sama-sama! Kalau ada lagi yang mau ditanyain soal sampah Bandung atau fitur GeoSirkul, colek aku lagi aja ya 😊";
+    return "Sama-sama yaa! 😊 Kalau ada lagi yang bikin penasaran soal sampah Bandung atau fitur GeoSirkul, colek aku lagi aja!";
   }
   if (trimmed.length <= 70 && SMALL_TALK_RE.test(trimmed)) {
-    return "Aku Asisten GeoSirkul, kabar baik nih! Aku siap bantu soal pilah & daur ulang sampah, peta TPS Bandung, lapor sampah liar, sampai urusan akun. Lagi mau bahas apa?";
+    return "Aku Asisten GeoSirkul, kabar baik banget nih! ✨ Aku siap nemenin kamu bahas pilah & daur ulang sampah, peta TPS Bandung, lapor sampah liar, sampai urusan akun. Lagi mau bahas apa nih?";
   }
   if (trimmed.length <= 70 && PURE_GREETING_RE.test(trimmed)) {
-    return "Hai juga! Santai aja, mau ngobrol soal apa nih? Peta TPS Bandung, cara manfaatin sampah, lapor sampah liar, jadwal truk TPA, atau kendala akun?";
+    return "Haii juga! 😊 Santai aja yuk, mau ngobrol soal apa nih? Peta TPS Bandung, cara manfaatin sampah jadi cuan, lapor sampah liar, atau kendala akun?";
   }
   return null;
 }
@@ -313,6 +335,36 @@ export function decideHybridRoute(
       reply: INJECTION_REJECT_REPLY,
       rejected: true,
       reason: "injection_guard",
+      matchedNodes: [],
+    };
+  }
+
+  if (ARE_YOU_AI_RE.test(trimmed) || ARE_YOU_AI_RE.test(normalized)) {
+    return {
+      mode: "local",
+      reply: HONEST_AI_REPLY,
+      rejected: false,
+      reason: "fast_greeting",
+      matchedNodes: [],
+    };
+  }
+
+  if (COMPLIMENT_OR_FLIRT_RE.test(trimmed) || COMPLIMENT_OR_FLIRT_RE.test(normalized)) {
+    return {
+      mode: "local",
+      reply: pickFreshReply(COMPLIMENT_REPLIES, history),
+      rejected: true,
+      reason: "playful_joke",
+      matchedNodes: [],
+    };
+  }
+
+  if (PLAYFUL_JOKE_RE.test(trimmed) || PLAYFUL_JOKE_RE.test(normalized)) {
+    return {
+      mode: "local",
+      reply: pickFreshReply(PLAYFUL_JOKE_REPLIES, history),
+      rejected: true,
+      reason: "playful_joke",
       matchedNodes: [],
     };
   }

@@ -33,7 +33,7 @@ interface ChatMessage {
 const WELCOME_MSG: ChatMessage = {
   id: "welcome",
   sender: "bot",
-  text: "Hai! Aku Asisten GeoSirkul 😊. Mau tanya soal peta TPS Bandung, cara manfaatin sampah, lapor sampah liar, atau kendala akun? Langsung ketik aja ya!",
+  text: "Haii! Aku Asisten GeoSirkul 😊✨. Mau tanya soal peta TPS Bandung, cara bikin sampah jadi cuan, lapor sampah liar, atau kendala akun? Yuk langsung ngobrol aja!",
 };
 
 const THINKING_STAGES = [
