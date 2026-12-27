@@ -95,18 +95,30 @@ function formatAuthErrorCode(code: string): string {
   return "Email atau kata sandi salah. Periksa kembali lalu coba lagi.";
 }
 
-function extractAuthCode(res: { code?: string; url?: string | null } | undefined): string {
-  if (!res) return "";
-  if (res.code) return res.code;
+function extractAuthFailure(
+  res: { error?: string | null; code?: string | null; url?: string | null; ok?: boolean } | undefined
+): { failed: boolean; code: string } {
+  if (!res) return { failed: true, code: "" };
+  if (res.error) return { failed: true, code: res.code || res.error };
+  if (res.code) return { failed: true, code: res.code };
+  if (res.ok === false) return { failed: true, code: "" };
   if (res.url) {
+    const normalized = res.url.replace(/\?([^#]*)\?/, "?$1&");
     try {
-      const parsed = new URL(res.url, typeof window !== "undefined" ? window.location.origin : "https://geosirkul.web.id");
-      return parsed.searchParams.get("code") || "";
+      const parsed = new URL(
+        normalized,
+        typeof window !== "undefined" ? window.location.origin : "https://geosirkul.web.id"
+      );
+      const err = parsed.searchParams.get("error");
+      const code = parsed.searchParams.get("code");
+      if (err || code) {
+        return { failed: true, code: code || err || "" };
+      }
     } catch {
-      return "";
+      // ignore
     }
   }
-  return "";
+  return { failed: false, code: "" };
 }
 
 export function LoginModal({
@@ -413,8 +425,11 @@ export function LoginModal({
         callbackUrl: pathname || "/",
       });
 
-      if (!res || res.error) {
-        const code = extractAuthCode(res as { code?: string; url?: string | null } | undefined);
+      const failure = extractAuthFailure(
+        res as { error?: string | null; code?: string | null; url?: string | null; ok?: boolean } | undefined
+      );
+      if (failure.failed) {
+        const code = failure.code;
         const msg = formatAuthErrorCode(code);
         setLoginError(msg);
         showErrorPopup(msg);

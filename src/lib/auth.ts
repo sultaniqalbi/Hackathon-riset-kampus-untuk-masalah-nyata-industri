@@ -114,7 +114,7 @@ const providers = [
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
-  pages: { signIn: "/?login=1" },
+  pages: { signIn: "/login" },
   trustHost: true,
   callbacks: {
     async signIn({ user, account, profile }) {
