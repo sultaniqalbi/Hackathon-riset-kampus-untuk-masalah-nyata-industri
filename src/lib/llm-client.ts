@@ -114,6 +114,13 @@ async function callOpenAiCompatible(
   ];
 
   const isFreeLlmText = provider === "freellmapi" && !input.imageDataUrl;
+  const isGroqReasoning =
+    provider === "groq" && !input.imageDataUrl && model.startsWith("openai/gpt-oss");
+  const effectiveMaxTokens =
+    isFreeLlmText || isGroqReasoning
+      ? Math.max(input.maxTokens ?? 350, 900)
+      : (input.maxTokens ?? 350);
+
   const res = await fetch(`${normalizeOpenAiBase(baseUrl)}/chat/completions`, {
     method: "POST",
     headers: {
@@ -123,8 +130,9 @@ async function callOpenAiCompatible(
     signal: AbortSignal.timeout(input.timeoutMs ?? 15000),
     body: JSON.stringify({
       model,
-      temperature: input.imageDataUrl ? 0.2 : 0.3,
-      max_tokens: isFreeLlmText ? Math.max(input.maxTokens ?? 350, 800) : (input.maxTokens ?? 350),
+      temperature: input.imageDataUrl ? 0.2 : 0.45,
+      max_tokens: effectiveMaxTokens,
+      ...(isGroqReasoning ? { reasoning_effort: "low" } : {}),
       ...(isFreeLlmText
         ? {
             reasoning_effort: "low",
@@ -157,17 +165,25 @@ export async function runTextLlm(input: LlmTextInput): Promise<LlmTextResult | n
 
   const groqKey = process.env.GROQ_API_KEY?.trim();
   if (groqKey) {
-    try {
-      const hit = await callOpenAiCompatible(
-        "groq",
-        "https://api.groq.com/openai/v1",
-        groqKey,
-        "llama-3.3-70b-versatile",
-        input
-      );
-      if (hit) return hit;
-    } catch {
-      // Try next provider
+    const groqModels = [
+      process.env.GROQ_TEXT_MODEL?.trim(),
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b",
+      "qwen/qwen3.8-27b",
+    ].filter((m): m is string => Boolean(m));
+    for (const model of groqModels) {
+      try {
+        const hit = await callOpenAiCompatible(
+          "groq",
+          "https://api.groq.com/openai/v1",
+          groqKey,
+          model,
+          input
+        );
+        if (hit) return hit;
+      } catch {
+        // Try next Groq model
+      }
     }
   }
 
