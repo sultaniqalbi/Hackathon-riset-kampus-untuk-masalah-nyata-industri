@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import type maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { AnimatePresence, motion } from "framer-motion";
 import { Role, TpaCondition, TicketStatus } from "@prisma/client";
 import {
@@ -220,6 +221,7 @@ export function BandungMapClient({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const markerSelectionRef = useRef<Map<string, { inner: HTMLElement; head: HTMLElement; tip: HTMLElement }>>(new Map());
   const rawKelGeoRef = useRef<GeoJSON.Feature[] | null>(null);
   const kelMapRef = useRef<Map<string, EnrichedKelurahan>>(new Map());
   const listenersAttachedRef = useRef(false);
@@ -277,6 +279,8 @@ export function BandungMapClient({
   const lockBookingTps = userRole === Role.ADMIN_TPS && Boolean(assignedTpsId);
   const isScopedAdminTps = userRole === Role.ADMIN_TPS && Boolean(assignedTpsId);
   const isScopedWarga = userRole === Role.WARGA;
+  const canCreateReport =
+    !userRole || userRole === Role.WARGA || userRole === Role.SUPER_ADMIN;
 
   const refreshWargaGps = useCallback(() => {
     if (typeof window === "undefined" || !("geolocation" in navigator)) return;
@@ -714,6 +718,7 @@ export function BandungMapClient({
 
       markersRef.current.forEach((mk) => mk.remove());
       markersRef.current = [];
+      markerSelectionRef.current.clear();
 
       const moveCamera = (center: [number, number], zoom: number) => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -777,7 +782,7 @@ export function BandungMapClient({
         inner.appendChild(head);
         inner.appendChild(tip);
         root.appendChild(inner);
-        return root;
+        return { root, inner, head, tip };
       };
 
       // Always render TPA Sarimukti & TPPAS Legok Nangka markers on TPS & Truk tabs (for Warga within 8km unless showOtherTps)
@@ -800,7 +805,7 @@ export function BandungMapClient({
             iconSrc: "/images/icon-tpa.jpg",
             label: "TPA Sarimukti",
             labelBg: "#1B2A28",
-          });
+          }).root;
           tpaEl.addEventListener("click", () => {
             setSelectedTpa("SARIMUKTI");
             setSelectedTps(null);
@@ -824,7 +829,7 @@ export function BandungMapClient({
             iconSrc: "/images/icon-tpa.jpg",
             label: "TPPAS Legok Nangka",
             labelBg: "#134E4A",
-          });
+          }).root;
           legokEl.addEventListener("click", () => {
             setSelectedTpa("LEGOK_NANGKA");
             setSelectedTps(null);
@@ -842,8 +847,7 @@ export function BandungMapClient({
 
       if (activeTab === "tps") {
         for (const tps of visibleTpsList) {
-          const isSelected = selectedTps?.code === tps.code;
-          const el = buildPinElement({
+          const pin = buildPinElement({
             tag: "button",
             ariaLabel: `${tps.name} — ${tps.capacity.percent}% (${tps.capacity.label})`,
             size: 40,
@@ -851,9 +855,10 @@ export function BandungMapClient({
             iconSrc: "/images/icon-tps.jpg",
             badgeText: `${tps.capacity.percent}%`,
             badgeBg: tps.capacity.color,
-            selected: isSelected,
+            selected: false,
           });
-          el.addEventListener("click", () => {
+          markerSelectionRef.current.set(`tps:${tps.code}`, { inner: pin.inner, head: pin.head, tip: pin.tip });
+          pin.root.addEventListener("click", () => {
             setSelectedTpa(null);
             setSelectedTps(tps);
             setSelectedKel(null);
@@ -861,7 +866,7 @@ export function BandungMapClient({
             moveCamera([tps.lng, tps.lat], Math.max(map.getZoom(), 12.2));
           });
           markersRef.current.push(
-            new ml.Marker({ element: el, anchor: "bottom" })
+            new ml.Marker({ element: pin.root, anchor: "bottom" })
               .setLngLat([tps.lng, tps.lat])
               .addTo(map)
           );
@@ -871,21 +876,22 @@ export function BandungMapClient({
       if (activeTab === "liar") {
         for (const dump of visibleDumps) {
           const color = dump.status === "SELESAI" ? "#1D5C53" : dump.status === "DIPROSES" ? "#D97706" : "#B91C1C";
-          const el = buildPinElement({
+          const pin = buildPinElement({
             tag: "button",
             ariaLabel: `Peringatan: ${dump.title}`,
             size: 48,
             pinColor: color,
             iconSrc: "/images/icon-sampah.jpg",
-            selected: selectedDump?.id === dump.id,
+            selected: false,
           });
-          el.addEventListener("click", () => {
+          markerSelectionRef.current.set(`dump:${dump.id}`, { inner: pin.inner, head: pin.head, tip: pin.tip });
+          pin.root.addEventListener("click", () => {
             setSelectedDump(dump);
             setDrawerOpen(true);
             moveCamera([dump.lng, dump.lat], 14);
           });
           markersRef.current.push(
-            new ml.Marker({ element: el, anchor: "bottom" })
+            new ml.Marker({ element: pin.root, anchor: "bottom" })
               .setLngLat([dump.lng, dump.lat])
               .addTo(map)
           );
@@ -902,7 +908,7 @@ export function BandungMapClient({
             iconSrc: "/images/icon-truk.jpg",
             label: tk.plateNumber,
             labelBg: "#D97706",
-          });
+          }).root;
           markersRef.current.push(
             new ml.Marker({ element: el, anchor: "bottom" })
               .setLngLat([tk.currentLng, tk.currentLat])
@@ -915,7 +921,24 @@ export function BandungMapClient({
     return () => {
       cancelled = true;
     };
-  }, [activeTab, mapReady, visibleTpsList, visibleDumps, visibleTickets, selectedTps, selectedDump, isScopedWarga, showOtherTps, wargaCoords]);
+  }, [activeTab, mapReady, visibleTpsList, visibleDumps, visibleTickets, isScopedWarga, showOtherTps, wargaCoords]);
+
+  // Lightweight O(n) style toggle for selected marker instead of rebuilding 157 DOM markers
+  useEffect(() => {
+    const activeKey =
+      activeTab === "tps" && selectedTps
+        ? `tps:${selectedTps.code}`
+        : activeTab === "liar" && selectedDump
+          ? `dump:${selectedDump.id}`
+          : null;
+    markerSelectionRef.current.forEach(({ inner, head, tip }, key) => {
+      const isSelected = key === activeKey;
+      inner.style.transform = isSelected ? "scale(1.14)" : "scale(1)";
+      head.style.border = isSelected ? "3px solid #1B2A28" : "2.5px solid #FFFFFF";
+      tip.style.borderRight = isSelected ? "3px solid #1B2A28" : "2.5px solid #FFFFFF";
+      tip.style.borderBottom = isSelected ? "3px solid #1B2A28" : "2.5px solid #FFFFFF";
+    });
+  }, [activeTab, selectedTps, selectedDump, mapReady, visibleTpsList, visibleDumps]);
 
   // Sync active route line
   useEffect(() => {
@@ -1261,11 +1284,11 @@ export function BandungMapClient({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Link
-                    href="/lapor-sampah"
+                    href={canCreateReport ? "/lapor-sampah" : "/laporan"}
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#B45309] bg-[#FEF3C7]/50 px-3 py-1.5 text-xs font-bold text-[#B45309] transition-colors hover:bg-[#FEF3C7]"
                   >
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Laporkan Masalah Sampah</span>
+                    <span>{canCreateReport ? "Laporkan Masalah Sampah" : "Kelola Laporan Masuk"}</span>
                   </Link>
                 </div>
               </div>
@@ -1580,11 +1603,11 @@ export function BandungMapClient({
 
               <div className="flex flex-wrap gap-2">
                 <Link
-                  href="/lapor-sampah"
+                  href={canCreateReport ? "/lapor-sampah" : "/laporan"}
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#B45309] bg-[#FEF3C7]/50 px-3 py-1.5 text-xs font-bold text-[#B45309] transition-colors hover:bg-[#FEF3C7]"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Lapor Kondisi Lapangan / Tumpukan</span>
+                  <span>{canCreateReport ? "Lapor Kondisi Lapangan / Tumpukan" : "Kelola Laporan Masuk"}</span>
                 </Link>
               </div>
             </div>
@@ -1596,10 +1619,10 @@ export function BandungMapClient({
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-[#1B2A28]">{visibleDumps.length} titik laporan</span>
                 <Link
-                  href="/lapor-sampah"
+                  href={canCreateReport ? "/lapor-sampah" : "/laporan"}
                   className="inline-flex min-h-[44px] items-center rounded-lg bg-[#D97706] px-3 py-1.5 font-bold text-[#1B2A28] transition-colors duration-150 hover:bg-[#C76C06]"
                 >
-                  + Buat Laporan
+                  {canCreateReport ? "+ Buat Laporan" : "Kelola Laporan"}
                 </Link>
               </div>
 

@@ -24,7 +24,7 @@ export default async function AkunSayaPage() {
       <ForbiddenCard
         isGuest={!session?.user}
         userRole={role ?? null}
-        requiredRoleLabel="Warga / Admin TPS / Admin TPA"
+        requiredRoleLabel="Warga / Admin TPS / Pemerintah (DLH)"
         nextPath="/akun"
       />
     );
@@ -47,7 +47,7 @@ export default async function AkunSayaPage() {
       <ForbiddenCard
         isGuest={false}
         userRole={role}
-        requiredRoleLabel="Warga / Admin TPS / Admin TPA"
+        requiredRoleLabel="Warga / Admin TPS / Pemerintah (DLH)"
       />
     );
   }

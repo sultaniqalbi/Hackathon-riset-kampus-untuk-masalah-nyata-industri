@@ -22,6 +22,8 @@ import {
   Search,
   ChevronDown,
   Video,
+  MoreHorizontal,
+  X,
 } from "lucide-react";
 
 export interface DashboardShellUser {
@@ -61,6 +63,7 @@ export function DashboardShell({
   const prefersReduced = useReducedMotion();
   const [searchValue, setSearchValue] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
   if (insidePersistentShell) {
     return <>{children}</>;
@@ -90,7 +93,17 @@ export function DashboardShell({
     { href: "/rekomendasi-ai", label: "AI Daur Ulang", shortLabel: "AI", icon: Recycle, show: isWarga || isSuperAdmin, mobileCore: isWarga },
   ].filter((item) => item.show);
 
-  const mobileTabs = navItems.filter((item) => item.mobileCore).slice(0, 4);
+  const prioritizedMobile = [
+    ...navItems.filter((item) => item.mobileCore),
+    ...navItems.filter((item) => !item.mobileCore),
+  ];
+  const hasOverflowMobile = prioritizedMobile.length > 4;
+  const mobileTabs = hasOverflowMobile
+    ? prioritizedMobile.slice(0, 3)
+    : prioritizedMobile;
+  const mobileOverflowItems = hasOverflowMobile
+    ? prioritizedMobile.slice(3)
+    : [];
   const initials = getInitials(user.name);
 
   function handleSearchSubmit(e: React.FormEvent) {
@@ -186,6 +199,9 @@ export function DashboardShell({
             className="relative"
             onMouseEnter={() => setProfileOpen(true)}
             onMouseLeave={() => setProfileOpen(false)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setProfileOpen(false);
+            }}
           >
             <button
               type="button"
@@ -212,7 +228,7 @@ export function DashboardShell({
                   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute right-0 mt-2 w-56 origin-top-right rounded-xl border border-[#D1DDD9] bg-white p-2 shadow-lg"
                 >
-                  <div className={canEditOwnAccount ? "border-b border-[#D1DDD9] px-3 py-2" : "px-3 py-2"}>
+                  <div className="border-b border-[#D1DDD9] px-3 py-2">
                     <p className="truncate text-xs font-bold text-[#1B2A28]">{user.name}</p>
                     <p className="truncate text-[11px] text-[#4B5E5B]">{user.email}</p>
                   </div>
@@ -226,6 +242,17 @@ export function DashboardShell({
                       <span>Akun Saya</span>
                     </Link>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      void signOut({ callbackUrl: "/" });
+                    }}
+                    className="mt-1 flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-bold text-[#B91C1C] hover:bg-[#FEF2F2]"
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
+                    <span>Keluar</span>
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -287,7 +314,9 @@ export function DashboardShell({
         <nav
           aria-label="Navigasi Cepat"
           className="fixed inset-x-0 bottom-0 z-30 grid min-h-16 border-t border-[#D1DDD9] bg-white py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
-          style={{ gridTemplateColumns: `repeat(${mobileTabs.length}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateColumns: `repeat(${mobileTabs.length + (hasOverflowMobile ? 1 : 0)}, minmax(0, 1fr))`,
+          }}
         >
           {mobileTabs.map((item) => {
             const Icon = item.icon;
@@ -297,6 +326,7 @@ export function DashboardShell({
                 key={item.href}
                 href={item.href}
                 prefetch={true}
+                onClick={() => setMoreMenuOpen(false)}
                 className={
                   active
                     ? "flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-bold text-[#1D5C53]"
@@ -311,7 +341,85 @@ export function DashboardShell({
               </Link>
             );
           })}
+
+          {hasOverflowMobile && (
+            <button
+              type="button"
+              onClick={() => setMoreMenuOpen((v) => !v)}
+              aria-expanded={moreMenuOpen}
+              aria-label="Menu lainnya"
+              className={
+                moreMenuOpen || mobileOverflowItems.some((item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href)))
+                  ? "flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-bold text-[#1D5C53]"
+                  : "flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-[11px] font-medium text-[#4B5E5B]"
+              }
+            >
+              <span className="flex h-7 w-12 items-center justify-center rounded-lg">
+                {moreMenuOpen ? (
+                  <X className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                )}
+              </span>
+              <span className="max-w-full truncate px-1">Lainnya</span>
+            </button>
+          )}
         </nav>
+
+        {/* Mobile Overflow Menu Sheet */}
+        <AnimatePresence>
+          {hasOverflowMobile && moreMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-20 bg-[#1B2A28]/40 lg:hidden"
+              onClick={() => setMoreMenuOpen(false)}
+            >
+              <motion.div
+                initial={prefersReduced ? { opacity: 0 } : { y: 40, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={prefersReduced ? { opacity: 0 } : { y: 40, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={(e) => e.stopPropagation()}
+                className="fixed inset-x-3 bottom-20 rounded-2xl border border-[#D1DDD9] bg-white p-3 shadow-xl"
+              >
+                <div className="mb-2 flex items-center justify-between px-2">
+                  <span className="text-xs font-extrabold text-[#1B2A28]">Menu Lainnya</span>
+                  <button
+                    type="button"
+                    onClick={() => setMoreMenuOpen(false)}
+                    aria-label="Tutup menu lainnya"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[#4B5E5B] hover:bg-[#E6F2EF]"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {mobileOverflowItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMoreMenuOpen(false)}
+                        className={
+                          active
+                            ? "flex min-h-[48px] items-center gap-2 rounded-xl bg-[#E6F2EF] px-3 text-xs font-bold text-[#1D5C53]"
+                            : "flex min-h-[48px] items-center gap-2 rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] px-3 text-xs font-semibold text-[#1B2A28] hover:border-[#1D5C53]"
+                        }
+                      >
+                        <Icon className="h-4 w-4 shrink-0 text-[#1D5C53]" aria-hidden="true" />
+                        <span className="truncate">{item.shortLabel}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

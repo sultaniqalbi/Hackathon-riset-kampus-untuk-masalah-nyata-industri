@@ -684,7 +684,7 @@ export function LoginModal({
 
   return (
     <>
-      {recaptchaSiteKey && (
+      {isOpen && recaptchaSiteKey && (
         <Script
           src="https://www.google.com/recaptcha/api.js?render=explicit&hl=id"
           strategy="afterInteractive"

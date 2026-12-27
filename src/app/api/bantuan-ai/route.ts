@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { auth } from "@/lib/auth";
 import { pingFreeLlmWarmup, runTextLlm, type LlmChatMessage } from "@/lib/llm-client";
 import { assertSafeText, checkRateLimit, getClientIp } from "@/lib/sanitize";
 import {
@@ -126,8 +127,20 @@ export async function POST(req: Request) {
     });
   }
 
-  // TAHAP 2: Pertanyaan kompleks / multi-topik -> cek kuota khusus Cloud AI (maks 10 pesan AI / IP / menit)
-  const aiRl = checkRateLimit(`bantuan-cloud-ai:${ip}`, CLOUD_AI_LIMIT_PER_MIN, 60_000);
+  // TAHAP 2: Cloud AI hanya untuk pengguna yang sudah login agar kuota API key tidak bisa dikuras anonim
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({
+      reply: route.reply,
+      rejected: route.rejected,
+      tier: "local-auth-fallback",
+      provider: "geosirkul-graphify",
+      model: "zero-token-local",
+      routeReason: `${route.reason}:cloud_requires_login`,
+    });
+  }
+
+  const aiRl = checkRateLimit(`bantuan-cloud-ai:${session.user.id}`, CLOUD_AI_LIMIT_PER_MIN, 60_000);
   if (!aiRl.allowed) {
     // Kuota 10 pesan AI/menit habis -> tetap jawab mulus pakai Graphify Lokal tanpa memblokir user
     return NextResponse.json({

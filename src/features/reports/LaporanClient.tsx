@@ -294,7 +294,7 @@ export function LaporanClient({
     setNotice(null);
     setDeletingAll(true);
     try {
-      const res = await fetch("/api/illegal-dumps", { method: "DELETE" });
+      const res = await fetch("/api/illegal-dumps?confirmAll=true", { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setNotice({ type: "err", text: data.error || "Gagal menghapus semua laporan." });

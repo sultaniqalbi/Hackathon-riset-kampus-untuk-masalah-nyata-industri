@@ -64,7 +64,7 @@ const providers = [
         const nextAttempts = user.failedLoginAttempts + 1;
         if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
           const nextLevel = user.lockoutLevel + 1;
-          const lockMinutes = nextLevel * 5;
+          const lockMinutes = Math.min(nextLevel * 5, 60);
           await prisma.user.update({
             where: { id: user.id },
             data: {

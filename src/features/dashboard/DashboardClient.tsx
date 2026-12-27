@@ -718,7 +718,7 @@ export function DashboardClient({
       />
 
       {/* Bagian Grafik & Statistik Resmi 100% Bandung Raya */}
-      {role === Role.SUPER_ADMIN && (
+      {(role === Role.SUPER_ADMIN || role === Role.PEMANTAU) && (
         <>
           <DataSourceTag
             source="Tabel TPS Operasional GeoSirkul (Koordinat DLH Kota & Kab. Bandung)"

@@ -60,6 +60,7 @@ export async function POST(req: Request) {
 
   const contentType = req.headers.get("content-type") || "";
   let rawItems: unknown[] = [];
+  let photoToUpload: File | null = null;
   let uploadedPhotoUrl: string | null = null;
 
   if (contentType.includes("multipart/form-data")) {
@@ -69,11 +70,7 @@ export async function POST(req: Request) {
     }
     const photo = form.get("photo");
     if (photo instanceof File && photo.size > 0) {
-      const up = await uploadDepositPhoto(photo);
-      if (up.error || !up.url) {
-        return NextResponse.json({ error: up.error || "Gagal mengunggah foto bukti." }, { status: 400 });
-      }
-      uploadedPhotoUrl = up.url;
+      photoToUpload = photo;
     } else if (session!.user.role === Role.ADMIN_TPS) {
       return NextResponse.json(
         { error: "Bukti foto wajib diunggah untuk pencatatan setoran Admin TPS." },
@@ -145,6 +142,15 @@ export async function POST(req: Request) {
         { status: 403 }
       );
     }
+  }
+
+  // Unggah foto bukti hanya SETELAH validasi skema, XSS, dan kepemilikan TPS lolos
+  if (photoToUpload) {
+    const up = await uploadDepositPhoto(photoToUpload);
+    if (up.error || !up.url) {
+      return NextResponse.json({ error: up.error || "Gagal mengunggah foto bukti." }, { status: 400 });
+    }
+    uploadedPhotoUrl = up.url;
   }
 
   const created = await prisma.$transaction(async (tx) => {
