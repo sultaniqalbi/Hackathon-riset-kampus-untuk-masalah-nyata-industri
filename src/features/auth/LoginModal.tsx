@@ -43,6 +43,7 @@ interface LoginModalProps {
   nextPath: string | null;
   googleEnabled: boolean;
   recaptchaSiteKey: string;
+  initialError?: string | null;
 }
 
 const IS_DEV = process.env.NODE_ENV !== "production";
@@ -73,12 +74,48 @@ function GoogleIcon() {
 const INPUT_CLASS =
   "min-h-[42px] w-full rounded-xl border border-[#D1DDD9] bg-[#F9FBF9] px-3 py-2 text-sm text-[#1B2A28] placeholder:text-[#4B5E5B]/60 transition-colors duration-150 hover:border-[#9EB5AE] focus:border-[#1D5C53] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1D5C53]/15";
 
+const INPUT_ERROR_CLASS =
+  "min-h-[42px] w-full rounded-xl border border-[#B91C1C] bg-[#FEF2F2]/60 px-3 py-2 text-sm text-[#1B2A28] placeholder:text-[#4B5E5B]/60 transition-colors duration-150 focus:border-[#B91C1C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20";
+
+function formatAuthErrorCode(code: string): string {
+  if (code === "captcha_failed") {
+    return "Verifikasi Google reCAPTCHA gagal atau kedaluwarsa. Silakan centang ulang.";
+  }
+  if (code === "invalid_format") {
+    return "Format email atau kata sandi tidak valid (sandi minimal 6 karakter).";
+  }
+  if (code.startsWith("locked:")) {
+    const mins = code.split(":")[1] || "5";
+    return `Terlalu banyak percobaan kata sandi salah. Akun dibekukan sementara selama ${mins} menit.`;
+  }
+  if (code.startsWith("bad_creds:")) {
+    const rem = code.split(":")[1] || "1";
+    return `Email atau kata sandi salah. Periksa kembali lalu coba lagi. Sisa ${rem} percobaan sebelum akun dibekukan.`;
+  }
+  return "Email atau kata sandi salah. Periksa kembali lalu coba lagi.";
+}
+
+function extractAuthCode(res: { code?: string; url?: string | null } | undefined): string {
+  if (!res) return "";
+  if (res.code) return res.code;
+  if (res.url) {
+    try {
+      const parsed = new URL(res.url, typeof window !== "undefined" ? window.location.origin : "https://geosirkul.web.id");
+      return parsed.searchParams.get("code") || "";
+    } catch {
+      return "";
+    }
+  }
+  return "";
+}
+
 export function LoginModal({
   isOpen,
   onClose,
   nextPath,
   googleEnabled,
   recaptchaSiteKey,
+  initialError = null,
 }: LoginModalProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -107,6 +144,32 @@ export function LoginModal({
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
   const [loginLoading, setLoginLoading] = useState(false);
+  const [errorFields, setErrorFields] = useState<{
+    email?: boolean;
+    password?: boolean;
+    regName?: boolean;
+    regConfirmPassword?: boolean;
+    forgotEmail?: boolean;
+    otpCode?: boolean;
+    newPassword?: boolean;
+    confirmPassword?: boolean;
+  }>({});
+  const [popupToast, setPopupToast] = useState<{ id: number; message: string } | null>(null);
+
+  function showErrorPopup(message: string) {
+    setPopupToast({ id: Date.now(), message });
+  }
+
+  function clearFieldError(field: keyof typeof errorFields) {
+    setErrorFields((prev) => (prev[field] ? { ...prev, [field]: false } : prev));
+  }
+
+  // Auto-dismiss floating error popup after 6s (inline banner + red borders remain until user edits)
+  useEffect(() => {
+    if (!popupToast) return;
+    const t = window.setTimeout(() => setPopupToast(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [popupToast]);
 
   // Forgot password OTP state (3 tahap: request -> otp -> reset)
   const [forgotStep, setForgotStep] = useState<"request" | "otp" | "reset">("request");
@@ -138,6 +201,12 @@ export function LoginModal({
       if (typeof window !== "undefined" && window.grecaptcha) {
         setScriptLoaded(true);
       }
+      if (initialError) {
+        const msg = formatAuthErrorCode(initialError);
+        setLoginError(msg);
+        setErrorFields({ email: true, password: true });
+        setPopupToast({ id: Date.now(), message: msg });
+      }
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       const onKeyDown = (ev: KeyboardEvent) => {
@@ -166,6 +235,8 @@ export function LoginModal({
     setMode("login");
     setLoginError(null);
     setLoginNotice(null);
+    setErrorFields({});
+    setPopupToast(null);
     setRegName("");
     setPassword("");
     setRegConfirmPassword("");
@@ -178,7 +249,7 @@ export function LoginModal({
     setNewPassword("");
     setConfirmPassword("");
     setShowNewPassword(false);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, initialError]);
 
   // Focus first field when switching modes inside modal
   useEffect(() => {
@@ -303,11 +374,15 @@ export function LoginModal({
     setForgotError(null);
     setForgotStatus(null);
     setDevOtpPreview(null);
+    setErrorFields({});
+    setPopupToast(null);
   }
 
   function backToLogin(prefillEmail?: string, successNotice?: string) {
     setMode("login");
     setLoginError(null);
+    setErrorFields({});
+    setPopupToast(null);
     if (prefillEmail) {
       setEmail(prefillEmail);
     }
@@ -319,9 +394,12 @@ export function LoginModal({
     e.preventDefault();
     setLoginError(null);
     setLoginNotice(null);
+    setErrorFields({});
 
     if (!recaptchaToken) {
-      setLoginError("Centang verifikasi 'Saya bukan robot' terlebih dahulu.");
+      const msg = "Centang verifikasi 'Saya bukan robot' terlebih dahulu.";
+      setLoginError(msg);
+      showErrorPopup(msg);
       return;
     }
 
@@ -332,24 +410,16 @@ export function LoginModal({
         password,
         recaptchaToken,
         redirect: false,
+        callbackUrl: pathname || "/",
       });
 
       if (!res || res.error) {
-        const code = (res as { code?: string } | undefined)?.code || "";
-        if (code === "captcha_failed") {
-          setLoginError("Verifikasi Google reCAPTCHA gagal atau kedaluwarsa. Silakan centang ulang.");
-        } else if (code.startsWith("locked:")) {
-          const mins = code.split(":")[1] || "5";
-          setLoginError(
-            `Terlalu banyak percobaan kata sandi salah. Akun dibekukan sementara selama ${mins} menit.`
-          );
-        } else if (code.startsWith("bad_creds:")) {
-          const rem = code.split(":")[1] || "1";
-          setLoginError(
-            `Email atau kata sandi salah. Sisa ${rem} percobaan sebelum akun dibekukan.`
-          );
-        } else {
-          setLoginError("Email atau kata sandi salah.");
+        const code = extractAuthCode(res as { code?: string; url?: string | null } | undefined);
+        const msg = formatAuthErrorCode(code);
+        setLoginError(msg);
+        showErrorPopup(msg);
+        if (code !== "captcha_failed") {
+          setErrorFields({ email: true, password: true });
         }
         if (widgetIdRef.current !== null && window.grecaptcha) {
           try {
@@ -365,11 +435,25 @@ export function LoginModal({
       const target = nextPath || (pathname === "/" ? "/dashboard" : pathname);
       setPassword("");
       setRecaptchaToken("");
+      setErrorFields({});
+      setPopupToast(null);
       onClose();
       if (target !== pathname) {
         router.push(target);
       }
       router.refresh();
+    } catch {
+      const msg = "Gagal memverifikasi login. Periksa koneksi Anda lalu coba lagi.";
+      setLoginError(msg);
+      showErrorPopup(msg);
+      if (widgetIdRef.current !== null && window.grecaptcha) {
+        try {
+          window.grecaptcha.reset(widgetIdRef.current);
+        } catch {
+          // ignore
+        }
+        setRecaptchaToken("");
+      }
     } finally {
       setLoginLoading(false);
     }
@@ -379,13 +463,19 @@ export function LoginModal({
     e.preventDefault();
     setLoginError(null);
     setLoginNotice(null);
+    setErrorFields({});
 
     if (password !== regConfirmPassword) {
-      setLoginError("Konfirmasi kata sandi tidak cocok.");
+      const msg = "Konfirmasi kata sandi tidak cocok.";
+      setLoginError(msg);
+      setErrorFields({ password: true, regConfirmPassword: true });
+      showErrorPopup(msg);
       return;
     }
     if (!recaptchaToken) {
-      setLoginError("Centang verifikasi 'Saya bukan robot' terlebih dahulu.");
+      const msg = "Centang verifikasi 'Saya bukan robot' terlebih dahulu.";
+      setLoginError(msg);
+      showErrorPopup(msg);
       return;
     }
 
@@ -403,7 +493,12 @@ export function LoginModal({
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string };
       if (!res.ok || !data.ok) {
-        setLoginError(data.error || "Gagal membuat akun.");
+        const msg = data.error || "Gagal membuat akun.";
+        setLoginError(msg);
+        showErrorPopup(msg);
+        if (/email/i.test(msg)) setErrorFields({ email: true });
+        else if (/sandi/i.test(msg)) setErrorFields({ password: true, regConfirmPassword: true });
+        else if (/nama/i.test(msg)) setErrorFields({ regName: true });
         if (widgetIdRef.current !== null && window.grecaptcha) {
           try {
             window.grecaptcha.reset(widgetIdRef.current);
@@ -417,9 +512,13 @@ export function LoginModal({
       setMode("login");
       setPassword("");
       setRegConfirmPassword("");
+      setErrorFields({});
+      setPopupToast(null);
       setLoginNotice(data.message || "Akun berhasil dibuat. Silakan masuk sekarang.");
     } catch {
-      setLoginError("Tidak dapat terhubung ke server.");
+      const msg = "Tidak dapat terhubung ke server.";
+      setLoginError(msg);
+      showErrorPopup(msg);
     } finally {
       setLoginLoading(false);
     }
@@ -431,6 +530,7 @@ export function LoginModal({
     setForgotError(null);
     setForgotStatus(null);
     setDevOtpPreview(null);
+    setErrorFields({});
     setForgotLoading(true);
 
     try {
@@ -448,7 +548,10 @@ export function LoginModal({
       };
 
       if (!res.ok || !data.ok) {
-        setForgotError(data.error || "Gagal mengirim kode OTP.");
+        const msg = data.error || "Gagal mengirim kode OTP.";
+        setForgotError(msg);
+        setErrorFields({ forgotEmail: true });
+        showErrorPopup(msg);
         return;
       }
 
@@ -461,10 +564,14 @@ export function LoginModal({
       setOtpCode("");
       setNewPassword("");
       setConfirmPassword("");
+      setErrorFields({});
+      setPopupToast(null);
       setResendCooldown(60);
       setForgotStep("otp");
     } catch {
-      setForgotError("Tidak dapat terhubung ke server. Coba lagi sebentar.");
+      const msg = "Tidak dapat terhubung ke server. Coba lagi sebentar.";
+      setForgotError(msg);
+      showErrorPopup(msg);
     } finally {
       setForgotLoading(false);
     }
@@ -473,6 +580,7 @@ export function LoginModal({
   async function handleVerifyOtp(e: React.FormEvent) {
     e.preventDefault();
     setForgotError(null);
+    setErrorFields({});
     setForgotLoading(true);
     try {
       const res = await fetch("/api/auth/forgot-password/verify", {
@@ -489,13 +597,20 @@ export function LoginModal({
         error?: string;
       };
       if (!res.ok || !data.ok) {
-        setForgotError(data.error || "Kode OTP belum sesuai. Periksa lagi ya.");
+        const msg = data.error || "Kode OTP belum sesuai. Periksa lagi ya.";
+        setForgotError(msg);
+        setErrorFields({ otpCode: true });
+        showErrorPopup(msg);
         return;
       }
       setForgotStatus(data.message || "Kode OTP cocok. Sekarang buat kata sandi barumu.");
+      setErrorFields({});
+      setPopupToast(null);
       setForgotStep("reset");
     } catch {
-      setForgotError("Tidak dapat terhubung ke server. Coba lagi sebentar.");
+      const msg = "Tidak dapat terhubung ke server. Coba lagi sebentar.";
+      setForgotError(msg);
+      showErrorPopup(msg);
     } finally {
       setForgotLoading(false);
     }
@@ -504,9 +619,13 @@ export function LoginModal({
   async function handleResetPassword(e: React.FormEvent) {
     e.preventDefault();
     setForgotError(null);
+    setErrorFields({});
 
     if (newPassword !== confirmPassword) {
-      setForgotError("Konfirmasi kata sandi baru tidak cocok.");
+      const msg = "Konfirmasi kata sandi baru tidak cocok.";
+      setForgotError(msg);
+      setErrorFields({ newPassword: true, confirmPassword: true });
+      showErrorPopup(msg);
       return;
     }
 
@@ -528,7 +647,10 @@ export function LoginModal({
       };
 
       if (!res.ok || !data.ok) {
-        setForgotError(data.error || "Gagal memperbarui kata sandi.");
+        const msg = data.error || "Gagal memperbarui kata sandi.";
+        setForgotError(msg);
+        setErrorFields({ newPassword: true, confirmPassword: true });
+        showErrorPopup(msg);
         return;
       }
 
@@ -537,7 +659,9 @@ export function LoginModal({
         data.message || "Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda."
       );
     } catch {
-      setForgotError("Tidak dapat terhubung ke server. Coba lagi sesaat lagi.");
+      const msg = "Tidak dapat terhubung ke server. Coba lagi sesaat lagi.";
+      setForgotError(msg);
+      showErrorPopup(msg);
     } finally {
       setForgotLoading(false);
     }
@@ -561,6 +685,36 @@ export function LoginModal({
           onPointerUp={handleBackdropPointerUp}
           className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#1B2A28]/55 p-2.5 backdrop-blur-[2px]"
         >
+          <AnimatePresence>
+            {popupToast && (
+              <motion.div
+                key={popupToast.id}
+                role="alert"
+                aria-live="assertive"
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.96 }}
+                animate={
+                  prefersReduced
+                    ? { opacity: 1 }
+                    : { opacity: 1, y: 0, scale: 1, x: [0, -6, 6, -4, 4, 0] }
+                }
+                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.96 }}
+                transition={{ duration: 0.28 }}
+                className="fixed top-5 left-1/2 z-[1100] flex w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 items-start gap-2.5 rounded-xl border border-[#B91C1C] bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#991B1B] shadow-xl sm:text-sm"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" aria-hidden="true" />
+                <span className="flex-1 leading-snug">{popupToast.message}</span>
+                <button
+                  type="button"
+                  onClick={() => setPopupToast(null)}
+                  aria-label="Tutup notifikasi error"
+                  className="shrink-0 rounded-md p-0.5 text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <div
             role="dialog"
             aria-modal="true"
@@ -680,9 +834,12 @@ export function LoginModal({
                           minLength={2}
                           maxLength={80}
                           value={regName}
-                          onChange={(e) => setRegName(e.target.value)}
+                          onChange={(e) => {
+                            setRegName(e.target.value);
+                            clearFieldError("regName");
+                          }}
                           placeholder="Nama lengkap"
-                          className={`${INPUT_CLASS} pl-9`}
+                          className={`${errorFields.regName ? INPUT_ERROR_CLASS : INPUT_CLASS} pl-9`}
                         />
                       </div>
                     </div>
@@ -698,9 +855,12 @@ export function LoginModal({
                           required
                           maxLength={254}
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            clearFieldError("email");
+                          }}
                           placeholder="nama@email.com"
-                          className={`${INPUT_CLASS} pl-9`}
+                          className={`${errorFields.email ? INPUT_ERROR_CLASS : INPUT_CLASS} pl-9`}
                         />
                       </div>
                     </div>
@@ -718,9 +878,12 @@ export function LoginModal({
                         minLength={8}
                         maxLength={128}
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          clearFieldError("password");
+                        }}
                         placeholder="Min. 8 karakter"
-                        className={INPUT_CLASS}
+                        className={errorFields.password ? INPUT_ERROR_CLASS : INPUT_CLASS}
                       />
                     </div>
                     <div>
@@ -734,9 +897,12 @@ export function LoginModal({
                         minLength={8}
                         maxLength={128}
                         value={regConfirmPassword}
-                        onChange={(e) => setRegConfirmPassword(e.target.value)}
+                        onChange={(e) => {
+                          setRegConfirmPassword(e.target.value);
+                          clearFieldError("regConfirmPassword");
+                        }}
                         placeholder="Ketik ulang sandi"
-                        className={INPUT_CLASS}
+                        className={errorFields.regConfirmPassword ? INPUT_ERROR_CLASS : INPUT_CLASS}
                       />
                     </div>
                   </div>
@@ -790,10 +956,14 @@ export function LoginModal({
                         autoComplete="username"
                         spellCheck={false}
                         enterKeyHint="next"
+                        aria-invalid={Boolean(errorFields.email)}
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          clearFieldError("email");
+                        }}
                         placeholder="nama@geosirkul.web.id"
-                        className={`${INPUT_CLASS} pl-9`}
+                        className={`${errorFields.email ? INPUT_ERROR_CLASS : INPUT_CLASS} pl-9`}
                       />
                     </div>
                   </div>
@@ -828,10 +998,14 @@ export function LoginModal({
                         maxLength={128}
                         autoComplete="current-password"
                         enterKeyHint="done"
+                        aria-invalid={Boolean(errorFields.password)}
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          clearFieldError("password");
+                        }}
                         placeholder="Masukkan kata sandi"
-                        className={`${INPUT_CLASS} pl-9 pr-11`}
+                        className={`${errorFields.password ? INPUT_ERROR_CLASS : INPUT_CLASS} pl-9 pr-11`}
                       />
                       <button
                         type="button"
@@ -969,10 +1143,14 @@ export function LoginModal({
                         maxLength={254}
                         autoComplete="email"
                         spellCheck={false}
+                        aria-invalid={Boolean(errorFields.forgotEmail)}
                         value={forgotEmail}
-                        onChange={(e) => setForgotEmail(e.target.value)}
+                        onChange={(e) => {
+                          setForgotEmail(e.target.value);
+                          clearFieldError("forgotEmail");
+                        }}
                         placeholder="contoh@gmail.com"
-                        className={INPUT_CLASS}
+                        className={errorFields.forgotEmail ? INPUT_ERROR_CLASS : INPUT_CLASS}
                       />
                     </div>
 
@@ -1040,12 +1218,14 @@ export function LoginModal({
                         maxLength={6}
                         pattern="\d{6}"
                         required
+                        aria-invalid={Boolean(errorFields.otpCode)}
                         value={otpCode}
-                        onChange={(e) =>
-                          setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                        }
+                        onChange={(e) => {
+                          setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                          clearFieldError("otpCode");
+                        }}
                         placeholder="000000"
-                        className={`${INPUT_CLASS} text-center font-mono text-xl tracking-[0.35em] tabular-nums`}
+                        className={`${errorFields.otpCode ? INPUT_ERROR_CLASS : INPUT_CLASS} text-center font-mono text-xl tracking-[0.35em] tabular-nums`}
                       />
                     </div>
 
@@ -1103,10 +1283,14 @@ export function LoginModal({
                           minLength={8}
                           maxLength={128}
                           autoComplete="new-password"
+                          aria-invalid={Boolean(errorFields.newPassword)}
                           value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
+                          onChange={(e) => {
+                            setNewPassword(e.target.value);
+                            clearFieldError("newPassword");
+                          }}
                           placeholder="Minimal 8 karakter"
-                          className={`${INPUT_CLASS} pr-12`}
+                          className={`${errorFields.newPassword ? INPUT_ERROR_CLASS : INPUT_CLASS} pr-12`}
                         />
                         <button
                           type="button"
@@ -1146,10 +1330,14 @@ export function LoginModal({
                         minLength={8}
                         maxLength={128}
                         autoComplete="new-password"
+                        aria-invalid={Boolean(errorFields.confirmPassword)}
                         value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        onChange={(e) => {
+                          setConfirmPassword(e.target.value);
+                          clearFieldError("confirmPassword");
+                        }}
                         placeholder="Ketik ulang kata sandi baru"
-                        className={INPUT_CLASS}
+                        className={errorFields.confirmPassword ? INPUT_ERROR_CLASS : INPUT_CLASS}
                       />
                     </div>
 

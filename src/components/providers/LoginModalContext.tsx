@@ -21,18 +21,28 @@ interface LoginModalContextValue {
 
 const LoginModalContext = createContext<LoginModalContextValue | null>(null);
 
-function LoginQueryTrigger({ onOpen }: { onOpen: (nextPath?: string) => void }) {
+function LoginQueryTrigger({
+  onOpen,
+}: {
+  onOpen: (nextPath?: string, errorCode?: string | null) => void;
+}) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
-    if (searchParams.get("login") === "1") {
+    const hasLogin = searchParams.get("login") === "1";
+    const errParam = searchParams.get("error");
+    const codeParam = searchParams.get("code");
+    if (hasLogin || errParam) {
       const safeNext = sanitizeNextPath(searchParams.get("next"));
-      onOpen(safeNext ?? undefined);
+      const initialErr = errParam ? codeParam || errParam : null;
+      onOpen(safeNext ?? undefined, initialErr);
       const params = new URLSearchParams(searchParams.toString());
       params.delete("login");
       params.delete("next");
+      params.delete("error");
+      params.delete("code");
       const query = params.toString();
       router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
     }
@@ -52,15 +62,18 @@ export function LoginModalProvider({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [nextPath, setNextPath] = useState<string | null>(null);
+  const [initialError, setInitialError] = useState<string | null>(null);
 
-  const openLogin = useCallback((targetPath?: string) => {
+  const openLogin = useCallback((targetPath?: string, errorCode?: string | null) => {
     setNextPath(sanitizeNextPath(targetPath) ?? null);
+    setInitialError(errorCode ?? null);
     setIsOpen(true);
   }, []);
 
   const closeLogin = useCallback(() => {
     setIsOpen(false);
     setNextPath(null);
+    setInitialError(null);
   }, []);
 
   const value = useMemo(
@@ -80,6 +93,7 @@ export function LoginModalProvider({
         nextPath={nextPath}
         googleEnabled={googleEnabled}
         recaptchaSiteKey={recaptchaSiteKey}
+        initialError={initialError}
       />
     </LoginModalContext.Provider>
   );
