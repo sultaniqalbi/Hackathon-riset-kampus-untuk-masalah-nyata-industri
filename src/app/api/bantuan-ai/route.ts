@@ -147,7 +147,31 @@ export async function POST(req: Request) {
   const kb = await lookupGeoSirkulKnowledge(message, cleanHistory);
   const bestLocalFallback = kb.directNaturalReply ?? route.reply;
 
-  // STEP 3: Mode Parafrase Hangat / Agent AI (RAG dengan referensi DB) — tetap dibatasi kuota
+  // Cek apakah pertanyaan punya bumbu curhat / situasi khusus / perbandingan / penalaran sehingga butuh sentuhan LLM
+  const needsReasoningOrEmpathy =
+    route.mode === "cloud-ai" &&
+    (route.reason === "complex_multi_topic" ||
+      route.reason === "complex_reasoning" ||
+      message.trim().split(/\s+/).length >= 10 ||
+      /\b(kenangan|galau|bingung\s+banget|sayang\s+dibuang|gak\s+sanggup|nggak\s+sanggup|berat\s+hati|banding|mending\s+mana|kenapa|mengapa|gimana\s+kalau|kalau\s+misalnya|solusi|saran|tips|bakar|tetangga|bahaya|dampak|enaknya|bagusnya|menurutmu)\b/i.test(
+        message
+      ));
+
+  // SKENARIO 1 (0 Kuota Groq, <50ms): Pertanyaan standar & lugas yang jawabannya sudah lengkap di DB / FAQ lokal
+  if (!needsReasoningOrEmpathy && (kb.directNaturalReply || route.mode === "local")) {
+    return NextResponse.json({
+      reply: bestLocalFallback,
+      rejected: route.rejected,
+      tier: kb.directNaturalReply ? "scenario-1-db-local" : "scenario-1-faq-local",
+      provider: "geosirkul-kb",
+      model: "zero-token-smart",
+      routeReason: kb.directNaturalReply
+        ? `db_direct:${kb.sources.join(",")}`
+        : route.reason,
+    });
+  }
+
+  // SKENARIO 2 (Kolaborasi Data DB + Groq LLM) & SKENARIO 3 (Pertanyaan Bebas/Unik -> Agent AI Groq)
   const session = await auth();
   const aiKey = session?.user?.id
     ? `bantuan-cloud-ai:user:${session.user.id}`
@@ -174,7 +198,7 @@ export async function POST(req: Request) {
     systemPrompt: buildSystemPrompt(parsed.data.pagePath),
     userPrompt: sanitizedPrompt,
     history: cleanHistory,
-    maxTokens: 320,
+    maxTokens: 340,
     timeoutMs: LLM_HARD_TIMEOUT_MS,
   });
 
@@ -184,7 +208,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         reply: cleanedReply,
         rejected: false,
-        tier: kb.hasMatch ? "rag-cloud" : "agent-cloud",
+        tier: kb.hasMatch ? "scenario-2-db-plus-llm" : "scenario-3-agent-llm",
         provider: llm.provider,
         model: llm.model,
         routeReason: kb.hasMatch ? `rag:${kb.sources.join(",")}` : route.reason,

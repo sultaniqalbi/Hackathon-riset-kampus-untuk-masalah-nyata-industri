@@ -268,16 +268,16 @@ export async function lookupGeoSirkulKnowledge(
             )
             .join("\n")
       );
-      const lines = selectedRules.map(
+      const conversationalLines = selectedRules.map(
         (r) =>
-          `• ${r.recommendedProduct} (sekitar ${formatRupiah(r.estimatedValuePerKg)}/kg, permintaan ${r.marketDemand.toLowerCase()}): ${r.processSummary}`
+          `• Bisa diolah jadi ${r.recommendedProduct} — kisaran nilainya lumayan lho, sekitar ${formatRupiah(r.estimatedValuePerKg)}/kg (permintaan pasar ${r.marketDemand.toLowerCase()}). Inti prosesnya: ${r.processSummary.charAt(0).toLowerCase()}${r.processSummary.slice(1)}`
       );
       directNaturalReply = [
         `${matchedMaterial.tip} ♻️`,
         "",
-        ...lines,
+        ...conversationalLines,
         "",
-        "Kalau mau tahu hitungan rupiah sesuai beratnya, tinggal foto atau pilih jenis sampahnya di menu AI Daur Ulang (/rekomendasi-ai) ya. Ada sampah lain yang bikin bingung?",
+        "Kalau mau cek perkiraan rupiahnya sesuai berat sampahmu, cobain foto atau pilih jenisnya di menu AI Daur Ulang (/rekomendasi-ai) yuk! Kira-kira di tempatmu udah kekumpul seberapa banyak nih?",
       ].join("\n");
     }
   }
